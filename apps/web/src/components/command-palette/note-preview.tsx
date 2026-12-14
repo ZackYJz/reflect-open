@@ -6,7 +6,7 @@ import { splitFrontmatter, formatDayLabel } from '@reflect/core'
 import type { NoteEntry } from '@reflect/app'
 import { queryKeys } from '@/lib/query-client.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
@@ -24,7 +24,6 @@ interface NotePreviewProps {
 }
 
 export function NotePreview({ entry }: NotePreviewProps): ReactElement {
-  const locale = useLocale()
   const t = useT()
   const graph = useGraphInfo()
   const dateFormat = useDateFormat()
@@ -60,9 +59,7 @@ export function NotePreview({ entry }: NotePreviewProps): ReactElement {
   return (
     <div data-testid="palette-preview" className="h-full px-5 py-4">
       {entry.date !== null ? (
-        <h2 className="mb-3 text-lg font-semibold">
-          {formatDayLabel(entry.date, dateFormat, locale)}
-        </h2>
+        <h2 className="mb-3 text-lg font-semibold">{formatDayLabel(entry.date, dateFormat)}</h2>
       ) : null}
       {content}
     </div>

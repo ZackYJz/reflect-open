@@ -3,7 +3,7 @@ import { memo, type MouseEvent, type ReactElement } from 'react'
 import { formatRecencyLabel } from '@reflect/core'
 import { cn } from '@/lib/utils.ts'
 import type { ModClickEvent } from '@/hooks/use-note-link-navigation.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat, useTimeFormat } from '@/providers/settings-provider.tsx'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
 
@@ -43,7 +43,6 @@ export const AllNotesRow = memo(function AllNotesRow({
   onToggle,
   onOpen,
 }: AllNotesRowProps): ReactElement {
-  const locale = useLocale()
   const t = useT()
   const dateFormat = useDateFormat()
   const timeFormat = useTimeFormat()
@@ -119,9 +118,7 @@ export const AllNotesRow = memo(function AllNotesRow({
         {note.tags.map((tag) => `#${tag}`).join(' ')}
       </span>
       <span className="whitespace-nowrap text-right text-[13px] tabular-nums text-text-secondary">
-        {note.mtime > 0
-          ? formatRecencyLabel(note.mtime, { dateFormat, timeFormat }, undefined, locale)
-          : '—'}
+        {note.mtime > 0 ? formatRecencyLabel(note.mtime, { dateFormat, timeFormat }) : '—'}
       </span>
     </div>
   )

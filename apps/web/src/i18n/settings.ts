@@ -542,8 +542,7 @@ export const settingsZhCN: Record<keyof typeof settingsEn, string> = {
 
   // Date & time
   'settings.dateTime.dateFormat.legend': '日期格式',
-  'settings.dateTime.dateFormat.description':
-    '设置 Reflect 中所有日期（含每日笔记标题）的显示样式。',
+  'settings.dateTime.dateFormat.description': '设置 Reflect 中所有日期（含日志标题）的显示样式。',
   'settings.dateTime.weekStart.legend': '每周起始日',
   'settings.dateTime.weekStart.description': '日历视图每周第一天显示的星期。',
   'settings.dateTime.weekStart.sunday': '周日',
@@ -718,7 +717,7 @@ export const settingsZhCN: Record<keyof typeof settingsEn, string> = {
   'settings.integrations.contacts.promptPrefix': 'Reflect 尚未请求通讯录访问权限。',
   'settings.integrations.contacts.promptLink': '允许访问通讯录',
   'settings.integrations.calendar.legend': '日历日程',
-  'settings.integrations.calendar.description': '在每日笔记旁显示 Apple 日历中的当天会议与日程。',
+  'settings.integrations.calendar.description': '在日志旁显示 Apple 日历中的当天会议与日程。',
   'settings.integrations.calendar.notDetermined': 'Reflect 需要授权才能读取你的日历日程。',
   'settings.integrations.calendar.denied':
     'Reflect 无法读取日历。请在“系统设置 → 隐私与安全性 → 日历”中允许访问。',
@@ -729,7 +728,7 @@ export const settingsZhCN: Record<keyof typeof settingsEn, string> = {
   'settings.integrations.calendar.selectedCount': '已选择 {enabled} / {total} 个日历',
   'settings.integrations.calendar.chooseButton': '选择日历…',
   'settings.integrations.calendar.chooseTitle': '选择日历',
-  'settings.integrations.calendar.chooseDesc': '选择要在每日笔记旁显示的日历。',
+  'settings.integrations.calendar.chooseDesc': '选择要在日志旁显示的日历。',
 
   // Sync & GitHub & iCloud
   'settings.sync.icloud.legend': 'iCloud 云盘',

@@ -5,9 +5,9 @@ import appIcon from '@/assets/app-icon.png'
 import { Button } from '@/components/ui/button.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
 import type { ClassicSignIn } from '@/mobile/use-classic-access.ts'
-import { type AppLocale, type DateFormat, formatFullDate } from '@reflect/core'
+import { type DateFormat, formatFullDate } from '@reflect/core'
 import type { WebTranslator } from '@/i18n/messages.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 
@@ -29,12 +29,7 @@ function signedInLabel(email: string | null, t: WebTranslator): string {
     : t('mobile.classic.signedInAs', { email })
 }
 
-function screenFor(
-  signIn: ClassicSignIn,
-  dateFormat: DateFormat,
-  t: WebTranslator,
-  locale: AppLocale,
-): Screen | null {
+function screenFor(signIn: ClassicSignIn, dateFormat: DateFormat, t: WebTranslator): Screen | null {
   const { mutation, checking } = signIn
   if (checking) {
     return {
@@ -67,7 +62,7 @@ function screenFor(
         {
           state: 'done',
           label: t('mobile.paywall.freeUntil', {
-            date: formatFullDate(new Date(result.access.expiresAt), dateFormat, locale),
+            date: formatFullDate(new Date(result.access.expiresAt), dateFormat),
           }),
         },
       ],
@@ -106,9 +101,8 @@ function StepIcon({ state }: { state: StepState }): ReactElement {
  */
 export function ClassicSignInProgress({ signIn }: { signIn: ClassicSignIn }): ReactElement | null {
   const t = useT()
-  const locale = useLocale()
   const { classicAccess: classic, logger } = useCoreServices()
-  const screen = screenFor(signIn, useDateFormat(), t, locale)
+  const screen = screenFor(signIn, useDateFormat(), t)
   if (screen === null) return null
   const { mutation } = signIn
 

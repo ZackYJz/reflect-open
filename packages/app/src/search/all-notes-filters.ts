@@ -190,7 +190,7 @@ export function updatedRangeFilter(
   if (from === null && to === null) {
     return null
   }
-  const dayLabel = (iso: string): string => formatMonthDay(iso, dateFormat, locale)
+  const dayLabel = (iso: string): string => formatMonthDay(iso, dateFormat)
   const label =
     from !== null && to !== null
       ? `${dayLabel(from)} – ${dayLabel(to)}`

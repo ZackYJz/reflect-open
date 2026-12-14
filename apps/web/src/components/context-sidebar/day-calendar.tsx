@@ -12,7 +12,7 @@ import { APP_COMMANDS, buildMonthGrid, formatMonthLabel, getWeekdayLabels } from
 import { createDailyDatesQueryOptions } from '@/lib/query-options.ts'
 import { cn } from '@/lib/utils.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat, useWeekStartDay } from '@/providers/settings-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
@@ -45,7 +45,6 @@ const HEADER_BUTTON_CLASS =
  * calendar glyph between the month arrows jumps back to today.
  */
 export function DayCalendar({ selectedDate, today }: DayCalendarProps): ReactElement {
-  const locale = useLocale()
   const t = useT()
   const { navigate } = useRouterActions()
   const navigateNoteLink = useNoteLinkNavigation(selectedDate)
@@ -77,7 +76,7 @@ export function DayCalendar({ selectedDate, today }: DayCalendarProps): ReactEle
     <div aria-label={t('context.calendar.aria')} className="group min-w-36">
       <header className="flex items-center justify-between px-4 py-4">
         <div className="cursor-default text-sm font-semibold text-text">
-          {formatMonthLabel(month, locale)}
+          {formatMonthLabel(month)}
         </div>
         {/* window-drag-control lifts the buttons above the WindowDragRegion strip
             overlaying the title-bar band (see NavigateArrows for the contract). */}
@@ -120,7 +119,7 @@ export function DayCalendar({ selectedDate, today }: DayCalendarProps): ReactEle
 
       <div>
         <div className="grid grid-cols-7 border-b border-black/5 px-4 text-center dark:border-white/10">
-          {getWeekdayLabels(weekStartDay, locale).map((weekday) => (
+          {getWeekdayLabels(weekStartDay).map((weekday) => (
             <div key={weekday} className="py-2 text-xs font-medium text-text">
               {weekday}
             </div>
@@ -137,7 +136,7 @@ export function DayCalendar({ selectedDate, today }: DayCalendarProps): ReactEle
                   <button
                     key={cell.date}
                     type="button"
-                    aria-label={formatDayLabel(cell.date, dateFormat, locale)}
+                    aria-label={formatDayLabel(cell.date, dateFormat)}
                     aria-current={isToday ? 'date' : undefined}
                     aria-pressed={isSelected}
                     onClick={(event) => {

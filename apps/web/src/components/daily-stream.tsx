@@ -12,7 +12,6 @@ import {
 } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
-import { useLocale } from '@/providers/language-provider.tsx'
 import { useToday } from '@/lib/use-today.ts'
 import { useSetFocusedDailyDate } from '@/providers/focused-daily-provider.tsx'
 import { useScreenEntry, useScreenScroll } from '@/routing/router.tsx'
@@ -65,7 +64,6 @@ export function DailyStream({ target }: DailyStreamProps): ReactElement {
   const [focusIndex, setFocusIndex] = useState<number>(dayWindow.anchorIndex)
   const targetDate = target.kind === 'today' ? today : target.date
   const dateFormat = useDateFormat()
-  const locale = useLocale()
 
   // targetDate is read at arrival time, not reacted to. On the `today` route
   // it follows this component's live clock (the value that paints the today
@@ -305,7 +303,7 @@ export function DailyStream({ target }: DailyStreamProps): ReactElement {
                 )}
                 onClick={() => handleSubjectClick(date)}
               >
-                {formatDayLabel(date, dateFormat, locale)}
+                {formatDayLabel(date, dateFormat)}
               </h2>
               <NotePane
                 path={dailyPath(date)}

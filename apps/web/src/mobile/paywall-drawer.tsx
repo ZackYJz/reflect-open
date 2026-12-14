@@ -28,7 +28,7 @@ import {
   useClassicSignIn,
 } from '@/mobile/use-classic-access.ts'
 import { useIapRestoreRedeem } from '@/mobile/use-iap-restore-redeem.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
@@ -288,7 +288,6 @@ const TITLE_CLASS = 'px-0 pt-0 text-2xl leading-tight font-semibold tracking-tig
 
 function SkippableHeader({ onLater }: { onLater: () => void }): ReactElement {
   const t = useT()
-  const locale = useLocale()
   const { installClock } = useMobileServices()
   const { clock } = useCoreServices()
   const dateFormat = useDateFormat()
@@ -342,11 +341,7 @@ function SkippableHeader({ onLater }: { onLater: () => void }): ReactElement {
             </span>
             <span>
               {t('mobile.paywall.freeUntil', {
-                date: formatFullDate(
-                  new Date(getPaywallRequiredAt(firstLaunchAt)),
-                  dateFormat,
-                  locale,
-                ),
+                date: formatFullDate(new Date(getPaywallRequiredAt(firstLaunchAt)), dateFormat),
               })}
             </span>
           </div>

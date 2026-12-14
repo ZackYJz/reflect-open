@@ -16,7 +16,7 @@ import { useTaskDraft } from '@/lib/tasks/use-task-draft.ts'
 import { cn } from '@/lib/utils.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import {
   useDateFormat,
   useEditorMarkdownSyntax,
@@ -70,7 +70,6 @@ export function MobileTaskEditSheet({
   autoFocusEditor = false,
 }: MobileTaskEditSheetProps): ReactElement {
   const t = useT()
-  const locale = useLocale()
   const { haptics } = useMobileServices()
   const dateFormat = useDateFormat()
   const timeFormat = useTimeFormat()
@@ -237,9 +236,7 @@ export function MobileTaskEditSheet({
             ))}
             <PickDateChip
               label={
-                dueDate !== null
-                  ? formatDayLabel(dueDate, dateFormat, locale)
-                  : t('mobile.tasks.pickDate')
+                dueDate !== null ? formatDayLabel(dueDate, dateFormat) : t('mobile.tasks.pickDate')
               }
               value={dueDate ?? today}
               onPick={schedule}

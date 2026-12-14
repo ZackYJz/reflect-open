@@ -5,17 +5,11 @@ import { getIsComposing, isModEvent } from '@meowdown/core'
 import { Kbd } from '@/components/kbd.tsx'
 import { ShortcutKeys } from '@/components/shortcut-keys.tsx'
 import { useNoteLinkNavigation } from '@/hooks/use-note-link-navigation.ts'
-import {
-  displayNoteTitle,
-  parseHighlights,
-  formatDayLabel,
-  type AppLocale,
-  type DateFormat,
-} from '@reflect/core'
+import { displayNoteTitle, parseHighlights, formatDayLabel, type DateFormat } from '@reflect/core'
 import { APP_COMMANDS, type AppCommand, routeForPath, type NoteEntry } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
 import { useChatActions, useChatProviders } from '@/providers/chat-provider.tsx'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
@@ -67,7 +61,6 @@ const Snippet = memo(function Snippet({ snippet }: { snippet: string }): ReactEl
 })
 
 export function CommandPalette(): ReactElement | null {
-  const locale = useLocale()
   const t = useT()
   const { commands } = useAppServices()
   const { navigate } = useRouterActions()
@@ -232,7 +225,6 @@ export function CommandPalette(): ReactElement | null {
                               key={item.entry.path}
                               item={item}
                               dateFormat={dateFormat}
-                              locale={locale}
                               onClick={(event) => activate(item, isModEvent(event))}
                             />
                           )
@@ -308,11 +300,10 @@ export function CommandPalette(): ReactElement | null {
 interface NoteItemProps {
   item: Extract<PaletteItem, { kind: 'note' }>
   dateFormat: DateFormat
-  locale: AppLocale
   onClick: (event: React.MouseEvent) => void
 }
 
-function NoteItem({ item, dateFormat, locale, onClick }: NoteItemProps): ReactElement {
+function NoteItem({ item, dateFormat, onClick }: NoteItemProps): ReactElement {
   const { entry } = item
   const Icon = entry.date !== null ? CalendarDays : FileText
   return (
@@ -324,12 +315,12 @@ function NoteItem({ item, dateFormat, locale, onClick }: NoteItemProps): ReactEl
             {entry.phrase !== null
               ? entry.phrase
               : entry.date !== null
-                ? formatDayLabel(entry.date, dateFormat, locale)
+                ? formatDayLabel(entry.date, dateFormat)
                 : displayNoteTitle(entry.title)}
           </span>
           {entry.phrase !== null && entry.date !== null ? (
             <span className="block truncate text-xs text-text-muted">
-              {formatDayLabel(entry.date, dateFormat, locale)}
+              {formatDayLabel(entry.date, dateFormat)}
             </span>
           ) : null}
           {entry.alias !== null ? (

@@ -135,8 +135,8 @@ describe('year-months', () => {
 })
 
 describe('locale date formatting', () => {
-  it('formats dates and relative time in zh-CN when requested', () => {
-    expect(formatDate('2026-06-10', 'yyyy年M月d日 EEE', 'zh-CN')).toBe('2026年6月10日 周三')
+  it('formats relative time in zh-CN while keeping formatDate unlocalized', () => {
+    expect(formatDate('2026-06-10', 'EEE, MMMM do, yyyy')).toBe('Wed, June 10th, 2026')
     expect(formatTimeAgo(Date.now() - 2 * 60 * 60 * 1000, 'zh-CN')).toContain('前')
   })
 })

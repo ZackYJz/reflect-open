@@ -6,7 +6,6 @@ import { Spinner } from '@/components/ui/spinner.tsx'
 import {
   foldTag,
   parseHighlights,
-  type AppLocale,
   type DateFormat,
   type FilteredSearchHit,
   formatDayLabel,
@@ -29,7 +28,7 @@ import type { Focusable } from '@/mobile/chrome/screen-chrome.ts'
 import { MobileTopBarScrollableRow } from '@/mobile/top-bar.tsx'
 import { useArrivalFocus } from '@/mobile/use-arrival-focus.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { useDateFormat, useSemanticSearchEnabled } from '@/providers/settings-provider.tsx'
 import { useNoteRows } from '@/hooks/note-row-overlay.ts'
@@ -38,18 +37,14 @@ import { useRouterActions, useScreenEntry } from '@/routing/router.tsx'
 /**
  * A search hit resolved into the shared row shape.
  */
-export function rowForHit(
-  hit: FilteredSearchHit,
-  dateFormat: DateFormat,
-  locale: AppLocale = 'en',
-): NoteRowModel {
+export function rowForHit(hit: FilteredSearchHit, dateFormat: DateFormat): NoteRowModel {
   return {
     path: hit.path,
     // A daily note reads as its day, which no longer lines up with the match
     // offsets of its ISO title.
     titleSegments:
       hit.dailyDate !== null
-        ? [{ text: formatDayLabel(hit.dailyDate, dateFormat, locale), highlighted: false }]
+        ? [{ text: formatDayLabel(hit.dailyDate, dateFormat), highlighted: false }]
         : parseHighlights(hit.highlightedTitle),
     mtime: hit.mtime,
     isPinned: hit.isPinned,
@@ -126,7 +121,6 @@ export function MobileAllNotes({
   const chat = useChatButton()
 
   const t = useT()
-  const locale = useLocale()
   const dateFormat = useDateFormat()
   // Defer the query the index sees (desktop's search debounce): fast typing
   // coalesces while the input stays live, and a seeded query (a `search`
@@ -162,8 +156,8 @@ export function MobileAllNotes({
   // The pristine feed lists every note; a held previous result may not.
   const hits = useNoteRows(indexedHits, { complete: pristine && !isPlaceholderData })
   const rows = useMemo(
-    () => (hits ?? []).map((hit) => rowForHit(hit, dateFormat, locale)),
-    [hits, dateFormat, locale],
+    () => (hits ?? []).map((hit) => rowForHit(hit, dateFormat)),
+    [hits, dateFormat],
   )
 
   const clearRouteTag = (): void => navigate({ kind: 'allNotes', tag: null })

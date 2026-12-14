@@ -6,7 +6,7 @@ import { usePaletteResults } from '@/components/command-palette/use-palette-resu
 import { useStore } from '@/lib/use-store.ts'
 import { useAllSearch } from '@/mobile/all-search.tsx'
 import { MobileAskRow } from '@/mobile/ask-row.tsx'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 
@@ -29,7 +29,6 @@ export function MobileQuickOpen(): ReactElement | null {
 
 function QuickOpenPanel(): ReactElement {
   const t = useT()
-  const locale = useLocale()
   const [query, setQuery] = useState('')
   const { sections } = usePaletteResults(true, query)
   const { navigate, selectSection } = useRouterActions()
@@ -102,7 +101,7 @@ function QuickOpenPanel(): ReactElement {
                 <Icon aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-text-muted" />
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {entry.date !== null
-                    ? formatDayLabel(entry.date, dateFormat, locale)
+                    ? formatDayLabel(entry.date, dateFormat)
                     : displayNoteTitle(entry.title)}
                 </span>
               </button>

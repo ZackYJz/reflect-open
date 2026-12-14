@@ -416,7 +416,7 @@ export function MobileSettings(): ReactElement {
             {DATE_FORMATS.map((dateFormat) => (
               <SettingsSelectRow
                 key={dateFormat}
-                label={formatFullDate(today, dateFormat, locale)}
+                label={formatFullDate(today, dateFormat)}
                 selected={selectedDateFormat === dateFormat}
                 onPress={() => settingsService.update({ dateFormat })}
               />

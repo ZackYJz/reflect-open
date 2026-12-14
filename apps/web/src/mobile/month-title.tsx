@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react'
 import { formatMonthLabel } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
-import { useLocale } from '@/providers/language-provider.tsx'
 import './month-title.css'
 
 interface OutgoingMonth {
@@ -27,7 +26,6 @@ interface MonthTitleProps {
  * `data-slot="month-title"`, which a mid-roll outgoing label lacks.
  */
 export function MonthTitle({ month }: MonthTitleProps): ReactElement {
-  const locale = useLocale()
   const [shown, setShown] = useState(month)
   const [outgoing, setOutgoing] = useState<OutgoingMonth | null>(null)
   // Adjust-on-render rather than an effect: the outgoing and incoming labels
@@ -70,7 +68,7 @@ export function MonthTitle({ month }: MonthTitleProps): ReactElement {
             (outgoing.direction === 'up' ? 'month-title-enter-up' : 'month-title-enter-down'),
         )}
       >
-        {formatMonthLabel(shown, locale)}
+        {formatMonthLabel(shown)}
       </span>
       {outgoing ? (
         <span
@@ -85,7 +83,7 @@ export function MonthTitle({ month }: MonthTitleProps): ReactElement {
             outgoing.direction === 'up' ? 'month-title-exit-up' : 'month-title-exit-down',
           )}
         >
-          {formatMonthLabel(outgoing.month, locale)}
+          {formatMonthLabel(outgoing.month)}
         </span>
       ) : null}
     </span>

@@ -7,7 +7,7 @@ import { formatMonthLabel, formatShortMonthLabel } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface MonthPickerDrawerProps {
   open: boolean
@@ -45,7 +45,6 @@ export function MonthPickerDrawer({
   onPick,
 }: MonthPickerDrawerProps): ReactElement {
   const t = useT()
-  const locale = useLocale()
   const { haptics } = useMobileServices()
   const [year, setYear] = useState(() => getYear(month))
   // Each open starts from the currently displayed month's year, not wherever
@@ -93,7 +92,7 @@ export function MonthPickerDrawer({
               <button
                 key={candidate}
                 type="button"
-                aria-label={formatMonthLabel(candidate, locale)}
+                aria-label={formatMonthLabel(candidate)}
                 aria-pressed={isSelected}
                 aria-current={isThisMonth ? 'date' : undefined}
                 onClick={() => {
@@ -107,7 +106,7 @@ export function MonthPickerDrawer({
                   !isSelected && !isThisMonth && 'text-text',
                 )}
               >
-                {formatShortMonthLabel(candidate, locale)}
+                {formatShortMonthLabel(candidate)}
               </button>
             )
           })}

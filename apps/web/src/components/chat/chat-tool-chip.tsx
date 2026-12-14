@@ -6,7 +6,7 @@ import { useNoteLinkNavigation } from '@/hooks/use-note-link-navigation.ts'
 import { useRouterActions } from '@/routing/router.tsx'
 import { isModEvent } from '@meowdown/core'
 import type { WebTranslator } from '@/i18n/messages.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
 import {
@@ -98,7 +98,6 @@ function NoteLinks({ notes, onOpen }: NoteLinksProps): ReactElement | null {
  * new tools extend `tools.ts` and this switch.
  */
 export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
-  const locale = useLocale()
   const t = useT()
   const { navigate } = useRouterActions()
   const navigateNoteLink = useNoteLinkNavigation()
@@ -159,8 +158,8 @@ export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
     return (
       <ChipFrame pending={pending} icon={<CalendarDays aria-hidden className="size-3.5" />}>
         {`${t('chat.tool.listedDailies', {
-          start: formatShortDate(call.start, dateFormat, locale),
-          end: formatShortDate(call.end, dateFormat, locale),
+          start: formatShortDate(call.start, dateFormat),
+          end: formatShortDate(call.end, dateFormat),
         })}${result !== null ? countSuffix(result.days.length, 'day', t) : ''}`}
         {result !== null ? <NoteLinks notes={result.days} onOpen={openNote} /> : null}
       </ChipFrame>

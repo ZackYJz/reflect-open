@@ -97,26 +97,4 @@ describe('date labels', () => {
       )
     })
   })
-
-  describe('zh-CN locale', () => {
-    it('formats day, full, month-day, time, and recency labels in Chinese', () => {
-      expect(formatDayLabel('2026-06-09', 'mdy', 'zh-CN')).toBe('2026年6月9日 周二')
-      expect(formatDayLabel('2026-06-09', 'dmy', 'zh-CN')).toBe('周二, 9日 6月 2026')
-      expect(formatDayLabel('2026-06-09', 'iso', 'zh-CN')).toBe('2026-06-09')
-      expect(formatFullDate(new Date(2026, 5, 10), 'mdy', 'zh-CN')).toBe('2026年6月10日')
-      expect(formatFullDate(new Date(2026, 5, 10), 'dmy', 'zh-CN')).toBe('10日 6月 2026')
-      expect(formatMonthDay('2026-06-09', 'mdy', 'zh-CN')).toBe('6月9日')
-      expect(formatTimeOfDay(new Date(2026, 5, 10, 20, 22), '12h', 'zh-CN')).toBe('下午8:22')
-      expect(formatTimeOfDay(new Date(2026, 5, 10, 20, 22), '24h', 'zh-CN')).toBe('20:22')
-      const now = new Date(2026, 5, 10, 21, 0)
-      expect(
-        formatRecencyLabel(
-          new Date(2026, 5, 8, 13, 0).getTime(),
-          { timeFormat: '24h', dateFormat: 'mdy' },
-          now,
-          'zh-CN',
-        ),
-      ).toBe('周一')
-    })
-  })
 })

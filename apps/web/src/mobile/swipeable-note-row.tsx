@@ -2,7 +2,7 @@ import { memo, type ReactElement, type ReactNode } from 'react'
 import { Pin, PinOff, Trash2 } from 'lucide-react'
 import { type HighlightSegment, formatRecencyLabel, type WritableStore } from '@reflect/core'
 import { SwipeRow, type SwipeAction } from '@/mobile/swipe-row.tsx'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat, useTimeFormat } from '@/providers/settings-provider.tsx'
 
 /**
@@ -68,7 +68,6 @@ export const SwipeableNoteRow = memo(function SwipeableNoteRow({
   onDelete,
 }: SwipeableNoteRowProps): ReactElement {
   const t = useT()
-  const locale = useLocale()
   const dateFormat = useDateFormat()
   const timeFormat = useTimeFormat()
   const title = row.titleSegments.map((segment) => segment.text).join('')
@@ -122,7 +121,7 @@ export const SwipeableNoteRow = memo(function SwipeableNoteRow({
               {renderHighlightedSegments(row.titleSegments)}
             </span>
             <span className="shrink-0 text-xs text-text-muted">
-              {formatRecencyLabel(row.mtime, { dateFormat, timeFormat }, undefined, locale)}
+              {formatRecencyLabel(row.mtime, { dateFormat, timeFormat })}
             </span>
           </span>
           {row.snippet.length > 0 ? (

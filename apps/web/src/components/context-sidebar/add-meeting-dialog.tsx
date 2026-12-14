@@ -22,7 +22,7 @@ import {
   formatTimeOfDay,
 } from '@reflect/core'
 import { useContactsEnabled, useTimeFormat } from '@/providers/settings-provider.tsx'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { AttendeeCombobox } from './attendee-combobox.tsx'
 
@@ -48,7 +48,6 @@ const FIELD_LABEL_CLASS = 'text-xs font-medium text-text-secondary'
  * are pre-filled from Apple Contacts by attendee email.
  */
 export function AddMeetingDialog({ date, event, onClose }: AddMeetingDialogProps): ReactElement {
-  const locale = useLocale()
   const t = useT()
   const { contacts, meetings, logger, graphSession } = useCoreServices()
   const [name, setName] = useState(event.title)
@@ -140,7 +139,7 @@ export function AddMeetingDialog({ date, event, onClose }: AddMeetingDialogProps
         <DialogHeader>
           <DialogTitle>{t('context.events.dialogTitle')}</DialogTitle>
           <DialogDescription>
-            {formatTimeOfDay(new Date(event.startsAt), timeFormat, locale)}
+            {formatTimeOfDay(new Date(event.startsAt), timeFormat)}
           </DialogDescription>
         </DialogHeader>
         <form action={submitAction} className="space-y-4">

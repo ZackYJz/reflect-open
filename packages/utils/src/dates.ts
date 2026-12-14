@@ -127,16 +127,8 @@ export function getYearMonthsOfYear(year: number): string[] {
  * Format `date` with a date-fns pattern, such as `MMMM yyyy`. A string is an
  * ISO date and renders its calendar day in any time zone.
  */
-export function formatDate(
-  date: Date | string,
-  pattern: string,
-  locale: DateLocale = 'en',
-): string {
-  return format(
-    typeof date === 'string' ? parseUtcDate(date) : date,
-    pattern,
-    dateFnsLocaleOption(locale),
-  )
+export function formatDate(date: Date | string, pattern: string): string {
+  return format(typeof date === 'string' ? parseUtcDate(date) : date, pattern)
 }
 
 /** Parse `value` with a date-fns pattern, or `null` when it names no real moment. */

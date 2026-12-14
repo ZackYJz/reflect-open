@@ -8,7 +8,7 @@ import {
   useClassicAccess,
   useClassicSignOut,
 } from '@/mobile/use-classic-access.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
@@ -43,7 +43,6 @@ export interface SubscriptionControls {
 
 export function useSubscriptionControls(): SubscriptionControls {
   const t = useT()
-  const locale = useLocale()
   const subscription = useActiveSubscription()
   const classicAccess = useClassicAccess()
   const classicSignOut = useClassicSignOut()
@@ -59,7 +58,7 @@ export function useSubscriptionControls(): SubscriptionControls {
         ? t('mobile.paywall.yearly')
         : classicAccess.active && classicAccess.value !== null
           ? t('mobile.sub.classicUntil', {
-              date: formatFullDate(new Date(classicAccess.value.expiresAt), dateFormat, locale),
+              date: formatFullDate(new Date(classicAccess.value.expiresAt), dateFormat),
             })
           : subscription.isLoading || classicAccess.isLoading
             ? t('mobile.sub.checking')

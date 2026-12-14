@@ -5,7 +5,7 @@ import { addMonthsToYearMonth, getYearMonth } from '@reflect/utils'
 import { formatDayLabel } from '@reflect/core'
 import { buildMonthGrid, formatMonthLabel, getWeekdayLabels } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat, useWeekStartDay } from '@/providers/settings-provider.tsx'
 
 interface TaskScheduleCalendarProps {
@@ -43,7 +43,6 @@ export function TaskScheduleCalendar({
   onSchedule,
   children,
 }: TaskScheduleCalendarProps): ReactElement {
-  const locale = useLocale()
   const t = useT()
   const dateFormat = useDateFormat()
   const weekStartDay = useWeekStartDay()
@@ -68,7 +67,7 @@ export function TaskScheduleCalendar({
       <PopoverTrigger render={children} />
       <PopoverContent align="end" className="w-auto p-0" aria-label={t('tasks.schedule')}>
         <header className="flex items-center justify-between px-4 pt-3 pb-1">
-          <div className="text-sm font-semibold text-text">{formatMonthLabel(month, locale)}</div>
+          <div className="text-sm font-semibold text-text">{formatMonthLabel(month)}</div>
           <nav className="flex items-center gap-1 text-text-muted">
             <button
               type="button"
@@ -90,7 +89,7 @@ export function TaskScheduleCalendar({
         </header>
 
         <div className="grid grid-cols-7 px-3 text-center">
-          {getWeekdayLabels(weekStartDay, locale).map((weekday) => (
+          {getWeekdayLabels(weekStartDay).map((weekday) => (
             <div key={weekday} className="py-1 text-xs font-medium text-text-muted">
               {weekday}
             </div>
@@ -105,7 +104,7 @@ export function TaskScheduleCalendar({
                   <button
                     key={cell.date}
                     type="button"
-                    aria-label={formatDayLabel(cell.date, dateFormat, locale)}
+                    aria-label={formatDayLabel(cell.date, dateFormat)}
                     aria-current={isToday ? 'date' : undefined}
                     onClick={() => pick(cell.date)}
                     className={cn(

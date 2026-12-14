@@ -16,7 +16,7 @@ import {
   DATE_FORMATS,
   formatFullDate,
 } from '@reflect/core'
-import { useLocale, useT } from '@/providers/language-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import {
   useDateFormat,
   useSettingsService,
@@ -46,7 +46,6 @@ interface WeekStartOption {
  */
 export function DateTimeSection(): ReactElement {
   const t = useT()
-  const locale = useLocale()
   const dateFormat = useDateFormat()
   const weekStartDay = useWeekStartDay()
   const timeFormat = useTimeFormat()
@@ -75,7 +74,7 @@ export function DateTimeSection(): ReactElement {
             value={dateFormat}
             items={DATE_FORMATS.map((value) => ({
               value,
-              label: formatFullDate(today, value, locale),
+              label: formatFullDate(today, value),
             }))}
             onValueChange={(value) => {
               return settingsService.update({ dateFormat: dateFormatSchema.parse(value) })
@@ -88,7 +87,7 @@ export function DateTimeSection(): ReactElement {
               <SelectGroup>
                 {DATE_FORMATS.map((value) => (
                   <SelectItem key={value} value={value}>
-                    {formatFullDate(today, value, locale)}
+                    {formatFullDate(today, value)}
                   </SelectItem>
                 ))}
               </SelectGroup>

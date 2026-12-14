@@ -1,6 +1,6 @@
 import { useLayoutEffect, type CSSProperties, type ReactElement } from 'react'
 import { noop, returnNull } from '@ocavue/utils'
-import { deriveStore, WritableStore, type AppLocale, type Unlisten } from '@reflect/core'
+import { deriveStore, WritableStore, type Unlisten } from '@reflect/core'
 import { useStore } from '@/lib/use-store.ts'
 import { cn } from '@/lib/utils.ts'
 import {
@@ -69,11 +69,7 @@ class WebChromeRenderer implements ChromeRenderer {
     return { '--chrome-safe-bottom': 'var(--twsa-inset-bottom)' }
   }
 
-  registerScreen(
-    entryId: number,
-    chrome: { readonly current: ScreenChrome },
-    _locale?: AppLocale,
-  ): Unlisten {
+  registerScreen(entryId: number, chrome: { readonly current: ScreenChrome }): Unlisten {
     this.#updateScreens((screens) => {
       screens.set(entryId, chrome)
     })

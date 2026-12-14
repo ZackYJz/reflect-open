@@ -413,7 +413,7 @@ export const mobileEn = {
 
 export const mobileZhCN: Record<keyof typeof mobileEn, string> = {
   // Tabs & navigation
-  'mobile.tab.daily': '日记',
+  'mobile.tab.daily': '日志',
   'mobile.tab.all': '全部',
   'mobile.tab.tasks': '任务',
   'mobile.tab.settings': '设置',
@@ -442,7 +442,7 @@ export const mobileZhCN: Record<keyof typeof mobileEn, string> = {
   'mobile.daily.nextMonth': '下个月',
   'mobile.daily.previousYear': '上一年',
   'mobile.daily.nextYear': '下一年',
-  'mobile.daily.hasDailyNote': '{label}，已有日记',
+  'mobile.daily.hasDailyNote': '{label}，已有日志',
   'mobile.tab.sectionsAria': '栏目',
   'mobile.sidebar.graphFallback': '笔记库',
 
@@ -472,7 +472,7 @@ export const mobileZhCN: Record<keyof typeof mobileEn, string> = {
   'mobile.all.filter.linkedBy': '被链接于',
   'mobile.all.filter.linkedNote': '{direction}：{note}',
   'mobile.all.filter.updated': '更新时间',
-  'mobile.all.filter.dailyNotes': '日记',
+  'mobile.all.filter.dailyNotes': '日志',
   'mobile.all.filter.clear': '清除',
   'mobile.all.filter.clearFilter': '清除筛选',
   'mobile.all.filter.anyTime': '不限时间',
@@ -638,11 +638,11 @@ export const mobileZhCN: Record<keyof typeof mobileEn, string> = {
   'mobile.settings.weekAndTime': '周起始日与时间',
   'mobile.settings.weekStart': '每周起始日',
   'mobile.settings.quickNotesHeader': '快速记录',
-  'mobile.settings.quickNotesFooter': '设置通过 Siri 与快捷指令添加的内容在今日笔记中的位置。',
+  'mobile.settings.quickNotesFooter': '设置通过 Siri 与快捷指令添加的内容在今日日志中的位置。',
   'mobile.settings.addUnder': '添加到条目下',
   'mobile.settings.endOfNote': '笔记末尾',
   'mobile.settings.quickNotesTitle': '快速记录归属条目',
-  'mobile.settings.quickNotesDesc': '快速记录会缩进到此列表项下方；留空则追加到日记末尾。',
+  'mobile.settings.quickNotesDesc': '快速记录会缩进到此列表项下方；留空则追加到日志末尾。',
   'mobile.settings.quickNotesAria': '快速记录的父级条目',
   'mobile.settings.quickNotesPlaceholder': '收集箱',
   'mobile.settings.aiHeader': 'AI',

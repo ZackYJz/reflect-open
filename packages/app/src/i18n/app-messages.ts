@@ -15,7 +15,7 @@ export const ZH_APP_COMMANDS = {
   'graph.switch7': { title: '切换到笔记库 7', keywords: ['笔记库', '工作区', '切换', '最近'] },
   'graph.switch8': { title: '切换到笔记库 8', keywords: ['笔记库', '工作区', '切换', '最近'] },
   'graph.switch9': { title: '切换到笔记库 9', keywords: ['笔记库', '工作区', '切换', '最近'] },
-  'nav.today': { title: '前往今天', keywords: ['日记', '今天', '每日笔记'] },
+  'nav.today': { title: '前往今天', keywords: ['日志', '今天', '日记', '每日笔记'] },
   'nav.allNotes': { title: '全部笔记', keywords: ['笔记', '列表', '浏览', '笔记库'] },
   'nav.tasks': { title: '任务', keywords: ['待办', '任务', '清单', '复选框'] },
   'note.new': { title: '新建笔记', keywords: ['新建', '创建', '笔记'] },
@@ -155,7 +155,7 @@ export const ZH_WHATS_NEW: Readonly<Record<string, WhatsNewCopy>> = {
   },
   'mobile-keep-place': {
     title: '记住浏览位置',
-    body: '切换标签页或关闭笔记后，日记、全部笔记与任务列表会保留原来的滚动位置。',
+    body: '切换标签页或关闭笔记后，日志、全部笔记与任务列表会保留原来的滚动位置。',
   },
   'share-logs': {
     title: '导出应用日志',
@@ -231,7 +231,7 @@ export const ZH_WHATS_NEW: Readonly<Record<string, WhatsNewCopy>> = {
   },
   'quick-note-parent': {
     title: '自定义快速记录位置',
-    body: '来自 Siri、快捷指令和操作按钮的记录可写入当日笔记指定条目下，可在设置中调整。',
+    body: '来自 Siri、快捷指令和操作按钮的记录可写入当日日志指定条目下，可在设置中调整。',
   },
   'ipad-trackpad-scroll': {
     title: 'iPad 触控板滚动修复',
@@ -251,7 +251,7 @@ export const ZH_WHATS_NEW: Readonly<Record<string, WhatsNewCopy>> = {
   },
   'safari-capture': {
     title: '从 Safari 保存网页',
-    body: '在 Safari 设置中开启 Reflect Capture 扩展，即可将网页内容直接保存到每日笔记。',
+    body: '在 Safari 设置中开启 Reflect Capture 扩展，即可将网页内容直接保存到日志。',
   },
 }
 
