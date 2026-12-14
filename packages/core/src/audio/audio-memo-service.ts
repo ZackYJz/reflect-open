@@ -1,3 +1,4 @@
+import { APP_NAME } from '../brand.ts'
 import { isShallowEqual } from '@ocavue/utils'
 import type { MaybePromise } from '@reflect/utils'
 import {
@@ -326,7 +327,7 @@ interface LiveSession {
 function micDeniedMessage(platform: PlatformFacts): string {
   return platform.isMacosDesktop
     ? 'Microphone access was denied. Allow it in System Settings → Privacy & Security → Microphone.'
-    : 'Microphone access was denied. Allow microphone access for Reflect in your system settings.'
+    : `Microphone access was denied. Allow microphone access for ${APP_NAME} in your system settings.`
 }
 
 interface AudioMemoPipelineDeps {

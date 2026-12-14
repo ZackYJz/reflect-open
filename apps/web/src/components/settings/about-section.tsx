@@ -1,3 +1,5 @@
+import { APP_NAME, APP_TAGLINE } from '@reflect/core'
+import neistIcon from '../../../../tauri/icons-personal/128x128.png'
 import { useState, type ReactElement } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { LicensesDialog } from '@/components/licenses/licenses-dialog.tsx'
@@ -22,6 +24,15 @@ export function AboutSection(): ReactElement {
   const [licensesOpen, setLicensesOpen] = useState(false)
   return (
     <SettingsSection id="about">
+      {APP_TAGLINE ? (
+        <div className="flex items-center gap-3 px-3 py-3">
+          <img src={neistIcon} width={56} height={56} alt="" />
+          <div>
+            <div className="font-semibold tracking-tight text-text">{APP_NAME}</div>
+            <p className="text-sm text-text-secondary">{APP_TAGLINE}</p>
+          </div>
+        </div>
+      ) : null}
       <UpdateField version={platform.appVersion} onVersionClick={versionTap} />
       <AutoInstallUpdatesField />
       <button

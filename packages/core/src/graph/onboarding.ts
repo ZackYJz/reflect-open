@@ -1,3 +1,4 @@
+import { APP_NAME } from '../brand.ts'
 import type { IdService } from '../ports/id-service.ts'
 import type { IndexStoreService } from '../indexing/index-store-service.ts'
 import { upsertFrontmatter } from '../markdown/frontmatter.ts'
@@ -12,7 +13,7 @@ import { notePath } from './paths.ts'
  * never gates the editor and "skipping" is just not reading the note.
  */
 
-const WELCOME_TITLE = 'How to use Reflect'
+const WELCOME_TITLE = `How to use ${APP_NAME}`
 
 /**
  * Title-derived slug path, same birth rules as any titled note.
@@ -28,7 +29,7 @@ export const WELCOME_SEEDED_META_KEY = 'welcomeSeeded'
 
 const WELCOME_BODY = `# ${WELCOME_TITLE}
 
-Reflect is a daily notebook: press ⌘D any time to land on today's note and write.
+${APP_NAME} is a daily notebook: press ⌘D any time to land on today's note and write.
 
 - **Link as you think.** Type \`[[\` and a title — [[Wiki Links]] connect notes. There are no folders.
 - **Find anything.** ⌘K searches your whole graph; ⌘/ lists every shortcut.

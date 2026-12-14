@@ -30,7 +30,7 @@ export type NativeMenuPredefinedItem =
   | 'Quit'
   | 'Services'
   | 'BringAllToFront'
-  | { About: null }
+  | { About: { name: string; credits: string } | null }
 
 export type AppMenuEntry =
   | { kind: 'command'; commandId: AppCommandId; text?: string | undefined }

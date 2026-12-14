@@ -1,3 +1,5 @@
+import { APP_NAME } from '@reflect/core'
+
 export const workspaceEn = {
   // App & shell
   'app.secondaryWindowError':
@@ -8,14 +10,12 @@ export const workspaceEn = {
     "Your system's web engine is out of date, so some colors may look wrong. Update your operating system.",
 
   // Graph chooser
-  'chooser.welcome': 'Welcome to Reflect',
+  'chooser.welcome': `Welcome to ${APP_NAME}`,
   'chooser.subtitle':
     'Your notes are plain Markdown files. Open an existing folder or choose where new notes live.',
   'chooser.folderTitle': 'A folder you choose',
-  'chooser.folderDescMac':
-    'Open an existing Markdown folder on this Mac. Reflect keeps its files where they are.',
-  'chooser.folderDescOther':
-    'Open an existing Markdown folder on this computer. Reflect keeps its files where they are.',
+  'chooser.folderDescMac': `Open an existing Markdown folder on this Mac. ${APP_NAME} keeps its files where they are.`,
+  'chooser.folderDescOther': `Open an existing Markdown folder on this computer. ${APP_NAME} keeps its files where they are.`,
   'chooser.chooseFolder': 'Choose a folder…',
   'chooser.recent': 'Recent',
   'chooser.forgetAria': 'Forget {name}',
@@ -251,8 +251,7 @@ export const workspaceEn = {
 
   // Chat
   'chat.emptyTitle': 'Chat with your notes',
-  'chat.emptyBody':
-    'Add an AI provider to start chatting. Reflect calls the provider directly with your own key — it stays in the system keychain, and private notes are never sent.',
+  'chat.emptyBody': `Add an AI provider to start chatting. ${APP_NAME} calls the provider directly with your own key — it stays in the system keychain, and private notes are never sent.`,
   'chat.emptyCta': 'Add an AI provider',
   'chat.conversationAria': 'Chat conversation',
   'chat.thinking': 'Thinking…',
@@ -326,10 +325,10 @@ export const workspaceEn = {
   'shortcuts.editor.aiMenu': 'Open the AI menu on the selection',
 
   // What's new & Reflect apps & Licenses & Import & Update toasts
-  'whatsNew.toastTitle': 'Reflect updated to {version}',
+  'whatsNew.toastTitle': `${APP_NAME} updated to {version}`,
   'whatsNew.toastDesc': 'See what’s new in this version.',
   'whatsNew.toastAction': 'What’s new',
-  'whatsNew.eyebrow': 'New in Reflect',
+  'whatsNew.eyebrow': `New in ${APP_NAME}`,
   'whatsNew.title': 'What’s new',
   'whatsNew.version': 'Version {version}',
   'apps.title': 'Take Reflect with you',
@@ -382,7 +381,7 @@ export const workspaceZhCN: Record<keyof typeof workspaceEn, string> = {
   'app.outdatedEngine': '当前系统的网页渲染引擎版本过低，部分颜色可能显示异常，请更新操作系统。',
 
   // Graph chooser
-  'chooser.welcome': '欢迎使用 Reflect',
+  'chooser.welcome': `欢迎使用 ${APP_NAME}`,
   'chooser.subtitle': '所有笔记均以纯 Markdown 文件保存。请选择已有文件夹，或新建笔记库。',
   'chooser.folderTitle': '选择本地文件夹',
   'chooser.folderDescMac': '打开这台 Mac 上已有的 Markdown 文件夹，文件位置保持不变。',
@@ -619,8 +618,7 @@ export const workspaceZhCN: Record<keyof typeof workspaceEn, string> = {
 
   // Chat
   'chat.emptyTitle': '与你的笔记对话',
-  'chat.emptyBody':
-    '添加一个 AI 服务商即可开始对话。Reflect 会直接使用你的密钥直连服务商——密钥保存在系统钥匙串中，私密笔记绝不会上传。',
+  'chat.emptyBody': `添加一个 AI 服务商即可开始对话。${APP_NAME} 会直接使用你的密钥直连服务商——密钥保存在系统钥匙串中，私密笔记绝不会上传。`,
   'chat.emptyCta': '添加 AI 服务商',
   'chat.conversationAria': '对话记录',
   'chat.thinking': '思考中…',
@@ -694,10 +692,10 @@ export const workspaceZhCN: Record<keyof typeof workspaceEn, string> = {
   'shortcuts.editor.aiMenu': '对选中内容打开 AI 菜单',
 
   // What's new & Reflect apps & Licenses & Import & Update toasts
-  'whatsNew.toastTitle': 'Reflect 已更新至 {version}',
+  'whatsNew.toastTitle': `${APP_NAME} 已更新至 {version}`,
   'whatsNew.toastDesc': '查看本次版本更新内容。',
   'whatsNew.toastAction': '更新日志',
-  'whatsNew.eyebrow': 'Reflect 新特性',
+  'whatsNew.eyebrow': `${APP_NAME} 新特性`,
   'whatsNew.title': '更新日志',
   'whatsNew.version': '版本 {version}',
   'apps.title': '随时随地使用 Reflect',

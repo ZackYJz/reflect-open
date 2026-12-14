@@ -1,4 +1,4 @@
-import type { AppLocale } from '@reflect/core'
+import { APP_NAME, DEEP_LINK_SCHEME, type AppLocale } from '@reflect/core'
 
 export interface CommandCopy {
   readonly title: string
@@ -40,7 +40,7 @@ export const ZH_APP_COMMANDS = {
   },
   'note.copyDeepLink': {
     title: '复制应用内链接',
-    keywords: ['链接', '分享', '剪贴板', 'reflect://'],
+    keywords: ['链接', '分享', '剪贴板', `${DEEP_LINK_SCHEME}://`],
   },
   'note.copyPath': { title: '复制笔记路径', keywords: ['文件', '路径', '剪贴板', '位置'] },
   'note.print': { title: '打印笔记…', keywords: ['打印', 'pdf', '导出'] },
@@ -69,9 +69,13 @@ const ZH_MENUS_BODY =
   '现在可通过菜单对代码块、图片、X 帖子和 YouTube 视频进行复制、转换或删除操作。'
 
 export const ZH_WHATS_NEW: Readonly<Record<string, WhatsNewCopy>> = {
+  neist: {
+    title: 'Reflect Personal 正式更名为 Neist',
+    body: '原有笔记和设置已保留，之前复制的笔记链接仍可使用。',
+  },
   'chinese-language': {
     title: '支持简体中文',
-    body: 'Reflect 现已支持简体中文界面，可在设置中自由切换语言。',
+    body: `${APP_NAME} 现已支持简体中文界面，可在设置中自由切换语言。`,
   },
   'gpt-6-3-astra': {
     title: '新增 AI 模型',
@@ -87,7 +91,7 @@ export const ZH_WHATS_NEW: Readonly<Record<string, WhatsNewCopy>> = {
   },
   'background-updates': {
     title: '自动后台更新',
-    body: 'Reflect 现支持在后台自动安装更新。重启即可体验新版本，也可在设置中关闭此选项。',
+    body: `${APP_NAME} 现支持在后台自动安装更新。重启即可体验新版本，也可在设置中关闭此选项。`,
   },
   'updates-in-settings': {
     title: '在设置中检查更新',
@@ -95,7 +99,7 @@ export const ZH_WHATS_NEW: Readonly<Record<string, WhatsNewCopy>> = {
   },
   'windows-title-bar-theme': {
     title: '标题栏随主题变化',
-    body: '窗口标题栏现在会自动跟随当前 Reflect 主题的深浅色外观。',
+    body: `窗口标题栏现在会自动跟随当前 ${APP_NAME} 主题的深浅色外观。`,
   },
   'icloud-keep-downloaded': {
     title: 'iCloud 下载提示',
@@ -159,7 +163,7 @@ export const ZH_WHATS_NEW: Readonly<Record<string, WhatsNewCopy>> = {
   },
   'share-logs': {
     title: '导出应用日志',
-    body: '现在可以直接从设置页面导出并分享 Reflect 的运行日志。',
+    body: `现在可以直接从设置页面导出并分享 ${APP_NAME} 的运行日志。`,
   },
   'linked-day-backlinks': {
     title: '未来日期的反向链接',

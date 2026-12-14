@@ -15,7 +15,9 @@ const MAX_RECENTS: usize = 12;
 
 fn store_path() -> AppResult<PathBuf> {
     let base = dirs::config_dir().ok_or_else(|| AppError::io("no OS config dir"))?;
-    Ok(base.join("reflect-open").join("recent-graphs.json"))
+    Ok(base
+        .join(reflect_types::STORAGE_NAMESPACE)
+        .join("recent-graphs.json"))
 }
 
 /// Prepend `entry`, dedupe by `root`, and cap the list.

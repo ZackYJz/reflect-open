@@ -2,7 +2,7 @@
 
 2026-12-14 · 面向 macOS 个人使用 · [个人 Fork](https://github.com/ZackYJz/reflect-open) · [上游快照](https://github.com/team-reflect/reflect-open/tree/6c5f0dfc8c5335a446f606e6dd337b500d6a77c8)
 
-**Reflect Personal 第一阶段专注设计语言与基础体验。** 打开就能写今天的日记，记录时不用先整理，回看时能顺着双链找到上下文，轻量待办随手可记。以独立运行的上游原版为体验基线，观察具体的不便，再决定改哪些地方。Database、看板和通用插件平台暂不排期。
+**Neist 第一阶段专注设计语言与基础体验。** 打开就能写今天的日记，记录时不用先整理，回看时能顺着双链找到上下文，轻量待办随手可记。以独立运行的上游原版为体验基线，观察具体的不便，再决定改哪些地方。Database、看板和通用插件平台暂不排期。
 
 ## 设计方向与体验验收
 
@@ -52,27 +52,28 @@
 
 ### 当前运行基线 · 2026-12-14
 
-已从上游提交 `6c5f0dfc` 独立编译并启动 **Reflect Personal**，版本显示为 0.23.0-beta.2。本机安装包已换用 A10 图标，编辑体验沿用原版。下表记录本机 Personal 构建的隔离配置。当前 `dev` 分支只纳入了 A10 图标和开发版图标路径，直接构建该分支仍使用 Reflect Dev 的身份。
+**Neist** · *Where thoughts meet.*
 
-| 项目 | Personal 实际配置 |
+Neist 沿用 Reflect Personal 的 [C6B.1 斜光图标](Reflect-Personal-Logo-Timeline.html)。更名只改变显示名称和安装路径，已有笔记、设置和链接沿用原来的身份。官方 Reflect 保持独立。
+
+| 项目 | Neist 实际配置 |
 |---|---|
-| 应用 | `~/Applications/Reflect Personal.app`，Apple Silicon，本机临时签名，最低 macOS 13，未做 Apple 公证 |
-| 身份与深链 | `com.zackyjz.reflect.personal`，仅注册 `reflect-personal://`。原有 `reflect://` 仍归官方版 |
-| 独立图谱 | `~/Library/Application Support/reflect-personal/Personal Notes`。启动时已在窗口核对该库与当天日记，没有导入原图谱 |
-| 设置与密钥 | 独立的 reflect-personal 配置目录和钥匙串服务名。未复制原版凭据 |
-| 系统集成 | 本次关闭官方更新适配器，不接管官方浏览器剪藏宿主，不声明官方 iCloud 容器，不启用图谱同步。Agent Skill 使用独立名称前缀 |
-| 验证 | pnpm check 通过，深链、设置和图谱会话 4 个文件共 101 项测试通过，应用严格签名校验通过。启动前后对照的原版应用文件、设置、最近图谱、剪藏指向及相关宿主清单未改变。尚未做完整输入体验和真实同步验收 |
+| 应用 | `~/Applications/Neist.app`，最低 macOS 13，本机临时签名，未做 Apple 公证 |
+| 身份与深链 | `com.zackyjz.reflect.personal`，注册 `reflect-personal://`，保留官方版的 `reflect://` |
+| 图谱与设置 | `~/Library/Application Support/reflect-personal/` 下的 `recent-graphs.json` 和 `settings.json`。按原路径打开笔记库，保留库内的 `.reflect/` 和聊天记录 |
+| 钥匙串 | 继续用 `reflect-personal` 服务名，不复制或导出密钥 |
+| 系统集成 | 不启用官方更新源、官方 iCloud 容器或浏览器宿主注册。个人版的 Agent Skill 保留 `reflect-personal-` 前缀 |
 
-**隔离范围**：应用默认使用各自的数据。文件选择器仍可手动打开其他目录。体验阶段不要在两个应用中选择同一图谱。测试库位于本机，没有云端备份。
-
-**复现本机个人版**时，从本机 `~/Documents/Codex/2026-12-14/new-chat/outputs/` 选择一份补丁。补丁未纳入仓库。基于含 A10 的 `dev` 使用 `Reflect-Personal-isolation.patch`。基于未改动的 `6c5f0dfc` 使用含图标的 `Reflect-Personal.patch`。两者不要叠加。只在独立源码副本中先用 `git apply --check` 检查，再用 `git apply` 应用所选补丁。用 Node 24、pnpm 12.26.0、Rust 1.100.0、CMake 和 Xcode 运行下列命令。补丁改的是开发覆盖文件，直接套用正式版配置会失去隔离。建议在无文件同步的本地目录打包，避免 Finder 附加属性妨碍签名。实际安装包已在临时目录去除附加属性后重新本地签名并验证。
+**重新构建**时，在非同步目录使用 Node 24、pnpm 12.26.0、Rust 1.100.0、CMake、Xcode 和仓库要求的 WASM 工具链。使用 `dev` 分支的专用入口，无需仓库外补丁。
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @reflect/tauri sidecar
-MACOSX_DEPLOYMENT_TARGET=13.0 VITE_OFFICIAL_UPDATES=0 pnpm --filter @reflect/tauri exec tauri build --config tauri.dev.conf.json --bundles app
+cargo xtask index-wasm
+pnpm build:neist
+codesign --verify --deep --strict target/release/bundle/macos/Neist.app
 ```
 
+`build:neist` 将 `VITE_NEIST=1` 同时传给前端、桌面端和配套命令行工具，并选择 `apps/tauri/tauri.neist.conf.json`。打包时先编译 sidecar。普通 `tauri:dev` 仍用于上游开发版，不用于更新 Neist。升级前正常退出个人版，备份设置和笔记库，核对签名后只替换个人版应用。不要同时安装两个使用同一个 Bundle ID 的个人版。
 
 ## 1. 版本和证据范围
 
@@ -262,7 +263,7 @@ git log -200 --no-merges --format= --name-only 6c5f0dfc |
 
 标准桌面设置指向 team-reflect 的 latest.json，自动安装偏好默认开启，macOS 适配器允许静默安装。若未修改更新配置就长期使用自编译正式版，满足版本与签名等条件时可能被官方更新覆盖。只改显示名称不能消除该风险。
 
-**先用现成开发配置。** tauri.dev.conf.json 已设 Reflect Dev、app.reflect.desktop.dev 和 updater-dev-noop 地址。开发脚本会加载该覆盖文件。日常安装前另建个人构建覆盖，明确关闭官方检查或切到自己控制的签名源。检查最终打包配置及实际网络请求，确认设置、钥匙串和应用协议是否隔离。不要把本地签名材料或令牌提交到公开 Fork。
+**先用现成开发配置。** tauri.dev.conf.json 已设 Reflect Dev、app.reflect.desktop.dev 和 updater-dev-noop 地址。开发脚本会加载该覆盖文件。日常安装请用文首的 `pnpm build:neist`。Neist 已关闭官方更新适配器。检查最终打包配置及实际网络请求，确认设置、钥匙串和应用协议是否隔离。不要把本地签名材料或令牌提交到公开 Fork。
 
 以仓库 .node-version 的 Node 24 和 package.json 固定的 pnpm 12.26.0 为准，README 的 pnpm 10 说明落后于该快照。另需 Rust 与 macOS 的 Xcode Command Line Tools。以下是后续首次开发命令，原始调研阶段未安装依赖，个人版构建情况见文首。
 
@@ -339,4 +340,4 @@ pnpm test apps/web/src/components/daily-stream.test.tsx apps/web/src/components/
 - **单独编译并运行了 Rust 头部合并模块的 10 个测试，全部通过。** 包括文件内原有 7 项和临时补充 3 项。独立修改 project_status 与 project_due 得到两边更新。同一状态改成两个值、嵌套 project 对象均返回 None，表示本层不接管，后续仍可能走其他文本合并逻辑。测试临时文件已清理，未修改仓库。
 - 没有构建 App、连接真实图谱、启用同步或执行完整测试套件。暂不能据此确认中文输入手感、大库速度、两端离线合并最终结果或自用包签名。提出的字段、看板、CSS 和分支流程都是建议，尚未实施。
 
-**当前下一步**：先在 Reflect Personal 上按文首的 P0–P2 步骤完成原版体验审计，形成可复现的改动清单。
+**当前下一步**：先在 Neist 上按文首的 P0–P2 步骤完成原版体验审计，形成可复现的改动清单。

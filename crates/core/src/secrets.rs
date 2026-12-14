@@ -12,7 +12,7 @@ use reflect_types::{AppError, AppResult};
 use crate::Core;
 
 /// The keychain service every Reflect secret is filed under.
-const SERVICE: &str = "reflect-open";
+const SERVICE: &str = reflect_types::STORAGE_NAMESPACE;
 
 /// Install this platform's native keychain as the default store.
 fn init_store() -> keyring_core::Result<()> {

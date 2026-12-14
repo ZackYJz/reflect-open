@@ -4,6 +4,7 @@
     "externalBin": ["binaries/reflect", "binaries/reflect-capture-host"],
     "macOS": {
       "entitlements": "Entitlements.plist",
+      "infoPlist": "Info.reflect.plist",
       "files": {
         "embedded.provisionprofile": "Reflect.provisionprofile"
       }

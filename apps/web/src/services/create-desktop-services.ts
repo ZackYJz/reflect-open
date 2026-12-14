@@ -6,6 +6,7 @@ import {
   type AppHost,
 } from '@reflect/app'
 import {
+  IS_NEIST,
   createBrowserHttpService,
   createNoDeepLinkSource,
   createPosixPathTransport,
@@ -140,7 +141,7 @@ export function createDesktopHost(
         dialog: createTauriDialogService(),
         opener: createTauriOpenerTransport(),
         exceptionTelemetry,
-        updater: createTauriUpdaterAdapter(facts),
+        ...(IS_NEIST ? {} : { updater: createTauriUpdaterAdapter(facts) }),
         appMenuHost: createTauriAppMenuHost(),
         contextMenu: createTauriContextMenuService(),
       }

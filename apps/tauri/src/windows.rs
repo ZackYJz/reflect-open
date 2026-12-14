@@ -431,7 +431,7 @@ pub(crate) fn build_secondary_window(
     let revealed = Arc::new(Once::new());
 
     let mut builder = WebviewWindowBuilder::new(app, label, WebviewUrl::default())
-        .title("Reflect")
+        .title(app.package_info().name.clone())
         .inner_size(1000.0, 650.0)
         // Paint the OS-preferred theme color at build time so the note window
         // doesn't briefly flash white before its webview loads the frontend
@@ -501,9 +501,10 @@ pub async fn open_note_window(
     init: State<'_, WindowInit>,
     quit: State<'_, QuitState>,
 ) -> AppResult<()> {
-    if !deep_link.starts_with("reflect://") {
+    if !deep_link.starts_with(reflect_types::LINK_PREFIX) {
         return Err(AppError::parse(format!(
-            "not a reflect:// link: {deep_link}"
+            "not a {} link: {deep_link}",
+            reflect_types::LINK_PREFIX
         )));
     }
     let issued_generation = fs::current_graph_info(&core.graph)?.generation;

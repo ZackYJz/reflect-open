@@ -922,6 +922,17 @@ describe('SettingsScreen', () => {
     })
   })
 
+  it('shows the Neist identity only in personal builds', async () => {
+    await renderScreen()
+    const tagline = page.getByText('Where thoughts meet.', { exact: true })
+    if (import.meta.env.VITE_NEIST === '1') {
+      await expect.element(page.getByText('Neist', { exact: true })).toBeInTheDocument()
+      await expect.element(tagline).toBeInTheDocument()
+    } else {
+      await expect.element(tagline).not.toBeInTheDocument()
+    }
+  })
+
   it('switches the interface language from Settings and persists the preference', async () => {
     await renderScreen()
     const trigger = page.getByRole('combobox', { name: 'Language' })

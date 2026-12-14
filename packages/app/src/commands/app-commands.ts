@@ -1,4 +1,4 @@
-import type { AppLocale } from '@reflect/core'
+import { DEEP_LINK_SCHEME, type AppLocale } from '@reflect/core'
 import { ZH_APP_COMMANDS, type CommandCopy } from '../i18n/app-messages.ts'
 
 export type AppCommandId =
@@ -267,7 +267,7 @@ export const APP_COMMANDS = {
     id: 'note.copyDeepLink',
     title: 'Copy Deep Link',
     target: 'focused-window',
-    keywords: ['url', 'share', 'clipboard', 'reflect://', 'address'],
+    keywords: ['url', 'share', 'clipboard', `${DEEP_LINK_SCHEME}://`, 'address'],
     // The original app's copy-link shortcut.
     keybinding: 'Alt-Mod-l',
   },

@@ -8,6 +8,7 @@
  * API stability: the typed command bindings, schemas, and error contract are
  * the surface apps build on.
  */
+export { APP_NAME, APP_TAGLINE, IS_NEIST } from './brand.ts'
 export {
   createIpcBridgeService,
   INDEX_COMMITTED_EVENT,

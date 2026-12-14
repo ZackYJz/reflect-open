@@ -18,6 +18,7 @@
     "build:android:ffi": "node scripts/build-android-ffi.ts",
     "build:index-wasm": "turbo run build --filter=@reflect/index-wasm",
     "build:linux": "pnpm --filter @reflect/tauri build:linux",
+    "build:neist": "VITE_NEIST=1 MACOSX_DEPLOYMENT_TARGET=13.0 pnpm --filter @reflect/tauri exec tauri build --config tauri.neist.conf.json --bundles app",
     "build:macos": "pnpm --filter @reflect/tauri build:macos",
     "build:windows": "pnpm --filter @reflect/tauri build:windows",
     "web-inspector": "node scripts/web-inspector.ts",

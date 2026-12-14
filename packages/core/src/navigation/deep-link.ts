@@ -1,3 +1,4 @@
+import { IS_NEIST } from '../brand.ts'
 import { TEXT_CAPTURE_MAX_LENGTH, type TextCaptureKind } from '../capture/capture-envelope.ts'
 
 /**
@@ -11,7 +12,7 @@ import { TEXT_CAPTURE_MAX_LENGTH, type TextCaptureKind } from '../capture/captur
 /**
  * The URL scheme the app registers (`plugins.deep-link` in tauri.conf.json).
  */
-export const DEEP_LINK_SCHEME = 'reflect'
+export const DEEP_LINK_SCHEME = IS_NEIST ? 'reflect-personal' : 'reflect'
 
 /**
  * Cap on capture-link text: the envelope schema's own cap, so an over-long URL

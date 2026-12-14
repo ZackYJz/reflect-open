@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Neist",
+  "identifier": "com.zackyjz.reflect.personal",
+  "app": {
+    "windows": [
+      {
+        "create": false,
+        "title": "Neist",
+        "width": 1300,
+        "height": 650,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "dragDropEnabled": false,
+        "visible": false
+      }
+    ]
+  },
+  "bundle": {
+    "icon": [
+      "icons-personal/32x32.png",
+      "icons-personal/128x128.png",
+      "icons-personal/128x128@2x.png",
+      "icons-personal/icon.icns",
+      "icons-personal/icon.ico",
+      "icons-personal/Assets.car"
+    ],
+    "macOS": {
+      "entitlements": "Entitlements.dev.plist",
+      "files": {
+        "embedded.provisionprofile": null
+      },
+      "infoPlist": "Info.neist.plist",
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-"
+    },
+    "shortDescription": "Where thoughts meet."
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/team-reflect/reflect-open/releases/download/updater-dev-noop/latest.json"
+      ]
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": ["reflect-personal"]
+      }
+    }
+  }
+}

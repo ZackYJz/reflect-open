@@ -2,6 +2,7 @@
 import { appServices, coreServices } from '@/boot.ts'
 
 import { installAppMenu } from '@reflect/app'
+import { APP_NAME } from '@reflect/core'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -19,6 +20,7 @@ import '@/styles/index.css'
 
 // Start the platform root's boot-critical work (on mobile, the
 // iCloud-container resolve) now, ahead of React's first render.
+document.title = APP_NAME
 warmPlatformRoot()
 // Cross-window commands sent to this window run here.
 appServices.appMenu.connect()

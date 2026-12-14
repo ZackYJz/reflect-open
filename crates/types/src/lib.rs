@@ -5,6 +5,21 @@
 //! wire contract: `pnpm gen:types` (the `codegen` feature) generates
 //! `@reflect/types` and the `TypesShared` Swift module from them.
 
+/// The shell, CLI and capture host share this identity. Keep the original
+/// Personal namespace so upgrading to Neist never moves data or credentials.
+pub const IS_NEIST: bool =
+    matches!(option_env!("VITE_NEIST"), Some(v) if matches!(v.as_bytes(), b"1"));
+pub const STORAGE_NAMESPACE: &str = if IS_NEIST {
+    "reflect-personal"
+} else {
+    "reflect-open"
+};
+pub const LINK_PREFIX: &str = if IS_NEIST {
+    "reflect-personal://"
+} else {
+    "reflect://"
+};
+
 mod calendar;
 mod capture;
 mod change;

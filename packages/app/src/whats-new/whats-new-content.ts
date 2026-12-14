@@ -1,4 +1,4 @@
-import type { AppLocale, BuildPlatform } from '@reflect/core'
+import { APP_NAME, IS_NEIST, type AppLocale, type BuildPlatform } from '@reflect/core'
 import { ZH_WHATS_NEW } from '../i18n/app-messages.ts'
 
 /**
@@ -26,10 +26,20 @@ const MENUS_BODY =
  */
 export const WHATS_NEW: Readonly<Record<string, readonly WhatsNewItem[]>> = {
   '0.23.0': [
+    ...(IS_NEIST
+      ? [
+          {
+            id: 'neist',
+            title: 'Reflect Personal is now Neist',
+            body: 'Your notes, settings and existing links are right where you left them.',
+            platforms: ['darwin'] as const,
+          },
+        ]
+      : []),
     {
       id: 'chinese-language',
       title: 'Chinese language support',
-      body: 'Reflect now supports Simplified Chinese, with a language switcher in Settings.',
+      body: `${APP_NAME} now supports Simplified Chinese, with a language switcher in Settings.`,
       platforms: ALL_PLATFORMS,
     },
     {
@@ -55,7 +65,7 @@ export const WHATS_NEW: Readonly<Record<string, readonly WhatsNewItem[]>> = {
     {
       id: 'background-updates',
       title: 'Automatic updates',
-      body: 'Reflect now installs updates in the background. Restart to use the new version, or turn this off in Settings.',
+      body: `${APP_NAME} now installs updates in the background. Restart to use the new version, or turn this off in Settings.`,
       platforms: ['darwin'],
     },
     {
@@ -67,7 +77,7 @@ export const WHATS_NEW: Readonly<Record<string, readonly WhatsNewItem[]>> = {
     {
       id: 'windows-title-bar-theme',
       title: 'Title bar theme',
-      body: 'The window title bar now follows your Reflect theme.',
+      body: `The window title bar now follows your ${APP_NAME} theme.`,
       platforms: ['windows'],
     },
     {
@@ -165,7 +175,7 @@ export const WHATS_NEW: Readonly<Record<string, readonly WhatsNewItem[]>> = {
     {
       id: 'share-logs',
       title: 'Share logs',
-      body: 'You can now share Reflect’s logs from Settings.',
+      body: `You can now share ${APP_NAME}’s logs from Settings.`,
       platforms: ALL_PLATFORMS,
     },
     {

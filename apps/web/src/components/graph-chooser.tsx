@@ -10,6 +10,7 @@ import { Spinner } from '@/components/ui/spinner.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useGraphColors } from '@/hooks/use-graph-colors.ts'
 import {
+  APP_TAGLINE,
   DEFAULT_GRAPH_NAME,
   cleanGraphName,
   graphNameFromRoot,
@@ -47,6 +48,7 @@ export function GraphChooser(): ReactElement {
     <ChooserShell>
       <div className="space-y-1.5 text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-text">{t('chooser.welcome')}</h1>
+        {APP_TAGLINE ? <p className="text-sm text-text-secondary">{APP_TAGLINE}</p> : null}
         <p className="text-sm text-text-secondary">{t('chooser.subtitle')}</p>
       </div>
 

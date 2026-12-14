@@ -162,7 +162,12 @@ fn context_for(root: &Path, skills_root: &Path, cli: PathBuf) -> SkillContext {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let skill_name = format!("reflect-{}", slugify(&graph_name));
+    let prefix = if reflect_types::IS_NEIST {
+        "reflect-personal"
+    } else {
+        "reflect"
+    };
+    let skill_name = format!("{prefix}-{}", slugify(&graph_name));
     let rendered = render_skill(
         &skill_name,
         &graph_name,

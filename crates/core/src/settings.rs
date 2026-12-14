@@ -16,7 +16,9 @@ use crate::json_store::{load_json, save_json};
 
 fn store_path() -> AppResult<PathBuf> {
     let base = dirs::config_dir().ok_or_else(|| AppError::io("no OS config dir"))?;
-    Ok(base.join("reflect-open").join("settings.json"))
+    Ok(base
+        .join(reflect_types::STORAGE_NAMESPACE)
+        .join("settings.json"))
 }
 
 impl Core {

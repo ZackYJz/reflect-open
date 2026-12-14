@@ -1,3 +1,4 @@
+import { APP_NAME } from '@reflect/core'
 import { useEffect } from 'react'
 import { useAppServices } from '@/services/services-provider.tsx'
 
@@ -9,6 +10,6 @@ import { useAppServices } from '@/services/services-provider.tsx'
 export function useNoteWindowTitle(title: string | null): void {
   const { window: appWindow } = useAppServices()
   useEffect(() => {
-    void appWindow.setTitle(title ?? 'Reflect')
+    void appWindow.setTitle(title ?? APP_NAME)
   }, [appWindow, title])
 }

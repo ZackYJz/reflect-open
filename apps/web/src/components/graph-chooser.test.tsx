@@ -62,7 +62,9 @@ describe('GraphChooser', () => {
     await expect.element(page.getByText(/Open an existing folder/)).toBeVisible()
     await expect.element(page.getByRole('heading', { name: 'A folder you choose' })).toBeVisible()
     await expect.element(page.getByRole('button', { name: /Choose a folder/ })).toBeVisible()
-    await expect.element(page.getByText(/Reflect keeps its files where they are/)).toBeVisible()
+    const name = import.meta.env.VITE_NEIST === '1' ? 'Neist' : 'Reflect'
+    await expect.element(page.getByRole('heading', { name: `Welcome to ${name}` })).toBeVisible()
+    await expect.element(page.getByText(`${name} keeps its files where they are`)).toBeVisible()
   })
 
   it('creates an iCloud graph from the typed name', async () => {

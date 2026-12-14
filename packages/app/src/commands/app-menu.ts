@@ -1,4 +1,4 @@
-import type { AppLocale } from '@reflect/core'
+import { APP_NAME, APP_TAGLINE, type AppLocale } from '@reflect/core'
 import { localizedAppCommandTitle, type AppCommandId } from './app-commands.ts'
 import type {
   AppMenuEntry,
@@ -36,9 +36,12 @@ export function getAppMenuLayout(locale: AppLocale = 'en'): readonly AppSubmenuL
 
   return [
     {
-      text: 'Reflect',
+      text: APP_NAME,
       entries: [
-        predefined({ About: null }, zh ? '关于 Reflect' : 'About Reflect'),
+        predefined(
+          { About: APP_TAGLINE ? { name: APP_NAME, credits: APP_TAGLINE } : null },
+          zh ? `关于 ${APP_NAME}` : `About ${APP_NAME}`,
+        ),
         cmd('whatsNew.show'),
         cmd('update.check'),
         separator(),
@@ -46,11 +49,11 @@ export function getAppMenuLayout(locale: AppLocale = 'en'): readonly AppSubmenuL
         separator(),
         predefined('Services', zh ? '服务' : undefined),
         separator(),
-        predefined('Hide', zh ? '隐藏 Reflect' : 'Hide Reflect'),
+        predefined('Hide', zh ? `隐藏 ${APP_NAME}` : `Hide ${APP_NAME}`),
         predefined('HideOthers', zh ? '隐藏其他' : undefined),
         predefined('ShowAll', zh ? '全部显示' : undefined),
         separator(),
-        predefined('Quit', zh ? '退出 Reflect' : 'Quit Reflect'),
+        predefined('Quit', zh ? `退出 ${APP_NAME}` : `Quit ${APP_NAME}`),
       ],
     },
     {

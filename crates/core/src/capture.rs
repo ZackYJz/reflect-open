@@ -173,6 +173,10 @@ impl Core {
 
         #[cfg(target_os = "macos")]
         {
+            // The browser extension belongs to the official app.
+            if reflect_types::IS_NEIST {
+                return Ok(());
+            }
             let host_path = host_binary_path()?;
             if !host_path.is_file() {
                 // Dev builds before the sidecar is staged: registration would point

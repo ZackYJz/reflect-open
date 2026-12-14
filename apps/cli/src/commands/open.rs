@@ -6,6 +6,7 @@
 //! `--print` emits the URL on stdout without launching anything — the
 //! scriptable half, and how the integration tests exercise this command.
 
+use reflect_types::LINK_PREFIX;
 use std::path::Path;
 use std::process::Command;
 
@@ -56,17 +57,17 @@ fn deep_link_url(root: &Path, resolved: &ResolvedNote) -> String {
     if let Some(date) = date_from_daily_path(resolved.rel_path()).and_then(parse_calendar_date) {
         // Calendar-validated: a daily/ file with an impossible date opens as
         // a plain note in the app, so it gets a note-form address below.
-        return format!("reflect://daily/{date}");
+        return format!("{LINK_PREFIX}daily/{date}");
     }
     match resolved {
-        ResolvedNote::Daily { date, .. } => format!("reflect://daily/{date}"),
+        ResolvedNote::Daily { date, .. } => format!("{LINK_PREFIX}daily/{date}"),
         ResolvedNote::File { rel_path } => {
             let id = read_note_text(&root.join(rel_path))
                 .ok()
                 .and_then(|content| parse_note_meta(rel_path, &content).id)
                 .filter(|id| !id.trim().is_empty());
             let target = id.as_deref().unwrap_or(rel_path);
-            format!("reflect://note/{}", encode_uri_component(target))
+            format!("{LINK_PREFIX}note/{}", encode_uri_component(target))
         }
     }
 }

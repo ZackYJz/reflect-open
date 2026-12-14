@@ -24,7 +24,7 @@ pub const QUICK_NOTE_DEFAULTS_FILE: &str = "quick-note.json";
 /// The graph-relative inbox the drain reads.
 pub const GRAPH_INBOX_DIR: &str = ".reflect/inbox";
 /// The pointer file, under the OS config directory.
-pub const CAPTURE_POINTER_PATH: [&str; 2] = ["reflect-open", "capture-pointer.json"];
+pub const CAPTURE_POINTER_PATH: [&str; 2] = [crate::STORAGE_NAMESPACE, "capture-pointer.json"];
 
 /// Who produced a link capture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
