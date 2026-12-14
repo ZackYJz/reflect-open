@@ -1,6 +1,7 @@
 import { getWeekStart, type Weekday } from '@reflect/utils'
 import { z } from 'zod'
 import { TEXT_CAPTURE_PARENT_MAX_LENGTH } from '../capture/text-capture-limits.ts'
+import { LANGUAGE_PREFERENCES } from '../i18n/types.ts'
 import { isHttpBaseUrl, normalizeOpenAICompatibleBaseUrl } from '../lib/http-url.ts'
 
 /**
@@ -129,6 +130,10 @@ export const contextSidebarWidthSchema = sidebarWidthValueSchema(CONTEXT_SIDEBAR
 export const themePreferenceSchema = z.enum(['system', 'light', 'dark']).catch('system')
 
 export type ThemePreference = z.infer<typeof themePreferenceSchema>
+
+export const languagePreferenceSchema = z.enum(LANGUAGE_PREFERENCES).catch('system')
+
+export type LanguagePreference = z.infer<typeof languagePreferenceSchema>
 
 export const TIME_FORMATS = ['12h', '24h'] as const
 
@@ -524,6 +529,7 @@ export const settingsSchema = z.looseObject({
   mobileStorage: mobileStorageKindSchema,
   mobileGraphName: mobileGraphNameSchema,
   theme: themePreferenceSchema,
+  language: languagePreferenceSchema,
   timeFormat: timeFormatSchema,
   dateFormat: dateFormatSchema,
   weekStartDay: weekStartDaySchema,

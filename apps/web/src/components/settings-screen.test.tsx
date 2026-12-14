@@ -921,4 +921,21 @@ describe('SettingsScreen', () => {
       ])
     })
   })
+
+  it('switches the interface language from Settings and persists the preference', async () => {
+    await renderScreen()
+    const trigger = page.getByRole('combobox', { name: 'Language' })
+    await trigger.click()
+    await page.getByRole('option', { name: '简体中文' }).click()
+
+    await vi.waitFor(() => expect(saved().at(-1)).toMatchObject({ language: 'zh-CN' }))
+    await expect.element(page.getByRole('heading', { name: '外观' })).toBeInTheDocument()
+    await expect.element(page.getByRole('combobox', { name: '语言' })).toBeInTheDocument()
+
+    await page.getByRole('combobox', { name: '语言' }).click()
+    await page.getByRole('option', { name: 'English' }).click()
+
+    await vi.waitFor(() => expect(saved().at(-1)).toMatchObject({ language: 'en' }))
+    await expect.element(page.getByRole('heading', { name: 'Appearance' })).toBeInTheDocument()
+  })
 })

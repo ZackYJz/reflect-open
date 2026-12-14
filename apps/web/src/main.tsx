@@ -12,6 +12,7 @@ import { startPerfHud } from '@/perf-hud/flag.ts'
 import { PlatformRoot, warmPlatformRoot } from '@platform-root'
 import { EditorFullWidthEffect } from '@/providers/editor-full-width.tsx'
 import { EditorTextSizeEffect } from '@/providers/editor-text-size.tsx'
+import { LanguageEffect } from '@/providers/language-provider.tsx'
 import { ThemeEffect } from '@/providers/theme-provider.tsx'
 import { AppServicesProvider, CoreServicesProvider } from '@/services/services-provider.tsx'
 import '@/styles/index.css'
@@ -46,6 +47,7 @@ createRoot(rootElement, reactRootOptions).render(
           <EditorFullWidthEffect />
           <EditorTextSizeEffect />
           <ThemeEffect />
+          <LanguageEffect />
           <PlatformRoot />
         </QueryClientProvider>
       </AppServicesProvider>

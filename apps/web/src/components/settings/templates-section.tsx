@@ -17,6 +17,7 @@ import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useNoteLinkNavigation } from '@/hooks/use-note-link-navigation.ts'
 import { createTemplatesQueryOptions } from '@/lib/query-options.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useNoteTemplates } from '@/providers/note-templates-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog.tsx'
@@ -34,6 +35,7 @@ const PALETTE_BINDING = APP_COMMANDS['palette.open'].keybinding
  * to the trash. "New template" shares the "New Template" command's dialog.
  */
 export function TemplatesSection(): ReactElement {
+  const t = useT()
   const graph = useGraphInfo()
   const { indexQuery } = useCoreServices()
   const { keymap } = useAppServices()
@@ -51,8 +53,10 @@ export function TemplatesSection(): ReactElement {
   return (
     <SettingsSection id="templates">
       <SettingsField
-        legend="Note templates"
-        description={`Markdown files in your graph's templates/ folder, inserted from the ${keymap.formatLabel(PALETTE_BINDING)} palette.`}
+        legend={t('settings.templates.legend')}
+        description={t('settings.templates.description', {
+          binding: keymap.formatLabel(PALETTE_BINDING),
+        })}
       >
         {templates !== undefined && templates.length > 0 ? (
           <ul className="mt-3 divide-y divide-border rounded-md border border-border">
@@ -76,7 +80,9 @@ export function TemplatesSection(): ReactElement {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Rename ${displayNoteTitle(template.title)}`}
+                  aria-label={t('settings.templates.renameAria', {
+                    title: displayNoteTitle(template.title),
+                  })}
                   onClick={() => setRenaming(template)}
                 >
                   <Pencil aria-hidden strokeWidth={1.75} />
@@ -84,7 +90,9 @@ export function TemplatesSection(): ReactElement {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Delete ${displayNoteTitle(template.title)}`}
+                  aria-label={t('settings.templates.deleteAria', {
+                    title: displayNoteTitle(template.title),
+                  })}
                   onClick={() => setDeleting(template)}
                 >
                   <Trash2 aria-hidden strokeWidth={1.75} />
@@ -96,7 +104,7 @@ export function TemplatesSection(): ReactElement {
         <div className="mt-3">
           <Button variant="outline" size="sm" onClick={openTemplateCreate}>
             <Plus aria-hidden strokeWidth={1.75} />
-            New template
+            {t('settings.templates.new')}
           </Button>
         </div>
       </SettingsField>
@@ -119,6 +127,7 @@ interface TemplateDialogProps {
  * Rename = move onto the new name's slug and rewrite the authored title.
  */
 function TemplateRenameDialog({ template, onClose }: TemplateDialogProps): ReactElement {
+  const t = useT()
   const { templates } = useCoreServices()
   const [name, setName] = useState(template.title)
   const { run, pending, error } = useAsyncAction()
@@ -144,9 +153,9 @@ function TemplateRenameDialog({ template, onClose }: TemplateDialogProps): React
       }}
     >
       <DialogContent showCloseButton={false} className="max-w-sm">
-        <DialogTitle>Rename template</DialogTitle>
+        <DialogTitle>{t('settings.templates.renameTitle')}</DialogTitle>
         <DialogDescription className="sr-only">
-          Renames the template and its file.
+          {t('settings.templates.renameDesc')}
         </DialogDescription>
         <form
           className="flex flex-col gap-3"
@@ -159,17 +168,17 @@ function TemplateRenameDialog({ template, onClose }: TemplateDialogProps): React
             autoFocus
             value={name}
             onChange={(event) => setName(event.target.value)}
-            aria-label="Template name"
+            aria-label={t('settings.templates.nameLabel')}
             autoComplete="off"
             spellCheck={false}
           />
           {error !== null ? <InlineAlert tone="error">{error}</InlineAlert> : null}
           <DialogFooter>
             <Button type="button" variant="outline" size="sm" disabled={pending} onClick={onClose}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" size="sm" disabled={pending || name.trim() === ''}>
-              Rename
+              {t('common.rename')}
             </Button>
           </DialogFooter>
         </form>
@@ -182,6 +191,7 @@ function TemplateRenameDialog({ template, onClose }: TemplateDialogProps): React
  * Delete = move the file to the trash (recoverable), confirmed first.
  */
 function TemplateDeleteDialog({ template, onClose }: TemplateDialogProps): ReactElement {
+  const t = useT()
   const { noteActions } = useCoreServices()
   const { operations } = useAppServices()
 
@@ -198,10 +208,10 @@ function TemplateDeleteDialog({ template, onClose }: TemplateDialogProps): React
 
   return (
     <ConfirmActionDialog
-      title="Delete template?"
-      description={`“${template.title}” moves to the trash and can be recovered from there.`}
-      confirmLabel="Delete"
-      pendingLabel="Deleting…"
+      title={t('settings.templates.deleteTitle')}
+      description={t('settings.templates.deleteDesc', { title: template.title })}
+      confirmLabel={t('common.delete')}
+      pendingLabel={t('common.deleting')}
       variant="destructive"
       onConfirm={trash}
       onClose={onClose}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react'
 import { Button } from '@/components/ui/button.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { SettingsField } from './field.tsx'
 
 interface SettingsTextareaFieldProps {
@@ -39,6 +40,7 @@ export function SettingsTextareaField({
   normalize,
   onSave,
 }: SettingsTextareaFieldProps): ReactElement {
+  const t = useT()
   const [draft, setDraft] = useState(value)
   const [dirty, setDirty] = useState(false)
   const draftRef = useRef(draft)
@@ -105,8 +107,10 @@ export function SettingsTextareaField({
       />
       {overBy > 0 ? (
         <p id={warningId} role="alert" className="mt-1.5 text-xs text-destructive">
-          {overBy.toLocaleString()} characters over the {maxLength.toLocaleString()}-character
-          limit. The extra text is dropped when saved.
+          {t('settings.textarea.overLimit', {
+            overBy: overBy.toLocaleString(),
+            maxLength: maxLength.toLocaleString(),
+          })}
         </p>
       ) : null}
       <div className="mt-2 flex justify-end">
@@ -117,7 +121,7 @@ export function SettingsTextareaField({
           disabled={normalize(currentDraft) === ''}
           onClick={clear}
         >
-          Clear
+          {t('common.clear')}
         </Button>
       </div>
     </SettingsField>

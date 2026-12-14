@@ -6,6 +6,7 @@ import { routeForPath } from '@reflect/app'
 import { SidebarSection } from './sidebar-section.tsx'
 import { isModEvent } from '@meowdown/core'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface SimilarNotesSectionProps {
   path: string
@@ -23,6 +24,7 @@ interface SimilarNotesSectionProps {
  * optional feature is unavailable, not that the index is broken.
  */
 export function SimilarNotesSection({ path }: SimilarNotesSectionProps): ReactElement | null {
+  const t = useT()
   const navigateNoteLink = useNoteLinkNavigation(path)
   const related = useSimilarNotes(path)
   const noteLabel = useNoteLabel()
@@ -31,7 +33,7 @@ export function SimilarNotesSection({ path }: SimilarNotesSectionProps): ReactEl
   }
 
   return (
-    <SidebarSection storageKey="similar" title="Similar notes">
+    <SidebarSection storageKey="similar" title={t('context.similar.title')}>
       <ul className="space-y-1">
         {related.map((hit) => (
           <li key={hit.path}>

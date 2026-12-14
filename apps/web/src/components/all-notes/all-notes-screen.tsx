@@ -20,6 +20,7 @@ import { useFrozen } from '@/lib/use-frozen.ts'
 import { useScrollRestoration } from '@/lib/use-scroll-restoration.ts'
 import { useScrollToIndexBridge } from '@/lib/use-scroll-to-index-bridge.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { routeForPath } from '@reflect/app'
 import { useRouterActions } from '@/routing/router.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
@@ -52,6 +53,7 @@ interface AllNotesScreenProps {
  * wired to the router's per-entry scroll memory by hand.
  */
 export function AllNotesScreen({ tag }: AllNotesScreenProps): ReactElement {
+  const t = useT()
   const graph = useGraphInfo()
   const { noteList } = useCoreServices()
   const { navigate } = useRouterActions()
@@ -179,22 +181,24 @@ export function AllNotesScreen({ tag }: AllNotesScreenProps): ReactElement {
     <div
       ref={rootRef}
       tabIndex={-1}
-      aria-label="All notes"
+      aria-label={t('allNotes.aria')}
       className="flex h-full min-h-0 flex-col outline-none"
     >
       <header className="flex flex-none flex-wrap items-center justify-between gap-3 border-b border-border py-4 pl-12 pr-7">
-        <h1 className="text-[15px] font-semibold text-text">Notes</h1>
+        <h1 className="text-[15px] font-semibold text-text">{t('allNotes.header')}</h1>
         <div className="flex flex-wrap items-center gap-3">
           {trashableSelectedPaths.length > 0 ? (
             <Button
               type="button"
               variant="outline"
-              aria-label={`Trash (${trashableSelectedPaths.length})`}
+              aria-label={t('allNotes.trashAria', {
+                count: String(trashableSelectedPaths.length),
+              })}
               onClick={openTrashConfirm}
               className="text-text-secondary hover:text-destructive"
             >
               <Trash2 aria-hidden className="size-3.5" />
-              <span>Trash</span>
+              <span>{t('allNotes.trash')}</span>
               <span
                 aria-hidden
                 className="flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive/10 px-1 text-[10px] font-semibold leading-none tabular-nums text-destructive"

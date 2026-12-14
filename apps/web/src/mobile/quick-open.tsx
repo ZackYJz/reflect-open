@@ -6,6 +6,7 @@ import { usePaletteResults } from '@/components/command-palette/use-palette-resu
 import { useStore } from '@/lib/use-store.ts'
 import { useAllSearch } from '@/mobile/all-search.tsx'
 import { MobileAskRow } from '@/mobile/ask-row.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 
@@ -27,6 +28,8 @@ export function MobileQuickOpen(): ReactElement | null {
 }
 
 function QuickOpenPanel(): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const [query, setQuery] = useState('')
   const { sections } = usePaletteResults(true, query)
   const { navigate, selectSection } = useRouterActions()
@@ -55,7 +58,7 @@ function QuickOpenPanel(): ReactElement {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Quick Open"
+        aria-label={t('mobile.all.quickOpenAria')}
         className="flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
         onPointerDown={(event) => event.stopPropagation()}
       >
@@ -65,8 +68,8 @@ function QuickOpenPanel(): ReactElement {
             // oxlint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             type="search"
-            aria-label="Quick Open"
-            placeholder="Search notes"
+            aria-label={t('mobile.all.quickOpenAria')}
+            placeholder={t('mobile.all.quickOpenPlaceholder')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -84,7 +87,7 @@ function QuickOpenPanel(): ReactElement {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {notes.length > 0 ? (
             <div className="px-4 pt-3 pb-1 text-xs font-medium text-text-muted">
-              {question === '' ? 'Recent' : 'Notes'}
+              {question === '' ? t('mobile.all.recent') : t('mobile.all.notesSection')}
             </div>
           ) : null}
           {notes.map((entry) => {
@@ -99,7 +102,7 @@ function QuickOpenPanel(): ReactElement {
                 <Icon aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-text-muted" />
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {entry.date !== null
-                    ? formatDayLabel(entry.date, dateFormat)
+                    ? formatDayLabel(entry.date, dateFormat, locale)
                     : displayNoteTitle(entry.title)}
                 </span>
               </button>
@@ -116,7 +119,7 @@ function QuickOpenPanel(): ReactElement {
                 className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm active:bg-surface-sunken"
               >
                 <Search aria-hidden className="size-4 shrink-0 text-text-muted" />
-                <span className="min-w-0 flex-1 truncate">See all in All</span>
+                <span className="min-w-0 flex-1 truncate">{t('mobile.all.seeAll')}</span>
                 <span className="text-xs text-text-muted">⌘↩</span>
               </button>
             </div>

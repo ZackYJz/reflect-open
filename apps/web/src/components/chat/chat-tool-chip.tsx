@@ -5,6 +5,8 @@ import { Spinner } from '@/components/ui/spinner.tsx'
 import { useNoteLinkNavigation } from '@/hooks/use-note-link-navigation.ts'
 import { useRouterActions } from '@/routing/router.tsx'
 import { isModEvent } from '@meowdown/core'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
 import {
@@ -23,8 +25,15 @@ interface ChatToolChipProps {
 /**
  * ` · 3 notes`, the settled count suffix of a listing chip.
  */
-function countSuffix(count: number, noun: string): string {
-  return ` · ${count} ${noun}${count === 1 ? '' : 's'}`
+function countSuffix(count: number, noun: 'note' | 'day', t: WebTranslator): string {
+  if (noun === 'note') {
+    return count === 1
+      ? t('chat.tool.countNotesOne')
+      : t('chat.tool.countNotesMany', { count: String(count) })
+  }
+  return count === 1
+    ? t('chat.tool.countDaysOne')
+    : t('chat.tool.countDaysMany', { count: String(count) })
 }
 
 /**
@@ -89,6 +98,8 @@ function NoteLinks({ notes, onOpen }: NoteLinksProps): ReactElement | null {
  * new tools extend `tools.ts` and this switch.
  */
 export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const { navigate } = useRouterActions()
   const navigateNoteLink = useNoteLinkNavigation()
   const openNote = (path: string, event: MouseEvent<HTMLButtonElement>): void => {
@@ -103,7 +114,7 @@ export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
     const result = part.result?.tool === 'search' ? part.result : null
     return (
       <ChipFrame pending={pending} icon={<Search aria-hidden className="size-3.5" />}>
-        {`Searched “${call.query}”${result !== null ? countSuffix(result.hits.length, 'note') : ''}`}
+        {`${t('chat.tool.searched', { query: call.query })}${result !== null ? countSuffix(result.hits.length, 'note', t) : ''}`}
         {result !== null ? <NoteLinks notes={result.hits} onOpen={openNote} /> : null}
       </ChipFrame>
     )
@@ -123,18 +134,19 @@ export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
       ) : call.tag !== null ? (
         `#${call.tag}`
       ) : (
-        'recent'
+        t('chat.tool.recentWord')
       )
     const suffix =
       result === null
         ? ''
         : result.error !== null
           ? ` — ${result.error}`
-          : countSuffix(result.notes.length, 'note')
+          : countSuffix(result.notes.length, 'note', t)
     return (
       <ChipFrame pending={pending} icon={<History aria-hidden className="size-3.5" />}>
-        Listed {tagLabel}
-        {` notes${suffix}`}
+        {t('chat.tool.listedPrefix')}
+        {tagLabel}
+        {`${t('chat.tool.listedNotesSuffix')}${suffix}`}
         {result !== null && result.error === null ? (
           <NoteLinks notes={result.notes} onOpen={openNote} />
         ) : null}
@@ -146,7 +158,10 @@ export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
     const result = part.result?.tool === 'dailies' ? part.result : null
     return (
       <ChipFrame pending={pending} icon={<CalendarDays aria-hidden className="size-3.5" />}>
-        {`Listed daily notes ${formatShortDate(call.start, dateFormat)} – ${formatShortDate(call.end, dateFormat)}${result !== null ? countSuffix(result.days.length, 'day') : ''}`}
+        {`${t('chat.tool.listedDailies', {
+          start: formatShortDate(call.start, dateFormat, locale),
+          end: formatShortDate(call.end, dateFormat, locale),
+        })}${result !== null ? countSuffix(result.days.length, 'day', t) : ''}`}
         {result !== null ? <NoteLinks notes={result.days} onOpen={openNote} /> : null}
       </ChipFrame>
     )
@@ -167,7 +182,7 @@ export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
     const assets = result?.assets ?? call.paths.map((path) => ({ path, error: null }))
     return (
       <ChipFrame pending={pending} icon={<Paperclip aria-hidden className="size-3.5" />}>
-        Read{' '}
+        {t('chat.tool.readPrefix')}
         {assets.map((asset, index) => (
           <Fragment key={`${asset.path}-${index}`}>
             {index > 0 ? <span>, </span> : null}
@@ -192,7 +207,7 @@ export function ChatToolChip({ part }: ChatToolChipProps): ReactElement {
   const notes = result?.notes ?? call.paths.map((path) => ({ path, title: null, error: null }))
   return (
     <ChipFrame pending={pending} icon={<FileText aria-hidden className="size-3.5" />}>
-      Read{' '}
+      {t('chat.tool.readPrefix')}
       {notes.map((note, index) => {
         const label =
           note.title !== null ? noteLabel({ path: note.path, title: note.title }) : note.path

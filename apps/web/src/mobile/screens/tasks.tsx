@@ -26,6 +26,7 @@ import { ChromeTopBar } from '@/mobile/chrome/chrome-top-bar.tsx'
 import type { Focusable } from '@/mobile/chrome/screen-chrome.ts'
 import { useArrivalFocus } from '@/mobile/use-arrival-focus.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { routeForPath } from '@reflect/app'
 import { useRouterActions } from '@/routing/router.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
@@ -46,6 +47,7 @@ interface MobileTasksProps {
  * this session's completed tasks.
  */
 export function MobileTasks({ query, onQueryChange }: MobileTasksProps): ReactElement {
+  const t = useT()
   const { haptics } = useMobileServices()
   const { tasks: taskService } = useCoreServices()
   const { commands } = taskService
@@ -163,11 +165,15 @@ export function MobileTasks({ query, onQueryChange }: MobileTasksProps): ReactEl
   return (
     <div className="flex h-full w-full flex-col pt-safe">
       <ChromeTopBar
-        plus={{ kind: 'action', label: 'New task', onTap: () => onAdd(todaysDailyTarget(today)) }}
+        plus={{
+          kind: 'action',
+          label: t('mobile.tasks.newTask'),
+          onTap: () => onAdd(todaysDailyTarget(today)),
+        }}
         search={{
           value: query,
-          placeholder: 'Search tasks…',
-          label: 'Search tasks',
+          placeholder: t('mobile.tasks.searchPlaceholder'),
+          label: t('mobile.tasks.searchLabel'),
           onChange: onQueryChange,
           ref: searchInputRef,
         }}
@@ -176,12 +182,12 @@ export function MobileTasks({ query, onQueryChange }: MobileTasksProps): ReactEl
             ? [
                 {
                   id: 'archive',
-                  title: `Archive ${struck.length} completed`,
+                  title: t('mobile.tasks.archiveTitle', { count: struck.length }),
                   icon: 'archive',
                 } as const,
               ]
             : []),
-          { id: 'filters', title: 'Task filters', icon: 'filters' },
+          { id: 'filters', title: t('mobile.tasks.filtersTitle'), icon: 'filters' },
         ]}
         onAction={(id) => {
           if (id === 'archive') {
@@ -198,17 +204,19 @@ export function MobileTasks({ query, onQueryChange }: MobileTasksProps): ReactEl
         <div
           role="status"
           className="reflect-loading flex flex-1 items-center justify-center px-safe"
-          aria-label="Loading tasks"
+          aria-label={t('mobile.tasks.loading')}
         >
           <Spinner className="size-5 text-text-muted" />
         </div>
       ) : groups.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-safe text-text-muted">
           <CircleCheck className="size-6" />
-          <p className="text-sm">{needle ? 'No matching tasks' : 'No tasks to show'}</p>
+          <p className="text-sm">
+            {needle ? t('mobile.tasks.emptyFiltered') : t('mobile.tasks.emptyAll')}
+          </p>
           {needle === '' ? (
             <Button variant="outline" onClick={() => onAdd(todaysDailyTarget(today))}>
-              Add a task
+              {t('mobile.tasks.addTask')}
             </Button>
           ) : null}
         </div>

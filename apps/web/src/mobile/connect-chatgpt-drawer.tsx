@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
 import { PRIVACY_POLICY_URL } from '@/mobile/legal-urls.ts'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 interface ConnectChatGptDrawerProps {
@@ -30,9 +31,10 @@ export function ConnectChatGptDrawer({
   open,
   onOpenChange,
 }: ConnectChatGptDrawerProps): ReactElement {
+  const t = useT()
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Use your ChatGPT plan">
+      <DrawerContent aria-label={t('settings.ai.chatgpt.title')}>
         <ConnectChatGptSheet
           configId={configId}
           forceConsent={forceConsent}
@@ -60,6 +62,7 @@ function ConnectChatGptSheet({
   forceConsent: boolean
   onClose: () => void
 }): ReactElement {
+  const t = useT()
   const { chatGptAuth, webAuth, settings } = useCoreServices()
   const { opener } = useAppServices()
   const [phase, setPhase] = useState<Phase>({ kind: 'consent' })
@@ -105,16 +108,13 @@ function ConnectChatGptSheet({
   if (phase.kind === 'connected') {
     return (
       <>
-        <DrawerTitle>You’re using your ChatGPT plan</DrawerTitle>
+        <DrawerTitle>{t('settings.ai.chatgpt.connectedTitle')}</DrawerTitle>
         <DrawerBody>
-          <p className="text-sm text-text-muted">
-            AI chat, writing help, and descriptions in Reflect now count toward your ChatGPT usage.
-            You can set a limit for Reflect in ChatGPT.
-          </p>
+          <p className="text-sm text-text-muted">{t('settings.ai.chatgpt.connectedDesc')}</p>
           <Button variant="outline" onClick={() => opener.openUrlSync(CHATGPT_MANAGE_USAGE_URL)}>
-            Manage usage
+            {t('settings.ai.chatgpt.manageUsage')}
           </Button>
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{t('common.done')}</Button>
         </DrawerBody>
       </>
     )
@@ -122,19 +122,16 @@ function ConnectChatGptSheet({
 
   return (
     <>
-      <DrawerTitle>Use your ChatGPT plan</DrawerTitle>
+      <DrawerTitle>{t('settings.ai.chatgpt.title')}</DrawerTitle>
       <DrawerBody>
         <p className="text-sm text-text-muted">
-          When you use AI features, Reflect sends data directly to OpenAI using your ChatGPT
-          account: AI chat sends your messages and the notes the assistant reads. Audio memos are
-          not transcribed with ChatGPT. Nothing passes through a Reflect server, and notes you mark
-          as private are never sent.{' '}
+          {t('mobile.settings.ai.chatgpt.consentDesc')}
           <button
             type="button"
             className="underline"
             onClick={() => opener.openUrlSync(PRIVACY_POLICY_URL)}
           >
-            Privacy policy
+            {t('mobile.settings.privacyPolicy')}
           </button>
         </p>
         <label className="flex items-center gap-2 py-1">
@@ -145,14 +142,16 @@ function ConnectChatGptSheet({
             disabled={phase.kind === 'signing-in'}
             onChange={(event) => setConsented(event.target.checked)}
           />
-          <span className="text-sm text-text">I understand this data will be sent to OpenAI</span>
+          <span className="text-sm text-text">
+            {t('mobile.settings.ai.consentCheckbox', { provider: 'OpenAI' })}
+          </span>
         </label>
         {phase.kind === 'error' ? <InlineAlert tone="error">{phase.message}</InlineAlert> : null}
         {phase.kind === 'signing-in' ? (
           <SigningIn />
         ) : (
           <Button disabled={!consented} onClick={() => void signIn()}>
-            {phase.kind === 'error' ? 'Try again' : 'Continue'}
+            {phase.kind === 'error' ? t('common.tryAgain') : t('common.continue')}
           </Button>
         )}
       </DrawerBody>
@@ -165,6 +164,7 @@ function ConnectChatGptSheet({
  * that can block the return to Reflect.
  */
 function SigningIn(): ReactElement {
+  const t = useT()
   const [slow, setSlow] = useState(false)
 
   useEffect(() => {
@@ -176,13 +176,10 @@ function SigningIn(): ReactElement {
     <div className="flex flex-col gap-2">
       <p className="flex items-center gap-2 text-sm text-text-secondary">
         <Spinner className="size-4" />
-        Finishing sign-in…
+        {t('mobile.settings.ai.chatgpt.signingIn')}
       </p>
       {slow ? (
-        <p className="text-xs text-text-muted">
-          If sign-in doesn’t finish, turn off Settings → Apps → Safari → Not Secure Connection
-          Warning and try again.
-        </p>
+        <p className="text-xs text-text-muted">{t('mobile.settings.ai.chatgpt.slowSignIn')}</p>
       ) : null}
     </div>
   )

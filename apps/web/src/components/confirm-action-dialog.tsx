@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ConfirmActionDialogProps {
   title: string
@@ -51,6 +52,7 @@ export function ConfirmActionDialog({
   onClose,
   children,
 }: ConfirmActionDialogProps): ReactElement {
+  const t = useT()
   const { run, pending, error } = useAsyncAction()
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -85,7 +87,7 @@ export function ConfirmActionDialog({
           <DialogClose
             render={
               <Button variant="ghost" disabled={pending}>
-                Cancel
+                {t('common.cancel')}
               </Button>
             }
           />

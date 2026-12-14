@@ -12,6 +12,7 @@ import {
   isGraphNameTaken,
 } from '@reflect/core'
 import { OnboardingIcloudHeader } from '@/mobile/onboarding-icloud-header.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface OnboardingIcloudSectionProps {
   /**
@@ -52,6 +53,7 @@ interface OnboardingIcloudSectionProps {
  * create-name input state; the parent owns which choice is in flight.
  */
 export function OnboardingIcloudSection(props: OnboardingIcloudSectionProps): ReactElement {
+  const t = useT()
   const { pending, documentsRoot, graphs, busy, pendingChoice, onOpen, onCreate } = props
   const [typedName, setTypedName] = useState<string | null>(null)
   const nameId = useId()
@@ -72,8 +74,8 @@ export function OnboardingIcloudSection(props: OnboardingIcloudSectionProps): Re
 
   const description =
     graphs.length > 0
-      ? 'We found notes in iCloud Drive. Continue with one, or start fresh.'
-      : 'Recommended for most people. Your notes sync through iCloud Drive and stay available offline.'
+      ? t('mobile.onboarding.icloudFoundDesc')
+      : t('mobile.onboarding.icloudEmptyDesc')
 
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-primary/20 bg-surface p-4">
@@ -82,7 +84,7 @@ export function OnboardingIcloudSection(props: OnboardingIcloudSectionProps): Re
       {pending ? (
         <div className="flex items-center gap-2 text-xs text-text-muted">
           <Spinner />
-          Checking iCloud Drive…
+          {t('mobile.onboarding.icloudChecking')}
         </div>
       ) : (
         <>
@@ -102,7 +104,11 @@ export function OnboardingIcloudSection(props: OnboardingIcloudSectionProps): Re
                     ) : (
                       <FolderOpen aria-hidden strokeWidth={1.75} />
                     )}
-                    <span className="truncate">Continue with {graphNameFromRoot(root, root)}</span>
+                    <span className="truncate">
+                      {t('mobile.onboarding.continueWith', {
+                        name: graphNameFromRoot(root, root),
+                      })}
+                    </span>
                   </Button>
                 </li>
               ))}
@@ -110,15 +116,19 @@ export function OnboardingIcloudSection(props: OnboardingIcloudSectionProps): Re
           ) : null}
 
           <div className="space-y-2">
-            {graphs.length > 0 ? <MobileDivider>Start fresh</MobileDivider> : null}
+            {graphs.length > 0 ? (
+              <MobileDivider>{t('mobile.onboarding.startFresh')}</MobileDivider>
+            ) : null}
             <div className="flex flex-col gap-1.5">
               <label htmlFor={nameId} className="text-xs font-medium text-text-secondary">
-                Graph name
+                {t('mobile.onboarding.graphNameLabel')}
               </label>
               <Input
                 id={nameId}
                 value={name}
-                placeholder={graphs.length > 0 ? 'Personal notes' : undefined}
+                placeholder={
+                  graphs.length > 0 ? t('mobile.onboarding.graphNamePlaceholder') : undefined
+                }
                 enterKeyHint="go"
                 onChange={(event) => setTypedName(event.target.value)}
                 onKeyDown={(event) => {
@@ -134,7 +144,7 @@ export function OnboardingIcloudSection(props: OnboardingIcloudSectionProps): Re
               />
             </div>
             {nameTaken ? (
-              <p className="text-xs text-destructive">That name already exists in iCloud Drive.</p>
+              <p className="text-xs text-destructive">{t('mobile.onboarding.nameTaken')}</p>
             ) : null}
             <Button
               type="button"
@@ -147,7 +157,11 @@ export function OnboardingIcloudSection(props: OnboardingIcloudSectionProps): Re
               ) : (
                 <Cloud aria-hidden strokeWidth={1.75} />
               )}
-              <span>{pendingChoice === 'icloud-create' ? 'Setting up…' : 'Setup graph'}</span>
+              <span>
+                {pendingChoice === 'icloud-create'
+                  ? t('mobile.onboarding.settingUp')
+                  : t('mobile.onboarding.setupGraph')}
+              </span>
             </Button>
           </div>
         </>

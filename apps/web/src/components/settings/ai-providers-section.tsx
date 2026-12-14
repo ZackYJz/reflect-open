@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { ChatGptIcon } from '@/components/icons/chatgpt-icon.tsx'
 import { useAiProviders } from '@/hooks/use-ai-providers.ts'
 import { Button } from '@/components/ui/button.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { AddAiProviderDialog } from './add-ai-provider-dialog.tsx'
 import { AiProviderRow } from './ai-provider-row.tsx'
 import { ChatGptProviderRow } from './chatgpt-provider-row.tsx'
@@ -16,6 +17,7 @@ import { SettingsSection } from './section.tsx'
  * of a ChatGPT sign-in. The list shows which is the app-wide default.
  */
 export function AiProvidersSection(): ReactElement {
+  const t = useT()
   const { providers, defaultProvider, addProvider, removeProvider, makeDefault, setDefaultModel } =
     useAiProviders()
   const [adding, setAdding] = useState(false)
@@ -25,10 +27,7 @@ export function AiProvidersSection(): ReactElement {
   return (
     <SettingsSection id="ai-providers">
       {providers.length === 0 ? (
-        <p className="px-4 py-3.5 text-xs text-text-muted">
-          No AI providers yet. Use your ChatGPT plan, or add a provider API key. Calls go directly
-          to the provider.
-        </p>
+        <p className="px-4 py-3.5 text-xs text-text-muted">{t('settings.ai.empty')}</p>
       ) : (
         providers.map((config) => {
           return config.provider === 'chatgpt' ? (
@@ -55,14 +54,12 @@ export function AiProvidersSection(): ReactElement {
       {hasChatGpt ? null : (
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <div className="text-sm font-medium text-text">Use your ChatGPT plan</div>
-            <p className="mt-0.5 text-xs text-text-muted">
-              Sign in with ChatGPT to use your plan for AI features. No API key needed.
-            </p>
+            <div className="text-sm font-medium text-text">{t('settings.ai.chatgpt.title')}</div>
+            <p className="mt-0.5 text-xs text-text-muted">{t('settings.ai.chatgpt.subtitle')}</p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={() => setConnecting(true)}>
             <ChatGptIcon className="size-3.5" />
-            Continue with ChatGPT
+            {t('settings.ai.chatgpt.continue')}
           </Button>
         </div>
       )}
@@ -75,7 +72,7 @@ export function AiProvidersSection(): ReactElement {
           className="text-accent hover:bg-surface-hover"
         >
           <Plus aria-hidden strokeWidth={1.75} />
-          Add provider
+          {t('settings.ai.addProvider')}
         </Button>
       </div>
       {adding ? <AddAiProviderDialog onAdd={addProvider} onClose={() => setAdding(false)} /> : null}

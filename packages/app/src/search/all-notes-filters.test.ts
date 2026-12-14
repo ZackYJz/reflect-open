@@ -158,4 +158,12 @@ describe('updatedRangeFilter', () => {
     expect(updatedRangeFilter('2026-06-01', '2026-06-15', 'dmy')?.label).toBe('1 Jun – 15 Jun')
     expect(updatedRangeFilter('2026-06-01', '', 'iso')?.label).toBe('Since 2026-06-01')
   })
+
+  it('formats Chinese range labels when locale is zh-CN', () => {
+    expect(updatedRangeFilter('2026-06-01', '', 'mdy', 'zh-CN')?.label).toBe('自 6月1日 起')
+    expect(updatedRangeFilter('', '2026-06-15', 'mdy', 'zh-CN')?.label).toBe('截至 6月15日')
+    expect(updatedRangeFilter('2026-06-01', '2026-06-15', 'iso', 'zh-CN')?.label).toBe(
+      '2026-06-01 – 2026-06-15',
+    )
+  })
 })

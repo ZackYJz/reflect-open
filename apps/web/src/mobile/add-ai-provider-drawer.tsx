@@ -5,6 +5,7 @@ import {
   aiProvider,
   aiProviderRequiresApiKey,
   isPlainHttpRemoteBaseUrl,
+  localizedAiProviderLabel,
   type ApiKeyAiProviderId,
   type NewAiProvider,
 } from '@reflect/core'
@@ -23,6 +24,7 @@ import {
 import { useAddAiProviderSubmit } from '@/hooks/use-add-ai-provider-submit.ts'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { AiProviderConsent } from '@/mobile/ai-provider-consent.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 
 interface AddAiProviderDrawerProps {
   open: boolean
@@ -46,9 +48,10 @@ export function AddAiProviderDrawer({
   onOpenChange,
   onAdd,
 }: AddAiProviderDrawerProps): ReactElement {
+  const t = useT()
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Add AI provider">
+      <DrawerContent aria-label={t('settings.ai.addDialogTitle')}>
         <AddAiProviderSheet onAdd={onAdd} onClose={() => onOpenChange(false)} />
       </DrawerContent>
     </Drawer>
@@ -65,6 +68,8 @@ function AddAiProviderSheet({
   onAdd: (draft: NewAiProvider) => Promise<void>
   onClose: () => void
 }): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const [providerId, setProviderId] = useState<ApiKeyAiProviderId>(API_KEY_AI_PROVIDERS[0].id)
   const [model, setModel] = useState(API_KEY_AI_PROVIDERS[0].models[0].id)
   const [baseUrl, setBaseUrl] = useState('')
@@ -78,6 +83,7 @@ function AddAiProviderSheet({
   // `submit` reports its own failures and never rejects, so only `pending` is used.
   const { run, pending: submitting } = useAsyncAction()
   const provider = aiProvider(providerId)
+  const providerLabel = localizedAiProviderLabel(provider, locale)
   const isOpenAICompatible = provider.id === 'openai-compatible'
   const apiKeyRequired = aiProviderRequiresApiKey(provider.id)
 
@@ -94,20 +100,17 @@ function AddAiProviderSheet({
 
   return (
     <>
-      <DrawerTitle>Add AI provider</DrawerTitle>
+      <DrawerTitle>{t('settings.ai.addDialogTitle')}</DrawerTitle>
       <DrawerBody>
-        <p className="text-sm text-text-muted">
-          The API key is stored in this device’s keychain, never in your graph — add it on each
-          device you chat from.
-        </p>
+        <p className="text-sm text-text-muted">{t('mobile.settings.ai.keychainHint')}</p>
 
         <div className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Provider</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.ai.providerLabel')}</span>
           <Select
             value={provider.id}
             items={API_KEY_AI_PROVIDERS.map((candidate) => ({
               value: candidate.id,
-              label: candidate.label,
+              label: localizedAiProviderLabel(candidate, locale),
             }))}
             onValueChange={(value) => {
               const next = API_KEY_AI_PROVIDERS.find((candidate) => candidate.id === value)
@@ -121,14 +124,14 @@ function AddAiProviderSheet({
               resetUnverified()
             }}
           >
-            <SelectTrigger aria-label="Provider" className="w-full">
+            <SelectTrigger aria-label={t('settings.ai.providerLabel')} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 {API_KEY_AI_PROVIDERS.map((candidate) => (
                   <SelectItem key={candidate.id} value={candidate.id}>
-                    {candidate.label}
+                    {localizedAiProviderLabel(candidate, locale)}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -137,10 +140,10 @@ function AddAiProviderSheet({
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Default model</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.ai.defaultModelLabel')}</span>
           {isOpenAICompatible ? (
             <Input
-              aria-label="Default model"
+              aria-label={t('settings.ai.defaultModelLabel')}
               autoComplete="off"
               spellCheck={false}
               value={model}
@@ -161,7 +164,7 @@ function AddAiProviderSheet({
                 resetUnverified()
               }}
             >
-              <SelectTrigger aria-label="Default model" className="w-full">
+              <SelectTrigger aria-label={t('settings.ai.defaultModelLabel')} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -179,7 +182,7 @@ function AddAiProviderSheet({
 
         {isOpenAICompatible ? (
           <label className="flex flex-col gap-1">
-            <span className={FIELD_LABEL_CLASS}>Endpoint base URL</span>
+            <span className={FIELD_LABEL_CLASS}>{t('settings.ai.endpointBaseUrl')}</span>
             <Input
               type="url"
               placeholder={DEFAULT_OPENAI_COMPATIBLE_BASE_URL}
@@ -192,17 +195,14 @@ function AddAiProviderSheet({
               }}
             />
             {isPlainHttpRemoteBaseUrl(baseUrl) ? (
-              <InlineAlert tone="warning">
-                This endpoint uses plain http, so the API key and note content are visible to the
-                network in transit.
-              </InlineAlert>
+              <InlineAlert tone="warning">{t('settings.ai.plainHttpWarning')}</InlineAlert>
             ) : null}
           </label>
         ) : null}
 
         <label className="flex flex-col gap-1">
           <span className={FIELD_LABEL_CLASS}>
-            {apiKeyRequired ? 'API key' : 'API key (optional)'}
+            {apiKeyRequired ? t('settings.ai.apiKey') : t('settings.ai.apiKeyOptional')}
           </span>
           <Input
             type="password"
@@ -230,17 +230,17 @@ function AddAiProviderSheet({
             checked={isDefault}
             onChange={(event) => setIsDefault(event.target.checked)}
           />
-          <span className="text-sm text-text">Use as the default provider</span>
+          <span className="text-sm text-text">{t('settings.ai.useAsDefault')}</span>
         </label>
 
         {submitError !== null ? <InlineAlert tone="error">{submitError}</InlineAlert> : null}
         {unverified ? (
           <InlineAlert tone="warning">
-            Couldn’t reach {provider.label} to verify the key. Submit again to save it unverified.
+            {t('settings.ai.unverifiedWarning', { provider: providerLabel })}
           </InlineAlert>
         ) : null}
         <Button disabled={submitDisabled} onClick={() => void submitDraft()}>
-          {unverified ? 'Save anyway' : 'Add provider'}
+          {unverified ? t('settings.ai.saveAnyway') : t('settings.ai.addProvider')}
         </Button>
       </DrawerBody>
     </>

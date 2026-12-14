@@ -1,5 +1,6 @@
 import type { ContextMenuItem } from '@reflect/app'
 import type { OpenTask } from '@reflect/core'
+import { defaultEnTranslator, type WebTranslator } from '@/i18n/messages.ts'
 import { getTaskDatePresets } from './task-date-presets.ts'
 
 export type TaskMenuId =
@@ -13,19 +14,25 @@ export type TaskMenuId =
 
 type TaskMenuItem = ContextMenuItem<TaskMenuId>
 
-export function getTaskMenuItems(tasks: readonly OpenTask[], today: string): TaskMenuItem[] {
+export function getTaskMenuItems(
+  tasks: readonly OpenTask[],
+  today: string,
+  t: WebTranslator = defaultEnTranslator,
+): TaskMenuItem[] {
   const notePath = tasks[0]?.notePath
   const items: TaskMenuItem[] = [
     {
       type: 'action',
       id: 'toggle',
-      title: tasks.some((task) => !task.checked) ? 'Mark as Completed' : 'Mark as Incomplete',
+      title: tasks.some((task) => !task.checked)
+        ? t('tasks.menu.markCompleted')
+        : t('tasks.menu.markIncomplete'),
     },
     {
       type: 'submenu',
-      title: 'Due Date',
+      title: t('tasks.menu.dueDate'),
       items: [
-        ...getTaskDatePresets(today).map((preset): TaskMenuItem => {
+        ...getTaskDatePresets(today, t).map((preset): TaskMenuItem => {
           return {
             type: 'action',
             id: `schedule:${preset.date}`,
@@ -37,20 +44,20 @@ export function getTaskMenuItems(tasks: readonly OpenTask[], today: string): Tas
         {
           type: 'action',
           id: 'clear-date',
-          title: 'None',
+          title: t('common.none'),
           checked: tasks.every((task) => task.dueDate === null),
         },
       ],
     },
-    { type: 'action', id: 'convert', title: 'Convert to Bullet' },
+    { type: 'action', id: 'convert', title: t('tasks.menu.convertToBullet') },
   ]
   if (tasks.every((task) => task.notePath === notePath)) {
     items.push(
       { type: 'separator' },
-      { type: 'action', id: 'open-note', title: 'Open Note' },
-      { type: 'action', id: 'open-note-in-new-window', title: 'Open Note in New Window' },
+      { type: 'action', id: 'open-note', title: t('tasks.menu.openNote') },
+      { type: 'action', id: 'open-note-in-new-window', title: t('tasks.menu.openNoteNewWindow') },
     )
   }
-  items.push({ type: 'separator' }, { type: 'action', id: 'delete', title: 'Delete' })
+  items.push({ type: 'separator' }, { type: 'action', id: 'delete', title: t('common.delete') })
   return items
 }

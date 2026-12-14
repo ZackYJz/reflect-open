@@ -4,6 +4,7 @@ import { GithubSignInDialog } from '@/components/settings/github-sign-in-dialog.
 import { GithubSignOutRow } from '@/components/settings/github-sign-out-row.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { useGithubConnected } from '@/hooks/use-github-connected.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 /**
  * Settings → Accounts → GitHub: the one GitHub sign-in of this machine.
@@ -12,6 +13,7 @@ import { useGithubConnected } from '@/hooks/use-github-connected.ts'
  * repository that was waiting for it; signing out stops them.
  */
 export function GithubAccountField(): ReactElement {
+  const t = useT()
   const connected = useGithubConnected()
   const [signInOpen, setSignInOpen] = useState(false)
   const signInButtonRef = useRef<HTMLButtonElement>(null)
@@ -30,11 +32,11 @@ export function GithubAccountField(): ReactElement {
   return (
     <>
       <SettingsField
-        legend="GitHub"
+        legend={t('settings.accounts.github.legend')}
         description={
           connected
-            ? 'Signed in. Used for GitHub repositories and for sharing notes as gists.'
-            : 'Sign in to connect a GitHub repository or to share notes as gists.'
+            ? t('settings.accounts.github.descConnected')
+            : t('settings.accounts.github.descDisconnected')
         }
       >
         <div className="mt-3">
@@ -42,7 +44,7 @@ export function GithubAccountField(): ReactElement {
             <GithubSignOutRow />
           ) : (
             <Button ref={signInButtonRef} size="sm" onClick={() => setSignInOpen(true)}>
-              Sign in to GitHub…
+              {t('settings.accounts.github.signInButton')}
             </Button>
           )}
         </div>

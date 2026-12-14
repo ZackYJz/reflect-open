@@ -5,6 +5,7 @@ import { Marker, MarkerContent } from '@/components/ui/marker.tsx'
 import { Message, MessageContent, MessageFooter, MessageGroup } from '@/components/ui/message.tsx'
 import { useWikiLinkNavigation } from '@/editor/use-wiki-link-navigation.ts'
 import { assistantReplyMarkdown } from '@/lib/chat-copy.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { ChatAssistantPart } from './chat-assistant-part.tsx'
 import { ChatCopyButton } from './chat-copy-button.tsx'
 import { ChatUserAttachments } from './chat-user-attachments.tsx'
@@ -29,6 +30,7 @@ interface ChatTurnProps {
  * tools or errored has nothing to copy, so it gets none.
  */
 export function ChatTurn({ turn }: ChatTurnProps): ReactElement {
+  const t = useT()
   const navigateWikiLink = useWikiLinkNavigation({ readOnly: true })
   const replyMarkdown = turn.status === 'done' ? assistantReplyMarkdown(turn) : null
 
@@ -51,7 +53,7 @@ export function ChatTurn({ turn }: ChatTurnProps): ReactElement {
         <MessageContent className="group/assistant-response w-fit max-w-full gap-2">
           {turn.parts.length === 0 && turn.status === 'streaming' ? (
             <Marker className="animate-pulse text-sm text-text-muted">
-              <MarkerContent>Thinking…</MarkerContent>
+              <MarkerContent>{t('chat.thinking')}</MarkerContent>
             </Marker>
           ) : null}
           {turn.parts.map((part, index) => (

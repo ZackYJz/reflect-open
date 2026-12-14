@@ -1,14 +1,18 @@
 import { addDaysToIsoDate } from '@reflect/utils'
+import { defaultEnTranslator, type WebTranslator } from '@/i18n/messages.ts'
 
 export interface TaskDatePreset {
   title: string
   date: string
 }
 
-export function getTaskDatePresets(today: string): TaskDatePreset[] {
+export function getTaskDatePresets(
+  today: string,
+  t: WebTranslator = defaultEnTranslator,
+): TaskDatePreset[] {
   return [
-    { title: 'Today', date: today },
-    { title: 'Tomorrow', date: addDaysToIsoDate(today, 1) },
-    { title: 'Next Week', date: addDaysToIsoDate(today, 7) },
+    { title: t('tasks.menu.today'), date: today },
+    { title: t('tasks.menu.tomorrow'), date: addDaysToIsoDate(today, 1) },
+    { title: t('tasks.menu.nextWeek'), date: addDaysToIsoDate(today, 7) },
   ]
 }

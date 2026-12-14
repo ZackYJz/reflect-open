@@ -4,6 +4,7 @@ import { getIsComposing } from '@meowdown/core'
 import { Button } from '@/components/ui/button.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 type SearchInputProps = Omit<
   ComponentProps<'input'>,
@@ -28,6 +29,7 @@ export function SearchInput({
   value,
   ...props
 }: SearchInputProps): ReactElement {
+  const t = useT()
   return (
     <div className="relative w-full min-w-0">
       <Input
@@ -59,7 +61,7 @@ export function SearchInput({
           variant="ghost"
           size="icon"
           className="absolute inset-y-0 right-0 size-8 text-text-muted"
-          aria-label="Clear search"
+          aria-label={t('mobile.all.clearSearchAria')}
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => onValueChange('')}
         >

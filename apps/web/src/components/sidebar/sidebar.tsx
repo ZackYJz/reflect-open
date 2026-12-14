@@ -11,6 +11,7 @@ import { usePinnedNotes } from '@/hooks/use-pinned-notes.ts'
 import { useToday } from '@/lib/use-today.ts'
 import { cn } from '@/lib/utils.ts'
 import { APP_COMMANDS, notePathForRoute, rootSectionForRoute } from '@reflect/app'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterActions, useRouterState } from '@/routing/router.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { GraphFooter } from './graph-footer.tsx'
@@ -37,6 +38,7 @@ const CHAT_BINDING = APP_COMMANDS['chat.open'].keybinding
  * at the end).
  */
 export function Sidebar({ graph }: SidebarProps): ReactElement {
+  const t = useT()
   const { platform } = useCoreServices()
   const { commands } = useAppServices()
   const { selectSection } = useRouterActions()
@@ -80,7 +82,7 @@ export function Sidebar({ graph }: SidebarProps): ReactElement {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="New note"
+                  aria-label={t('sidebar.newNote')}
                   onClick={() => commands.run('note.new')}
                   className="text-text-muted hover:text-text-secondary dark:hover:text-text"
                 >
@@ -89,16 +91,16 @@ export function Sidebar({ graph }: SidebarProps): ReactElement {
               }
             />
             <TooltipContent side="bottom">
-              New note <ShortcutKeys binding={NEW_NOTE_BINDING} />
+              {t('sidebar.newNote')} <ShortcutKeys binding={NEW_NOTE_BINDING} />
             </TooltipContent>
           </Tooltip>
           <AudioMemoButton />
         </div>
 
-        <nav aria-label="Primary" className="mt-6 space-y-1 px-4">
+        <nav aria-label={t('sidebar.primaryNavAria')} className="mt-6 space-y-1 px-4">
           <SidebarItem
             icon={<PencilIcon className="shrink-0" />}
-            label="Daily notes"
+            label={t('sidebar.dailyNotes')}
             binding={TODAY_BINDING}
             active={sectionRowsLit && section === 'daily'}
             onClick={() => {
@@ -111,7 +113,7 @@ export function Sidebar({ graph }: SidebarProps): ReactElement {
           />
           <SidebarItem
             icon={<ListIcon className="shrink-0" />}
-            label="All notes"
+            label={t('sidebar.allNotes')}
             binding={ALL_NOTES_BINDING}
             active={sectionRowsLit && section === 'all'}
             onClick={() => commands.run('nav.allNotes')}
@@ -122,7 +124,7 @@ export function Sidebar({ graph }: SidebarProps): ReactElement {
                 <ListChecks aria-hidden strokeWidth={1.75} className="size-4" />
               </span>
             }
-            label="Tasks"
+            label={t('sidebar.tasks')}
             binding={TASKS_BINDING}
             active={sectionRowsLit && section === 'tasks'}
             onClick={() => commands.run('nav.tasks')}
@@ -133,7 +135,7 @@ export function Sidebar({ graph }: SidebarProps): ReactElement {
                 <MessageSquare aria-hidden strokeWidth={1.75} className="size-4" />
               </span>
             }
-            label="Chat"
+            label={t('sidebar.chat')}
             binding={CHAT_BINDING}
             active={sectionRowsLit && section === 'chat'}
             onClick={() => commands.run('chat.open')}

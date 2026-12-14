@@ -1,6 +1,6 @@
 import type { ToolbarState } from '@reflect/types'
 import { formatMonthLabel, type Route } from '@reflect/app'
-import type { ThemePreference } from '@reflect/core'
+import type { AppLocale, ThemePreference } from '@reflect/core'
 import { toWireButtons } from '@/mobile/chrome/native/sf-symbols.ts'
 import type { MobileTab } from '@/mobile/mobile-tab-bar.tsx'
 import {
@@ -30,10 +30,10 @@ export interface ScreenBar {
  * The title without its handler. A month title shows the label of its month
  * and starts the picker at the selected month.
  */
-export function toWireTitle(title: ChromeTitle): NativeChromeTitle {
+export function toWireTitle(title: ChromeTitle, locale: AppLocale = 'en'): NativeChromeTitle {
   return typeof title === 'string'
     ? { kind: 'text', text: title }
-    : { kind: 'month', text: formatMonthLabel(title.month), month: title.selected }
+    : { kind: 'month', text: formatMonthLabel(title.month, locale), month: title.selected }
 }
 
 /**

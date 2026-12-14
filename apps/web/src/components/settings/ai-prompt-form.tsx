@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface AiPromptFormProps {
   /**
@@ -25,6 +26,7 @@ interface AiPromptFormProps {
 const FIELD_LABEL_CLASS = 'text-xs font-medium text-text-secondary'
 
 export function AiPromptForm({ prompt, onSave, onClose }: AiPromptFormProps): ReactElement {
+  const t = useT()
   const { register, control, handleSubmit, setValue, formState } = useForm<AiPromptDraft>({
     defaultValues: {
       label: prompt?.label ?? '',
@@ -47,29 +49,32 @@ export function AiPromptForm({ prompt, onSave, onClose }: AiPromptFormProps): Re
       }}
     >
       <label className="flex flex-col gap-1.5">
-        <span className={FIELD_LABEL_CLASS}>Label</span>
+        <span className={FIELD_LABEL_CLASS}>{t('settings.prompts.labelField')}</span>
         <Input
           {...register('label', { required: true })}
           aria-invalid={formState.errors.label !== undefined || undefined}
-          placeholder="Translate to French"
+          placeholder={t('settings.prompts.labelPlaceholder')}
           autoFocus
         />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className={FIELD_LABEL_CLASS}>Prompt</span>
+        <span className={FIELD_LABEL_CLASS}>{t('settings.prompts.bodyField')}</span>
         <Textarea
           {...register('body', { required: true })}
           aria-invalid={formState.errors.body !== undefined || undefined}
           className="field-sizing-fixed h-40 max-h-[50dvh] resize-y overflow-y-auto"
           rows={5}
-          placeholder={'Translate the following text to French.\n\n{{selectedText}}'}
+          placeholder={t('settings.prompts.bodyPlaceholder')}
         />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className={FIELD_LABEL_CLASS}>Result</span>
+        <span className={FIELD_LABEL_CLASS}>{t('settings.prompts.resultField')}</span>
         <Select
           value={mode}
-          items={{ replace: 'Replaces the selection', append: 'Inserted below the selection' }}
+          items={{
+            replace: t('settings.prompts.mode.replace'),
+            append: t('settings.prompts.mode.append'),
+          }}
           onValueChange={(value) => {
             if (value !== null) {
               setValue('mode', value)
@@ -81,17 +86,19 @@ export function AiPromptForm({ prompt, onSave, onClose }: AiPromptFormProps): Re
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="replace">Replaces the selection</SelectItem>
-              <SelectItem value="append">Inserted below the selection</SelectItem>
+              <SelectItem value="replace">{t('settings.prompts.mode.replace')}</SelectItem>
+              <SelectItem value="append">{t('settings.prompts.mode.append')}</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
       </label>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onClose}>
-          Cancel
+          {t('common.cancel')}
         </Button>
-        <Button type="submit">{prompt === null ? 'Add prompt' : 'Save'}</Button>
+        <Button type="submit">
+          {prompt === null ? t('settings.prompts.add') : t('common.save')}
+        </Button>
       </div>
     </form>
   )

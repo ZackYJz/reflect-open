@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu.tsx'
 import { chatGptReconnectAction, chatGptStatusMessage } from '@/lib/chatgpt-status.ts'
 import { useStore } from '@/lib/use-store.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { ConnectChatGptDialog } from './connect-chatgpt-dialog.tsx'
 import { ModelCombobox } from './model-combobox.tsx'
@@ -37,6 +38,7 @@ export function ChatGptProviderRow({
   onSetDefaultModel,
   onRemove,
 }: ChatGptProviderRowProps): ReactElement {
+  const t = useT()
   const { chatGptAuth } = useCoreServices()
   const { operations, opener } = useAppServices()
   const status = useStore(chatGptAuth)[config.id]
@@ -49,21 +51,21 @@ export function ChatGptProviderRow({
     })
   }
 
-  const statusMessage = chatGptStatusMessage(status)
-  const primaryAction = chatGptReconnectAction(status)
+  const statusMessage = chatGptStatusMessage(status, t)
+  const primaryAction = chatGptReconnectAction(status, t)
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_12rem_auto] items-center gap-3 px-4 py-3">
       <div className="min-w-0">
         <div className="truncate text-sm font-medium text-text">ChatGPT</div>
         <p className="mt-0.5 truncate text-xs text-text-muted">
-          <span>{`${config.accountLabel} · Using your ChatGPT plan · `}</span>
+          <span>{t('settings.ai.chatgpt.usingPlan', { account: config.accountLabel })}</span>
           <button
             type="button"
             className="underline-offset-2 hover:text-text hover:underline"
             onClick={() => opener.openUrlSync(CHATGPT_MANAGE_USAGE_URL)}
           >
-            Manage usage
+            {t('settings.ai.chatgpt.manageUsage')}
           </button>
         </p>
         {statusMessage !== null ? (
@@ -74,7 +76,7 @@ export function ChatGptProviderRow({
         value={config.model}
         models={models}
         onChange={(model) => onSetDefaultModel(config.id, model)}
-        ariaLabel="Default model for ChatGPT"
+        ariaLabel={t('settings.ai.chatgpt.defaultModelAria')}
       />
       <div className="flex shrink-0 items-center gap-2">
         {primaryAction !== null ? (
@@ -89,7 +91,7 @@ export function ChatGptProviderRow({
         ) : null}
         {isDefault ? (
           <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-soft-text">
-            Default
+            {t('common.default')}
           </span>
         ) : (
           <Button
@@ -99,7 +101,7 @@ export function ChatGptProviderRow({
             onClick={() => onMakeDefault(config.id)}
             className="text-text-secondary hover:bg-surface-hover hover:text-text"
           >
-            Make default
+            {t('settings.ai.makeDefault')}
           </Button>
         )}
         <DropdownMenu>
@@ -109,7 +111,7 @@ export function ChatGptProviderRow({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="ChatGPT actions"
+                aria-label={t('settings.ai.chatgpt.actionsAria')}
                 className="text-text-muted hover:bg-surface-hover hover:text-text"
               />
             }
@@ -123,7 +125,7 @@ export function ChatGptProviderRow({
                 return run('Refreshing ChatGPT models', () => chatGptAuth.refreshModels(config.id))
               }}
             >
-              Refresh models
+              {t('settings.ai.chatgpt.refreshModels')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -131,7 +133,7 @@ export function ChatGptProviderRow({
               variant="destructive"
               onClick={() => run('Removing ChatGPT', () => onRemove(config.id))}
             >
-              Remove
+              {t('common.remove')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -2,6 +2,7 @@ import type { TagFacet } from '@reflect/types'
 import type { ReactElement } from 'react'
 import { foldTag } from '@reflect/core'
 import { useAllNotesFilterTags } from '@/providers/settings-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { CustomFilterMenu } from './custom-filter-menu.tsx'
 import { FilterTab } from './filter-tab.tsx'
 
@@ -24,6 +25,7 @@ interface AllNotesFiltersProps {
  * case-insensitive throughout, same as the `#tag` search token.
  */
 export function AllNotesFilters({ tag, facets, onSelect }: AllNotesFiltersProps): ReactElement {
+  const t = useT()
   const allNotesFilterTags = useAllNotesFilterTags()
 
   // The setting is user-edited JSON, dedupe case-insensitively and drop
@@ -46,10 +48,14 @@ export function AllNotesFilters({ tag, facets, onSelect }: AllNotesFiltersProps)
   return (
     <div
       role="group"
-      aria-label="Filter by tag"
+      aria-label={t('allNotes.filterAria')}
       className="flex items-stretch divide-x divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-sm"
     >
-      <FilterTab label="All" active={tag === null} onClick={() => onSelect(null)} />
+      <FilterTab
+        label={t('allNotes.allTab')}
+        active={tag === null}
+        onClick={() => onSelect(null)}
+      />
       {pinned.map((pinnedTag) => (
         <FilterTab
           key={foldTag(pinnedTag)}

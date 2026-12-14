@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 interface ConnectChatGptDialogProps {
@@ -36,6 +37,7 @@ export function ConnectChatGptDialog({
   forceConsent,
   onClose,
 }: ConnectChatGptDialogProps): ReactElement {
+  const t = useT()
   const { chatGptAuth, settings } = useCoreServices()
   const { opener } = useAppServices()
   const [phase, setPhase] = useState<Phase>({ kind: 'waiting' })
@@ -83,11 +85,8 @@ export function ConnectChatGptDialog({
         {phase.kind === 'connected' ? (
           <>
             <DialogHeader>
-              <DialogTitle>You’re using your ChatGPT plan</DialogTitle>
-              <DialogDescription>
-                AI chat, writing help, and descriptions in Reflect now count toward your ChatGPT
-                usage. You can set a limit for Reflect in ChatGPT.
-              </DialogDescription>
+              <DialogTitle>{t('settings.ai.chatgpt.connectedTitle')}</DialogTitle>
+              <DialogDescription>{t('settings.ai.chatgpt.connectedDesc')}</DialogDescription>
             </DialogHeader>
             <Button
               type="button"
@@ -96,31 +95,30 @@ export function ConnectChatGptDialog({
               className="self-start px-0"
               onClick={() => opener.openUrlSync(CHATGPT_MANAGE_USAGE_URL)}
             >
-              Manage usage
+              {t('settings.ai.chatgpt.manageUsage')}
             </Button>
             <div className="flex justify-end">
               <Button type="button" size="sm" onClick={onClose}>
-                Got it
+                {t('common.gotIt')}
               </Button>
             </div>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Use your ChatGPT plan</DialogTitle>
-              <DialogDescription>
-                Continue in your browser. Reflect will use your ChatGPT plan for AI features. Notes
-                marked private are never sent.
-              </DialogDescription>
+              <DialogTitle>{t('settings.ai.chatgpt.title')}</DialogTitle>
+              <DialogDescription>{t('settings.ai.chatgpt.connectDesc')}</DialogDescription>
             </DialogHeader>
             {phase.kind === 'waiting' ? (
               <>
                 <p className="flex items-center gap-2 text-sm text-text-secondary">
                   <Spinner className="size-4" />
-                  Waiting for ChatGPT…
+                  {t('settings.ai.chatgpt.waiting')}
                 </p>
                 <details className="text-xs text-text-muted">
-                  <summary className="cursor-pointer select-none">Browser didn’t open?</summary>
+                  <summary className="cursor-pointer select-none">
+                    {t('settings.ai.chatgpt.browserDidntOpen')}
+                  </summary>
                   <Button
                     type="button"
                     variant="outline"
@@ -132,7 +130,7 @@ export function ConnectChatGptDialog({
                       }
                     }}
                   >
-                    Open again
+                    {t('settings.ai.chatgpt.openAgain')}
                   </Button>
                 </details>
               </>
@@ -141,7 +139,7 @@ export function ConnectChatGptDialog({
             )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" size="sm" onClick={onClose}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               {phase.kind === 'error' ? (
                 <Button
@@ -152,7 +150,7 @@ export function ConnectChatGptDialog({
                     setAttempt((count) => count + 1)
                   }}
                 >
-                  Try again
+                  {t('common.tryAgain')}
                 </Button>
               ) : null}
             </div>

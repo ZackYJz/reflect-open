@@ -36,6 +36,7 @@ import {
   type UpdateService,
 } from './app/update-service.ts'
 import { createThemeService, type ThemeService } from './settings/theme-service.ts'
+import { createLanguageService, type LanguageService } from './settings/language-service.ts'
 import { createKeyboardService, type KeyboardService } from './mobile/keyboard-service.ts'
 import {
   createNativeChromeService,
@@ -140,6 +141,7 @@ export interface AppServices {
   readonly paletteSearch: PaletteSearchService
   readonly exceptionTelemetry: ExceptionTelemetryService
   readonly theme: ThemeService
+  readonly language: LanguageService
   readonly update: UpdateService
   readonly operations: OperationsService
   readonly keyboard: KeyboardService
@@ -246,6 +248,11 @@ export function createAppServices(core: CoreServices, host: AppHost): AppService
     paletteSearch,
     exceptionTelemetry: host.exceptionTelemetry ?? createDisabledExceptionTelemetry(),
     theme: createThemeService({
+      settings: core.settings,
+      storage: core.storage,
+      systemPreferences,
+    }),
+    language: createLanguageService({
       settings: core.settings,
       storage: core.storage,
       systemPreferences,

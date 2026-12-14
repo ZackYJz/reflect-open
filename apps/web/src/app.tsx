@@ -2,6 +2,7 @@ import { GraphChooser } from '@/components/graph-chooser.tsx'
 import { GraphWorkspace } from '@/components/graph-workspace.tsx'
 import { LoadingScreen } from '@/components/loading-screen.tsx'
 import { useGraphError, useGraphInfo, useGraphStatus } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 import { useEffect, type ReactElement } from 'react'
 
@@ -10,6 +11,7 @@ import { useEffect, type ReactElement } from 'react'
  * whether a graph is open.
  */
 export function App(): ReactElement {
+  const t = useT()
   const { quitPolicy, window } = useAppServices()
   const graph = useGraphInfo()
   const status = useGraphStatus()
@@ -33,7 +35,7 @@ export function App(): ReactElement {
     if (!window.isMainWindow()) {
       return (
         <div className="flex h-screen w-screen flex-col items-center justify-center gap-1 px-8 text-center text-sm text-text-muted">
-          <p>This window couldn’t open the graph. Close it and reopen from the main window.</p>
+          <p>{t('app.secondaryWindowError')}</p>
           {error !== null ? <p className="text-xs">{error}</p> : null}
         </div>
       )

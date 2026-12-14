@@ -1,5 +1,5 @@
 import type { MaybePromise } from '@reflect/utils'
-import { errorMessage, type LoggerService, type PlatformFacts } from '@reflect/core'
+import { errorMessage, type AppLocale, type LoggerService, type PlatformFacts } from '@reflect/core'
 
 /**
  * A macOS System Settings privacy pane.
@@ -33,7 +33,22 @@ export interface OpenerTransport {
 /**
  * The menu label for {@link OpenerService.revealInFileManager}, in the platform's file manager terms.
  */
-export function formatRevealLabel(platform: PlatformFacts, subject?: string): string {
+export function formatRevealLabel(
+  platform: PlatformFacts,
+  subject?: string,
+  locale: AppLocale = 'en',
+): string {
+  if (locale === 'zh-CN') {
+    const suffix = subject ? ` ${subject}` : ''
+    switch (platform.buildPlatform) {
+      case 'windows':
+        return `在文件资源管理器中显示${suffix}`
+      case 'linux':
+        return `在文件管理器中显示${suffix}`
+      default:
+        return `在访达中显示${suffix}`
+    }
+  }
   const target = subject === undefined ? '' : ` ${subject}`
   switch (platform.buildPlatform) {
     case 'windows':

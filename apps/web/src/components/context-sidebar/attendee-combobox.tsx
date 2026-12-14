@@ -8,6 +8,7 @@ import { buildAutocompleteEntries, type AutocompleteEntry } from '@reflect/app'
 import { useContactsCanLookup } from '@/hooks/use-contacts-state.ts'
 import { queryKeys } from '@/lib/query-client.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 const SUGGESTION_LIMIT = 6
@@ -60,6 +61,7 @@ function entryAttendee(entry: AutocompleteEntry): MeetingAttendee {
  * filtered out, an attendee is a person, not a date.
  */
 export function AttendeeCombobox({ id, attendees, onAdd }: AttendeeComboboxProps): ReactElement {
+  const t = useT()
   const graph = useGraphInfo()
   const { meetings } = useCoreServices()
   const contactsInMenu = useContactsCanLookup()
@@ -154,7 +156,7 @@ export function AttendeeCombobox({ id, attendees, onAdd }: AttendeeComboboxProps
     >
       <Autocomplete.Input
         id={id}
-        placeholder="Add attendee"
+        placeholder={t('context.events.addAttendee')}
         render={<Input />}
         onBlur={addTyped}
         onKeyDown={(keyEvent) => {
@@ -203,7 +205,7 @@ export function AttendeeCombobox({ id, attendees, onAdd }: AttendeeComboboxProps
                   >
                     <span className="min-w-0 flex-1 truncate">
                       {entry.kind === 'create'
-                        ? `Add “${entry.title}”`
+                        ? t('context.events.addNamedAttendee', { name: entry.title })
                         : entry.kind === 'suggestion'
                           ? displayNoteTitle(entry.suggestion.target)
                           : entryName(entry)}
@@ -215,7 +217,9 @@ export function AttendeeCombobox({ id, attendees, onAdd }: AttendeeComboboxProps
                     )}
                     {entry.kind === 'contact' && (
                       <span className="truncate text-xs text-text-muted">
-                        {entry.contact.emails[0] ?? entry.contact.phones[0] ?? 'Contact'}
+                        {entry.contact.emails[0] ??
+                          entry.contact.phones[0] ??
+                          t('context.events.contactFallback')}
                       </span>
                     )}
                   </Autocomplete.Item>

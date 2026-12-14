@@ -12,6 +12,7 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from '@/components/ui/combobox.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 type ModelItem = Pick<AiModelOption, 'id' | 'label'>
 
@@ -43,9 +44,11 @@ export function ModelCombobox({
   value,
   models,
   onChange,
-  ariaLabel = 'Default model',
+  ariaLabel,
 }: ModelComboboxProps): ReactElement {
+  const t = useT()
   const [inputValue, setInputValue] = useState('')
+  const resolvedAriaLabel = ariaLabel ?? t('settings.ai.defaultModelLabel')
 
   return (
     <Combobox
@@ -66,7 +69,7 @@ export function ModelCombobox({
           <Button
             type="button"
             variant="outline"
-            aria-label={ariaLabel}
+            aria-label={resolvedAriaLabel}
             className="w-full justify-between font-normal"
           />
         }
@@ -78,8 +81,11 @@ export function ModelCombobox({
       <ComboboxContent>
         <ModelSearchInput inputValue={inputValue} onCustom={onChange} />
         <ComboboxEmpty>
-          Press <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">Enter</kbd> to use
-          &ldquo;{inputValue}&rdquo;
+          {t('settings.ai.modelUseCustomPrefix')}
+          <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+            {t('settings.ai.modelUseCustomKey')}
+          </kbd>
+          {t('settings.ai.modelUseCustomSuffix', { value: inputValue })}
         </ComboboxEmpty>
         <ComboboxList>
           {(model: ModelItem) => (
@@ -103,13 +109,14 @@ interface ModelSearchInputProps {
 }
 
 function ModelSearchInput({ inputValue, onCustom }: ModelSearchInputProps): ReactElement {
+  const t = useT()
   // The combobox's own filter result, so custom entry follows its matching rules.
   const filteredModels = ComboboxPrimitive.useFilteredItems<ModelItem>()
 
   return (
     <ComboboxInput
       showTrigger={false}
-      placeholder="Search or type a model name…"
+      placeholder={t('settings.ai.modelSearchPlaceholder')}
       onKeyDown={(event) => {
         if (getIsComposing()) {
           // The Enter that commits a composition must not pick the highlighted model.

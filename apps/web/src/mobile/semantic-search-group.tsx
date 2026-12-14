@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react'
 import {
-  SEMANTIC_SEARCH_DESCRIPTION,
   semanticSearchStatusLabel,
   useSemanticSearchControls,
 } from '@/lib/use-semantic-search-controls.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import {
   SettingsActionRow,
   SettingsGroup,
@@ -18,6 +18,7 @@ const FOOTER_ID = 'semantic-search-footer'
  * is `unsupported`.
  */
 export function SemanticSearchGroup(): ReactElement | null {
+  const t = useT()
   const { phase, enable, disable, retry, downloadNow } = useSemanticSearchControls()
 
   if (phase.kind === 'unsupported') {
@@ -26,28 +27,38 @@ export function SemanticSearchGroup(): ReactElement | null {
 
   const footer = (
     <>
-      {SEMANTIC_SEARCH_DESCRIPTION}
+      {t('settings.search.semantic.description')}
       {phase.kind === 'failed' ? (
-        <span className="mt-1 block">Couldn’t load the model: {phase.message}</span>
+        <span className="mt-1 block">
+          {t('settings.search.semantic.loadError', { message: phase.message })}
+        </span>
       ) : null}
     </>
   )
 
   return (
-    <SettingsGroup header="Search" footer={footer} footerId={FOOTER_ID}>
+    <SettingsGroup header={t('settings.section.search')} footer={footer} footerId={FOOTER_ID}>
       <SettingsSwitchRow
-        label="Semantic search"
+        label={t('settings.search.semantic.legend')}
         checked={phase.kind !== 'off'}
         onCheckedChange={(checked) => (checked ? enable() : disable())}
         descriptionId={FOOTER_ID}
       />
       {phase.kind === 'off' ? null : (
-        <SettingsValueRow label="Status" value={semanticSearchStatusLabel(phase)} />
+        <SettingsValueRow
+          label={t('mobile.settings.status')}
+          value={semanticSearchStatusLabel(phase, t)}
+        />
       )}
       {phase.kind === 'waiting' ? (
-        <SettingsActionRow label="Download Now" onPress={downloadNow} />
+        <SettingsActionRow
+          label={t('settings.search.semantic.downloadNow')}
+          onPress={downloadNow}
+        />
       ) : null}
-      {phase.kind === 'failed' ? <SettingsActionRow label="Try again" onPress={retry} /> : null}
+      {phase.kind === 'failed' ? (
+        <SettingsActionRow label={t('common.tryAgain')} onPress={retry} />
+      ) : null}
     </SettingsGroup>
   )
 }

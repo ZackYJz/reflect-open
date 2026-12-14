@@ -5,7 +5,9 @@ import appIcon from '@/assets/app-icon.png'
 import { Button } from '@/components/ui/button.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
 import type { ClassicSignIn } from '@/mobile/use-classic-access.ts'
-import { type DateFormat, formatFullDate } from '@reflect/core'
+import { type AppLocale, type DateFormat, formatFullDate } from '@reflect/core'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 
@@ -21,29 +23,36 @@ interface Screen {
   steps: Step[]
 }
 
-function signedInLabel(email: string | null): string {
-  return email === null ? 'Signed in to Reflect Classic' : `Signed in as ${email}`
+function signedInLabel(email: string | null, t: WebTranslator): string {
+  return email === null
+    ? t('mobile.classic.signedInNoEmail')
+    : t('mobile.classic.signedInAs', { email })
 }
 
-function screenFor(signIn: ClassicSignIn, dateFormat: DateFormat): Screen | null {
+function screenFor(
+  signIn: ClassicSignIn,
+  dateFormat: DateFormat,
+  t: WebTranslator,
+  locale: AppLocale,
+): Screen | null {
   const { mutation, checking } = signIn
   if (checking) {
     return {
-      title: 'Unlocking Reflect',
+      title: t('mobile.classic.unlocking'),
       steps: [
-        { state: 'done', label: 'Signed in to Reflect Classic' },
-        { state: 'active', label: 'Checking your subscription…' },
-        { state: 'pending', label: 'Working out your access' },
+        { state: 'done', label: t('mobile.classic.signedInNoEmail') },
+        { state: 'active', label: t('mobile.classic.checkingSub') },
+        { state: 'pending', label: t('mobile.classic.workingOut') },
       ],
     }
   }
   if (mutation.isError) {
     return {
-      title: "Couldn't unlock Reflect",
+      title: t('mobile.classic.couldNotUnlock'),
       steps: [
         {
           state: 'failed',
-          label: "Couldn't check your subscription. Check your connection and try again.",
+          label: t('mobile.classic.checkFailed'),
         },
       ],
     }
@@ -51,23 +60,25 @@ function screenFor(signIn: ClassicSignIn, dateFormat: DateFormat): Screen | null
   const result = mutation.data
   if (result?.kind === 'signed-in') {
     return {
-      title: 'Reflect Pro is unlocked',
+      title: t('mobile.classic.unlocked'),
       steps: [
-        { state: 'done', label: signedInLabel(result.access.email) },
-        { state: 'done', label: 'Reflect Classic subscription found' },
+        { state: 'done', label: signedInLabel(result.access.email, t) },
+        { state: 'done', label: t('mobile.classic.subFound') },
         {
           state: 'done',
-          label: `Free until ${formatFullDate(new Date(result.access.expiresAt), dateFormat)}`,
+          label: t('mobile.paywall.freeUntil', {
+            date: formatFullDate(new Date(result.access.expiresAt), dateFormat, locale),
+          }),
         },
       ],
     }
   }
   if (result?.kind === 'not-eligible') {
     return {
-      title: "Couldn't unlock Reflect",
+      title: t('mobile.classic.couldNotUnlock'),
       steps: [
-        { state: 'done', label: signedInLabel(result.email) },
-        { state: 'failed', label: 'No paid Reflect Classic subscription on this account' },
+        { state: 'done', label: signedInLabel(result.email, t) },
+        { state: 'failed', label: t('mobile.classic.noSubFound') },
       ],
     }
   }
@@ -94,8 +105,10 @@ function StepIcon({ state }: { state: StepState }): ReactElement {
  * dialog of its own, so it stacks above an open drawer.
  */
 export function ClassicSignInProgress({ signIn }: { signIn: ClassicSignIn }): ReactElement | null {
+  const t = useT()
+  const locale = useLocale()
   const { classicAccess: classic, logger } = useCoreServices()
-  const screen = screenFor(signIn, useDateFormat())
+  const screen = screenFor(signIn, useDateFormat(), t, locale)
   if (screen === null) return null
   const { mutation } = signIn
 
@@ -142,7 +155,7 @@ export function ClassicSignInProgress({ signIn }: { signIn: ClassicSignIn }): Re
             <div className="mt-auto flex flex-col items-center gap-4">
               {mutation.data?.kind === 'signed-in' ? (
                 <Button className="h-12 w-full rounded-xl text-base" onClick={() => void done()}>
-                  Start writing
+                  {t('mobile.classic.startWriting')}
                 </Button>
               ) : null}
               {mutation.data?.kind === 'not-eligible' ? (
@@ -150,7 +163,7 @@ export function ClassicSignInProgress({ signIn }: { signIn: ClassicSignIn }): Re
                   className="h-12 w-full rounded-xl text-base"
                   onClick={() => mutation.mutate(true)}
                 >
-                  Use a different account
+                  {t('mobile.classic.differentAccount')}
                 </Button>
               ) : null}
               {mutation.isError ? (
@@ -158,7 +171,7 @@ export function ClassicSignInProgress({ signIn }: { signIn: ClassicSignIn }): Re
                   className="h-12 w-full rounded-xl text-base"
                   onClick={() => mutation.mutate(false)}
                 >
-                  Try again
+                  {t('common.tryAgain')}
                 </Button>
               ) : null}
               {mutation.data?.kind === 'not-eligible' || mutation.isError ? (
@@ -167,7 +180,7 @@ export function ClassicSignInProgress({ signIn }: { signIn: ClassicSignIn }): Re
                   className="text-sm text-text-secondary underline"
                   onClick={() => mutation.reset()}
                 >
-                  Back
+                  {t('mobile.nav.back')}
                 </button>
               ) : null}
             </div>

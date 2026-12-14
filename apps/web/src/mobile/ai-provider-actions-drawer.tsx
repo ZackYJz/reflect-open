@@ -5,6 +5,7 @@ import {
   aiProviderRequiresApiKey,
   CHATGPT_MANAGE_USAGE_URL,
   errorMessage,
+  localizedAiProviderLabel,
   providerModels,
   type AiProviderConfig,
 } from '@reflect/core'
@@ -13,6 +14,7 @@ import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { SettingsActionRow, SettingsGroup, SettingsSelectRow } from '@/mobile/settings-list.tsx'
 import { chatGptReconnectAction, chatGptStatusMessage } from '@/lib/chatgpt-status.ts'
 import { useStore } from '@/lib/use-store.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 interface AiProviderActionsDrawerProps {
@@ -49,12 +51,15 @@ export function AiProviderActionsDrawer({
   onRemove,
   onReconnect,
 }: AiProviderActionsDrawerProps): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const { logger, chatGptAuth } = useCoreServices()
   const { opener } = useAppServices()
   const { run, pending: removing } = useAsyncAction()
   const chatGptStatuses = useStore(chatGptAuth)
   const chatGptStatus = provider?.provider === 'chatgpt' ? chatGptStatuses[provider.id] : undefined
   const providerInfo = provider === null ? null : aiProvider(provider.provider)
+  const providerLabel = providerInfo === null ? '' : localizedAiProviderLabel(providerInfo, locale)
   const catalog = provider === null ? [] : providerModels(provider)
   const models =
     provider === null || providerInfo === null
@@ -64,7 +69,7 @@ export function AiProviderActionsDrawer({
         : [
             {
               id: provider.model,
-              label: aiModelLabel(provider, provider.model),
+              label: aiModelLabel(provider, provider.model, locale),
             },
             ...catalog,
           ]
@@ -74,8 +79,8 @@ export function AiProviderActionsDrawer({
       : provider.provider === 'chatgpt'
         ? `ChatGPT · ${provider.accountLabel}`
         : aiProviderRequiresApiKey(provider.provider) || provider.keyHint !== ''
-          ? `${providerInfo.label} ·····${provider.keyHint}`
-          : `${providerInfo.label} · No API key`
+          ? `${providerLabel} ·····${provider.keyHint}`
+          : `${providerLabel} · ${t('settings.ai.noApiKey')}`
 
   // A failed removal keeps the sheet open (closing would read as success)
   // and logs, so the user can retry.
@@ -90,12 +95,12 @@ export function AiProviderActionsDrawer({
     })
   }
 
-  const chatGptMessage = chatGptStatusMessage(chatGptStatus)
-  const reconnect = chatGptReconnectAction(chatGptStatus)
+  const chatGptMessage = chatGptStatusMessage(chatGptStatus, t)
+  const reconnect = chatGptReconnectAction(chatGptStatus, t)
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Manage AI provider">
+      <DrawerContent aria-label={t('mobile.settings.ai.manageAria')}>
         {provider !== null && providerInfo !== null ? (
           <>
             <DrawerTitle>{title}</DrawerTitle>
@@ -103,7 +108,7 @@ export function AiProviderActionsDrawer({
               {chatGptMessage !== null ? (
                 <p className="text-sm text-destructive">{chatGptMessage}</p>
               ) : null}
-              <SettingsGroup header="Default model">
+              <SettingsGroup header={t('settings.ai.defaultModelLabel')}>
                 {models.map((model) => (
                   <SettingsSelectRow
                     key={model.id}
@@ -118,7 +123,11 @@ export function AiProviderActionsDrawer({
               </SettingsGroup>
               <SettingsGroup>
                 <SettingsActionRow
-                  label={isDefault ? 'Default provider' : 'Use as default'}
+                  label={
+                    isDefault
+                      ? t('mobile.settings.ai.defaultProvider')
+                      : t('mobile.settings.ai.useAsDefault')
+                  }
                   disabled={isDefault}
                   onPress={() => {
                     onMakeDefault(provider.id)
@@ -134,13 +143,13 @@ export function AiProviderActionsDrawer({
                       />
                     ) : null}
                     <SettingsActionRow
-                      label="Manage usage"
+                      label={t('settings.ai.chatgpt.manageUsage')}
                       onPress={() => opener.openUrlSync(CHATGPT_MANAGE_USAGE_URL)}
                     />
                   </>
                 ) : null}
                 <SettingsActionRow
-                  label="Remove provider"
+                  label={t('mobile.settings.ai.removeProvider')}
                   tone="destructive"
                   pending={removing}
                   onPress={() => void remove(provider.id)}

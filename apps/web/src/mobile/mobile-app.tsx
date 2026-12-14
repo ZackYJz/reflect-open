@@ -22,6 +22,7 @@ import { usePaywallGate } from '@/mobile/use-paywall-gate.ts'
 import { useRestoredRoute } from '@/mobile/use-restored-route.ts'
 import { useTaskCheckboxHaptics } from '@/mobile/use-task-haptics.ts'
 import { useGraphError, useGraphInfo, useGraphStatus } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useNeedsOnboarding } from '@/providers/use-mobile-graph-boot.ts'
 import { RouterProvider } from '@/routing/router.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
@@ -103,6 +104,7 @@ function MobileOverlay(): ReactElement {
  * The onboarding, loading, and error gates in front of the routed shell.
  */
 function MobileSurface(): ReactElement {
+  const t = useT()
   const { quitPolicy } = useAppServices()
   const status = useGraphStatus()
   const graph = useGraphInfo()
@@ -155,8 +157,8 @@ function MobileSurface(): ReactElement {
     return (
       <div className="flex h-dvh w-screen flex-col items-center justify-center gap-2 px-safe-offset-8 text-center">
         <chromeRenderer.NoChrome />
-        <p className="text-sm font-medium">Couldn’t open your notes</p>
-        <p className="text-sm text-text-muted">{error ?? 'Unknown error'}</p>
+        <p className="text-sm font-medium">{t('mobile.app.openErrorTitle')}</p>
+        <p className="text-sm text-text-muted">{error ?? t('mobile.app.unknownError')}</p>
       </div>
     )
   }

@@ -35,7 +35,13 @@ export {
   type ThemeService,
   type ThemeState,
 } from './settings/theme-service.ts'
-export { type WhatsNewItem } from './whats-new/whats-new-content.ts'
+export {
+  createLanguageService,
+  LANGUAGE_PREFERENCE_CACHE_KEY,
+  type LanguageService,
+  type LanguageState,
+} from './settings/language-service.ts'
+export { localizedWhatsNewItem, type WhatsNewItem } from './whats-new/whats-new-content.ts'
 export { type WhatsNewPhase, type WhatsNewService } from './whats-new/whats-new-service.ts'
 export { type FeedbackChannel, type ReviewService } from './review/review-service.ts'
 export { type ClipboardService } from './app/clipboard-service.ts'
@@ -123,11 +129,13 @@ export {
 } from './daily/week-window.ts'
 export {
   APP_COMMANDS,
+  localizedAppCommand,
+  localizedAppCommandTitle,
   type AppCommand,
   type AppCommandId,
   type AppCommandTarget,
 } from './commands/app-commands.ts'
-export { installAppMenu } from './commands/app-menu.ts'
+export { getAppMenuLayout, installAppMenu } from './commands/app-menu.ts'
 export { attachFilesToNote } from './commands/attach-files.ts'
 export {
   copyNoteDeepLink,

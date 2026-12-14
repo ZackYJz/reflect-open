@@ -13,6 +13,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { usePinnedNotes } from '@/hooks/use-pinned-notes.ts'
 import { useReorderPinnedNotes } from '@/hooks/use-reorder-pinned-notes.ts'
 import { routeForPath, routesEqual } from '@reflect/app'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterState } from '@/routing/router.tsx'
 import { SidebarPinnedRowPreview } from './sidebar-pinned-row-preview.tsx'
 import { SidebarSortablePinnedRow } from './sidebar-sortable-pinned-row.tsx'
@@ -24,6 +25,7 @@ import { useNoteLabel } from '@/hooks/use-note-label.ts'
  * while nothing is pinned, an empty shelf is sidebar noise, not an affordance.
  */
 export function SidebarPinned(): ReactElement | null {
+  const t = useT()
   const pinned = usePinnedNotes()
   const reorder = useReorderPinnedNotes(pinned)
   const noteLabel = useNoteLabel()
@@ -57,9 +59,9 @@ export function SidebarPinned(): ReactElement | null {
   return (
     // px-6.5 starts the section's text at the nav rows' icon edge (the nav's
     // px-4 plus each row's px-2.5).
-    <section aria-label="Pinned notes" className="px-6.5">
+    <section aria-label={t('sidebar.pinnedNotes')} className="px-6.5">
       <h2 className="pt-4 text-2xs font-medium leading-5 tracking-wide text-text-muted">
-        Pinned notes
+        {t('sidebar.pinnedNotes')}
       </h2>
       <DndContext
         sensors={sensors}

@@ -2,6 +2,7 @@ import { APP_COMMANDS } from '@reflect/app'
 import type { ReactElement } from 'react'
 import { SearchIcon } from '@/components/icons/search-icon.tsx'
 import { ShortcutKeys } from '@/components/shortcut-keys.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 const PALETTE_BINDING = APP_COMMANDS['palette.open'].keybinding
 
@@ -11,6 +12,7 @@ const PALETTE_BINDING = APP_COMMANDS['palette.open'].keybinding
  * opens it (and teaches the shortcut with Reflect Classic's ghost ⌘K hint).
  */
 export function SidebarSearch({ onOpen }: { onOpen: () => void }): ReactElement {
+  const t = useT()
   return (
     <button
       type="button"
@@ -20,7 +22,7 @@ export function SidebarSearch({ onOpen }: { onOpen: () => void }): ReactElement 
       <span className="flex-none">
         <SearchIcon />
       </span>
-      <span className="w-0 flex-1 truncate text-left">Search anything...</span>
+      <span className="w-0 flex-1 truncate text-left">{t('sidebar.searchPlaceholder')}</span>
       <ShortcutKeys binding={PALETTE_BINDING} variant="ghost" />
     </button>
   )

@@ -5,11 +5,12 @@ import { WEB_GLASS, WEB_STAND_IN } from '@/mobile/chrome/web/web-stand-in.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import type { MobileTab } from '@/mobile/mobile-tab-bar.tsx'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 const TABS = [
-  { id: 'daily', label: 'Daily', Icon: SquarePen },
-  { id: 'all', label: 'All', Icon: Files },
-  { id: 'tasks', label: 'Tasks', Icon: CircleCheck },
+  { id: 'daily', labelKey: 'mobile.tab.daily', Icon: SquarePen },
+  { id: 'all', labelKey: 'mobile.tab.all', Icon: Files },
+  { id: 'tasks', labelKey: 'mobile.tab.tasks', Icon: CircleCheck },
 ] as const
 
 interface TabCapsuleProps {
@@ -28,15 +29,16 @@ interface TabCapsuleProps {
  * to searching.
  */
 export function TabCapsule({ tab, onSelect, orientation }: TabCapsuleProps): ReactElement {
+  const t = useT()
   return (
     <nav
-      aria-label="Sections"
+      aria-label={t('mobile.tab.sectionsAria')}
       className={cn('flex p-1', WEB_STAND_IN, WEB_GLASS, orientation === 'vertical' && 'flex-col')}
     >
-      {TABS.map(({ id, label, Icon }) => (
+      {TABS.map(({ id, labelKey, Icon }) => (
         <TabButton
           key={id}
-          label={label}
+          label={t(labelKey)}
           icon={<Icon className="size-5" />}
           active={tab === id}
           compact={orientation === 'vertical'}

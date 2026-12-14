@@ -11,6 +11,7 @@ import {
   useHasChatTurns,
   useSyncChatRoute,
 } from '@/providers/chat-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useScreenEntry, useRouterActions } from '@/routing/router.tsx'
 
 /**
@@ -24,6 +25,7 @@ import { useScreenEntry, useRouterActions } from '@/routing/router.tsx'
  * call-to-action into Settings, where keys are added per device.
  */
 export function MobileChat(): ReactElement {
+  const t = useT()
   const providers = useChatProviders()
   useSyncChatRoute()
   const hasTurns = useHasChatTurns()
@@ -41,13 +43,15 @@ export function MobileChat(): ReactElement {
         trailing={
           hasProvider
             ? [
-                ...(hasTurns ? [{ id: 'new', title: 'New chat', icon: 'plus' } as const] : []),
-                { id: 'history', title: 'Chat history', icon: 'history' },
+                ...(hasTurns
+                  ? [{ id: 'new', title: t('mobile.chat.newChat'), icon: 'plus' } as const]
+                  : []),
+                { id: 'history', title: t('mobile.chat.history'), icon: 'history' },
               ]
             : []
         }
         onAction={(id) => (id === 'new' ? newChat() : setHistoryOpen(true))}
-        title="Chat"
+        title={t('mobile.chat.title')}
       />
       {hasProvider ? (
         <>
@@ -58,13 +62,10 @@ export function MobileChat(): ReactElement {
         <div className="flex flex-1 items-center justify-center px-safe-offset-6">
           <div className="flex max-w-sm flex-col items-center text-center">
             <MessageSquare aria-hidden strokeWidth={1.5} className="size-8 text-text-muted" />
-            <h2 className="mt-4 text-lg font-semibold text-text">Chat with your notes</h2>
-            <p className="mt-2 text-sm text-text-muted">
-              Add an AI provider to start chatting. Reflect calls the provider directly with your
-              own key — it stays in the device keychain, and private notes are never sent.
-            </p>
+            <h2 className="mt-4 text-lg font-semibold text-text">{t('chat.emptyTitle')}</h2>
+            <p className="mt-2 text-sm text-text-muted">{t('mobile.chat.emptyBody')}</p>
             <Button className="mt-5" onClick={() => navigate({ kind: 'settings', page: 'main' })}>
-              Add an AI provider
+              {t('chat.emptyCta')}
             </Button>
           </div>
         </div>

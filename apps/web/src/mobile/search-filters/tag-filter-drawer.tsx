@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 import { foldTag } from '@reflect/core'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface TagFilterDrawerProps {
   open: boolean
@@ -27,14 +28,17 @@ export function TagFilterDrawer({
   selected,
   onToggle,
 }: TagFilterDrawerProps): ReactElement {
+  const t = useT()
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
-        <DrawerTitle>Tags</DrawerTitle>
+        <DrawerTitle>{t('mobile.all.filter.tags')}</DrawerTitle>
         <DrawerBody className="px-4">
           <div className="flex flex-col">
             {facets.length === 0 && (
-              <p className="py-6 text-center text-sm text-text-muted">No tags yet</p>
+              <p className="py-6 text-center text-sm text-text-muted">
+                {t('mobile.all.filter.noTags')}
+              </p>
             )}
             {facets.map((facet) => {
               const key = foldTag(facet.tag)

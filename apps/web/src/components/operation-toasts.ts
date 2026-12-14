@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
-import type { LoggerService, Operation } from '@reflect/core'
+import type { AppLocale, LoggerService, Operation } from '@reflect/core'
+import { localizeOperationLabel, localizeOperationMessage } from '@/i18n/operations.ts'
 import { useToastController, type ToastController } from '@/lib/use-toasts.ts'
 import { useStore } from '@/lib/use-store.ts'
+import { useLocale } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 /**
@@ -23,25 +25,28 @@ function toastId(operation: Operation): string {
   return `operation-${operation.id}`
 }
 
-function descriptionFor(operation: Operation): string | undefined {
+function descriptionFor(operation: Operation, locale: AppLocale): string | undefined {
   if (operation.status !== 'running' && operation.message !== null) {
-    return operation.message
+    return localizeOperationMessage(operation.message, locale)
   }
   if (operation.progress !== null) {
     return `${operation.progress.done}/${operation.progress.total}`
   }
-  return operation.description ?? undefined
+  return operation.description !== null
+    ? localizeOperationMessage(operation.description, locale)
+    : undefined
 }
 
 function showOperationToast(
   toastController: ToastController,
   operation: Operation,
   logger: LoggerService,
+  locale: AppLocale,
 ): void {
   const operationAction = operation.action
   const actionProps = operationAction
     ? {
-        children: operationAction.label,
+        children: localizeOperationLabel(operationAction.label, locale),
         onClick: () => {
           void Promise.resolve(operationAction.run()).catch((error: unknown) => {
             logger.error('operation action failed:', error)
@@ -51,8 +56,8 @@ function showOperationToast(
     : undefined
   const options = {
     id: toastId(operation),
-    title: operation.label,
-    description: descriptionFor(operation),
+    title: localizeOperationLabel(operation.label, locale),
+    description: descriptionFor(operation, locale),
     ...NON_DISMISSIBLE_OPERATION_OPTIONS,
     actionProps,
   }
@@ -76,6 +81,7 @@ function showOperationToast(
  * Mirrors the operations store into toasts.
  */
 export function OperationToasts(): null {
+  const locale = useLocale()
   const { operations } = useAppServices()
   const { logger } = useCoreServices()
   const toastController = useToastController()
@@ -89,9 +95,9 @@ export function OperationToasts(): null {
       }
     }
     for (const operation of current) {
-      showOperationToast(toastController, operation, logger)
+      showOperationToast(toastController, operation, logger, locale)
     }
     shownIdsRef.current = nextIds
-  }, [toastController, current, logger])
+  }, [toastController, current, logger, locale])
   return null
 }

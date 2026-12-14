@@ -3,6 +3,7 @@ import { Check, Copy } from 'lucide-react'
 import { errorMessage } from '@reflect/core'
 import { Button } from '@/components/ui/button.tsx'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
 interface ChatCopyButtonProps {
@@ -17,6 +18,7 @@ const COPY_RESET_MS = 1400
  * raises an operation, where it would otherwise be silent.
  */
 export function ChatCopyButton({ text }: ChatCopyButtonProps): ReactElement {
+  const t = useT()
   const { operations } = useAppServices()
   const [isCopied, setIsCopied] = useState(false)
 
@@ -54,7 +56,7 @@ export function ChatCopyButton({ text }: ChatCopyButtonProps): ReactElement {
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Copy reply"
+            aria-label={t('chat.copyReplyAria')}
             onClick={() => void copyReply()}
             className="size-5 rounded-md text-text-muted hover:text-text"
           >
@@ -62,7 +64,7 @@ export function ChatCopyButton({ text }: ChatCopyButtonProps): ReactElement {
           </Button>
         }
       />
-      <TooltipContent>{isCopied ? 'Copied' : 'Copy reply'}</TooltipContent>
+      <TooltipContent>{isCopied ? t('common.copied') : t('chat.copyReplyAria')}</TooltipContent>
     </Tooltip>
   )
 }

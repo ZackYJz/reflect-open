@@ -21,6 +21,7 @@ import { useTaskKeyboard } from '@/lib/tasks/use-task-keyboard.ts'
 import { useTaskSelection } from '@/lib/tasks/use-task-selection.ts'
 import { useVisibleTaskGroups } from '@/lib/tasks/use-visible-task-groups.ts'
 import { useToday } from '@/lib/use-today.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { routeForPath } from '@reflect/app'
 import { TaskFiltersMenu } from './task-filters-menu.tsx'
@@ -69,6 +70,7 @@ function focusedSelectedKey(
  * stay `[x]` on disk and remain under the "show archived" filter.
  */
 export function TasksScreen(): ReactElement {
+  const t = useT()
   const { tasks: taskService } = useCoreServices()
   const { commands } = taskService
   const { contextMenu, operations } = useAppServices()
@@ -202,7 +204,7 @@ export function TasksScreen(): ReactElement {
       }
       void contextMenu
         .open({
-          items: getTaskMenuItems(tasks, today),
+          items: getTaskMenuItems(tasks, today, t),
           onSelect: (menuId) => {
             if (menuId === 'toggle') {
               void commands.toggle(tasks)
@@ -241,6 +243,7 @@ export function TasksScreen(): ReactElement {
       clear,
       contextMenu,
       today,
+      t,
       commands,
       navigateNoteLink,
       operations,
@@ -323,7 +326,7 @@ export function TasksScreen(): ReactElement {
     <div
       ref={rootRef}
       tabIndex={-1}
-      aria-label="Tasks"
+      aria-label={t('tasks.aria')}
       className="flex h-full min-h-0 flex-col outline-none"
     >
       <header className="flex flex-none items-center gap-2 border-b border-border py-2.5 pl-2 pr-3 lg:pl-10">
@@ -335,8 +338,8 @@ export function TasksScreen(): ReactElement {
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search..."
-            aria-label="Search tasks"
+            placeholder={t('tasks.searchPlaceholder')}
+            aria-label={t('tasks.searchAria')}
             className="h-9 border-none bg-transparent pl-8 shadow-none focus-visible:ring-0"
           />
         </div>
@@ -350,11 +353,11 @@ export function TasksScreen(): ReactElement {
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Schedule ${selectedCount}`}
+              aria-label={t('tasks.scheduleAria', { count: String(selectedCount) })}
               className="window-drag-control text-xs text-text-muted"
             >
               <CalendarClock aria-hidden className="size-3.5" />
-              Schedule
+              {t('tasks.schedule')}
               <TaskToolbarCountBadge count={selectedCount} />
             </Button>
           </TaskScheduleCalendar>
@@ -363,13 +366,13 @@ export function TasksScreen(): ReactElement {
           <Button
             type="button"
             variant="ghost"
-            aria-label={`Convert to bullet ${selectedCount}`}
+            aria-label={t('tasks.convertToBulletAria', { count: String(selectedCount) })}
             onClick={onConvertToBullet}
-            title="Drop the checkbox, keeping the line as a plain bullet — leaves the Tasks list"
+            title={t('tasks.convertToBulletTooltip')}
             className="window-drag-control text-xs text-text-muted"
           >
             <List aria-hidden className="size-3.5" />
-            Convert to bullet
+            {t('tasks.convertToBullet')}
             <TaskToolbarCountBadge count={selectedCount} />
           </Button>
         ) : null}
@@ -377,12 +380,12 @@ export function TasksScreen(): ReactElement {
           <Button
             type="button"
             variant="ghost"
-            aria-label={`Archive ${struck.length}`}
+            aria-label={t('tasks.archiveAria', { count: String(struck.length) })}
             onClick={() => commands.archive()}
             className="window-drag-control text-xs text-text-muted"
           >
             <Archive aria-hidden className="size-3.5" />
-            Archive
+            {t('tasks.archive')}
             <TaskToolbarCountBadge count={struck.length} />
           </Button>
         ) : null}
@@ -397,7 +400,7 @@ export function TasksScreen(): ReactElement {
           completed tasks would flash "No tasks to show." while they load. */}
       {ready && groups.length === 0 ? (
         <p className="px-4 py-6 text-sm text-text-muted lg:px-12">
-          {needle ? 'No matching tasks.' : 'No tasks to show.'}
+          {needle ? t('tasks.emptyFiltered') : t('tasks.emptyAll')}
         </p>
       ) : (
         <TaskList

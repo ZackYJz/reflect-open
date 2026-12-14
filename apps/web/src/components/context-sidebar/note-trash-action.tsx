@@ -2,6 +2,7 @@ import { useCallback, useState, type ReactElement } from 'react'
 import { canTrashNote, errorMessage } from '@reflect/core'
 import { Trash2 } from 'lucide-react'
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
@@ -15,6 +16,7 @@ interface NoteTrashActionProps {
  * enforces the same rule before touching disk.
  */
 export function NoteTrashAction({ path }: NoteTrashActionProps): ReactElement | null {
+  const t = useT()
   const { navigate } = useRouterActions()
   const { noteActions } = useCoreServices()
   const { operations } = useAppServices()
@@ -48,16 +50,16 @@ export function NoteTrashAction({ path }: NoteTrashActionProps): ReactElement | 
           <Trash2 size={14} aria-hidden />
         </span>
         <span className="min-w-0 flex-1 truncate text-xs font-medium group-hover:text-destructive">
-          Trash note
+          {t('context.actions.trashNote')}
         </span>
       </button>
 
       {confirmingTrash ? (
         <ConfirmActionDialog
-          title="Trash this note?"
-          description="It moves to your system Trash, where you can restore it."
-          confirmLabel="Trash note"
-          pendingLabel="Trashing…"
+          title={t('context.actions.trashTitle')}
+          description={t('context.actions.trashDesc')}
+          confirmLabel={t('context.actions.trashNote')}
+          pendingLabel={t('context.actions.trashing')}
           variant="destructive"
           onConfirm={trash}
           onClose={closeConfirm}

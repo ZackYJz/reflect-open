@@ -7,6 +7,7 @@ import { formatMonthLabel, formatShortMonthLabel } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 
 interface MonthPickerDrawerProps {
   open: boolean
@@ -43,6 +44,8 @@ export function MonthPickerDrawer({
   today,
   onPick,
 }: MonthPickerDrawerProps): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const { haptics } = useMobileServices()
   const [year, setYear] = useState(() => getYear(month))
   // Each open starts from the currently displayed month's year, not wherever
@@ -59,14 +62,14 @@ export function MonthPickerDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Change month">
-        <DrawerTitle className="sr-only">Change month</DrawerTitle>
+      <DrawerContent aria-label={t('mobile.daily.pickMonth')}>
+        <DrawerTitle className="sr-only">{t('mobile.daily.pickMonth')}</DrawerTitle>
         <div className="flex items-center justify-between p-4">
           <Button
             variant="ghost"
             size="icon"
             className="size-9"
-            aria-label="Previous year"
+            aria-label={t('mobile.daily.previousYear')}
             onClick={() => setYear(year - 1)}
           >
             <ChevronLeft />
@@ -76,7 +79,7 @@ export function MonthPickerDrawer({
             variant="ghost"
             size="icon"
             className="size-9"
-            aria-label="Next year"
+            aria-label={t('mobile.daily.nextYear')}
             onClick={() => setYear(year + 1)}
           >
             <ChevronRight />
@@ -90,7 +93,7 @@ export function MonthPickerDrawer({
               <button
                 key={candidate}
                 type="button"
-                aria-label={formatMonthLabel(candidate)}
+                aria-label={formatMonthLabel(candidate, locale)}
                 aria-pressed={isSelected}
                 aria-current={isThisMonth ? 'date' : undefined}
                 onClick={() => {
@@ -104,7 +107,7 @@ export function MonthPickerDrawer({
                   !isSelected && !isThisMonth && 'text-text',
                 )}
               >
-                {formatShortMonthLabel(candidate)}
+                {formatShortMonthLabel(candidate, locale)}
               </button>
             )
           })}

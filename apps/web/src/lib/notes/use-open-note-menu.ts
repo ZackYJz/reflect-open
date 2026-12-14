@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { copyNoteDeepLink, copyNotePath, routeForPath } from '@reflect/app'
 import { errorMessage } from '@reflect/core'
 import { useNoteLinkNavigation } from '@/hooks/use-note-link-navigation.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import {
   getNoteMenuItems,
@@ -17,6 +18,7 @@ interface NoteMenuRequest {
 }
 
 export function useOpenNoteMenu(): (request: NoteMenuRequest) => void {
+  const t = useT()
   const services = useCoreServices()
   const app = useAppServices()
   const navigateNoteLink = useNoteLinkNavigation()
@@ -95,7 +97,7 @@ export function useOpenNoteMenu(): (request: NoteMenuRequest) => void {
       void readIsPrivate()
         .then((isPrivate) => {
           return contextMenu.open({
-            items: getNoteMenuItems(notes, { surface, isPrivate }),
+            items: getNoteMenuItems(notes, { surface, isPrivate }, t),
             onSelect: select,
           })
         })
@@ -103,6 +105,6 @@ export function useOpenNoteMenu(): (request: NoteMenuRequest) => void {
           operations.start('Opening note menu').fail(errorMessage(cause))
         })
     },
-    [services, app, navigateNoteLink],
+    [services, app, navigateNoteLink, t],
   )
 }

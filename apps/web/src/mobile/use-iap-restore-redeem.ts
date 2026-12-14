@@ -3,6 +3,7 @@ import { useMutation, type UseMutationResult } from '@tanstack/react-query'
 import type { ActiveSubscription } from '@reflect/core'
 import { mutationKeys, mutationScopeIds } from '@/lib/query-client.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 export interface IapRestoreRedeem {
   readonly restoreMutation: UseMutationResult<ActiveSubscription, Error, void>
@@ -23,6 +24,7 @@ export interface IapRestoreRedeem {
  * message.
  */
 export function useIapRestoreRedeem(): IapRestoreRedeem {
+  const t = useT()
   const { paywall } = useMobileServices()
   const restoreMutation = useMutation({
     mutationKey: mutationKeys.iap.restore,
@@ -35,13 +37,11 @@ export function useIapRestoreRedeem(): IapRestoreRedeem {
     mutationFn: () => paywall.redeemCode(),
   })
   const restoreFeedback = restoreMutation.isError
-    ? 'Restore failed. Check your connection and try again.'
+    ? t('mobile.iap.restoreFailed')
     : restoreMutation.data === null
-      ? 'No previous purchase found for this Apple account.'
+      ? t('mobile.iap.restoreEmpty')
       : null
-  const redeemFeedback = redeemMutation.isError
-    ? 'Could not open the redemption sheet. Try again.'
-    : null
+  const redeemFeedback = redeemMutation.isError ? t('mobile.iap.redeemFailed') : null
 
   const { reset: resetRestore, mutate: startRestore } = restoreMutation
   const { reset: resetRedeem, mutate: startRedeem } = redeemMutation

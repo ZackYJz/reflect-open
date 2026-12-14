@@ -5,6 +5,7 @@ import { PopoverContent } from '@/components/ui/popover.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
 import { formatElapsed } from '@reflect/utils'
 import { useSelector } from '@/lib/use-store.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import {
   useAudioMemo,
   useAudioMemoCanRetry,
@@ -33,6 +34,7 @@ export function RecordingPopover({
 }: {
   anchor?: ComponentProps<typeof PopoverContent>['anchor']
 }): ReactElement {
+  const t = useT()
   const { session, retry, discard } = useAudioMemo()
   const phase = useAudioMemoPhase()
   const error = useAudioMemoError()
@@ -55,18 +57,18 @@ export function RecordingPopover({
           <div className="flex gap-1.5">
             {canRetry ? (
               <Button size="xs" variant="secondary" onClick={() => retry()}>
-                Retry
+                {t('common.retry')}
               </Button>
             ) : null}
             <Button size="xs" variant="ghost" onClick={() => discard()}>
-              Discard
+              {t('audio.discard')}
             </Button>
           </div>
         </div>
       ) : phase === 'transcribing' ? (
         <div className="flex items-center gap-2 text-sm text-text-muted">
           <Spinner />
-          Transcribing…
+          {t('audio.transcribing')}
         </div>
       ) : (
         <div className="flex items-center gap-3">

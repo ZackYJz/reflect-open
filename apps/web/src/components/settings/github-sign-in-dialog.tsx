@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { GithubAuthStep } from '@/components/settings/github-auth-step.tsx'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface GithubSignInDialogProps {
   onClose: () => void
@@ -13,6 +14,7 @@ interface GithubSignInDialogProps {
  * once GitHub has confirmed the credential.
  */
 export function GithubSignInDialog({ onClose }: GithubSignInDialogProps): ReactElement {
+  const t = useT()
   return (
     <Dialog
       open
@@ -24,7 +26,7 @@ export function GithubSignInDialog({ onClose }: GithubSignInDialogProps): ReactE
     >
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Sign in to GitHub</DialogTitle>
+          <DialogTitle>{t('settings.accounts.github.signInTitle')}</DialogTitle>
         </DialogHeader>
         <GithubAuthStep onAuthed={onClose} />
       </DialogContent>

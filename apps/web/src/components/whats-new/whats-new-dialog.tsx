@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog.tsx'
 import { useToastController } from '@/lib/use-toasts.ts'
 import { useStore } from '@/lib/use-store.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { WhatsNewItems } from './whats-new-items.tsx'
 
@@ -22,6 +23,7 @@ const WHATS_NEW_TOAST_TIMEOUT_MS = 10_000
  * it is shown. Every way of closing the dialog marks the version seen.
  */
 export function WhatsNewDialog(): ReactElement {
+  const t = useT()
   const { whatsNew } = useAppServices()
   const { platform } = useCoreServices()
   const toastController = useToastController()
@@ -34,19 +36,19 @@ export function WhatsNewDialog(): ReactElement {
     }
     toastController.add({
       id: WHATS_NEW_TOAST_ID,
-      title: `Reflect updated to ${version}`,
-      description: 'See what’s new in this version.',
+      title: t('whatsNew.toastTitle', { version }),
+      description: t('whatsNew.toastDesc'),
       timeout: WHATS_NEW_TOAST_TIMEOUT_MS,
       onClose: whatsNew.decline,
       actionProps: {
-        children: 'What’s new',
+        children: t('whatsNew.toastAction'),
         onClick: () => {
           whatsNew.accept()
           toastController.close(WHATS_NEW_TOAST_ID)
         },
       },
     })
-  }, [toastController, phase, version, whatsNew])
+  }, [toastController, phase, version, whatsNew, t])
   return (
     <Dialog
       open={phase === 'shown'}
@@ -58,13 +60,17 @@ export function WhatsNewDialog(): ReactElement {
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="gap-1.5">
-          <p className="text-xs font-semibold text-accent dark:text-accent-hover">New in Reflect</p>
-          <DialogTitle className="text-xl font-semibold tracking-tight">What’s new</DialogTitle>
-          <DialogDescription>Version {version}</DialogDescription>
+          <p className="text-xs font-semibold text-accent dark:text-accent-hover">
+            {t('whatsNew.eyebrow')}
+          </p>
+          <DialogTitle className="text-xl font-semibold tracking-tight">
+            {t('whatsNew.title')}
+          </DialogTitle>
+          <DialogDescription>{t('whatsNew.version', { version })}</DialogDescription>
         </DialogHeader>
         <WhatsNewItems items={whatsNew.items} />
         <DialogFooter>
-          <Button onClick={whatsNew.dismiss}>Continue</Button>
+          <Button onClick={whatsNew.dismiss}>{t('common.continue')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

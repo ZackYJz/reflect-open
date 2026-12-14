@@ -3,6 +3,8 @@ import { useFormContext, useFormState } from 'react-hook-form'
 import { classifyRemote, type ConnectGitHostInput } from '@reflect/core'
 import { InlineAlert } from '@/components/inline-alert.tsx'
 import { Input } from '@/components/ui/input.tsx'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ConnectGitHostFieldsProps {
   onSubmit: (event?: React.BaseSyntheticEvent) => Promise<void>
@@ -26,23 +28,21 @@ const FIELD_LABEL_CLASS = 'text-xs font-medium text-text-secondary'
  * What the address field says about an address the form cannot take. `true`
  * passes. The connector checks again on submit; this is the early word.
  */
-function checkAddress(value: string): true | string {
+function checkAddress(value: string, t: WebTranslator): true | string {
   const url = value.trim()
   if (url === '') {
-    return 'Enter the repository’s https address.'
+    return t('settings.sync.host.enterHttps')
   }
   const remote = classifyRemote(url)
   switch (remote.kind) {
     case 'github':
-      return 'This is a GitHub repository: go back and choose GitHub.'
+      return t('settings.sync.host.isGithub')
     case 'ssh':
-      return 'This is an SSH address; the form takes https. Add it with git and Reflect picks it up.'
+      return t('settings.sync.host.isSsh')
     case 'path':
-      return 'Enter the repository’s https address.'
+      return t('settings.sync.host.enterHttps')
     case 'https':
-      return remote.origin.startsWith('http:')
-        ? 'Reflect does not send sign-ins over plain http. Use the https address.'
-        : true
+      return remote.origin.startsWith('http:') ? t('settings.sync.host.plainHttp') : true
   }
 }
 
@@ -57,6 +57,7 @@ export function ConnectGitHostFields({
   updating,
   actions,
 }: ConnectGitHostFieldsProps): ReactElement {
+  const t = useT()
   const { register } = useFormContext<ConnectGitHostInput>()
   const addressErrorId = useId()
   // Nested in a `FormProvider`, the form state is subscribed through this hook.
@@ -73,9 +74,12 @@ export function ConnectGitHostFields({
     >
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3">
         <label className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Repository address</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.sync.host.addressLabel')}</span>
           <Input
-            {...register('remoteUrl', updating ? {} : { validate: checkAddress })}
+            {...register(
+              'remoteUrl',
+              updating ? {} : { validate: (value) => checkAddress(value, t) },
+            )}
             readOnly={updating}
             aria-invalid={addressError !== undefined || undefined}
             aria-describedby={addressError !== undefined ? addressErrorId : undefined}
@@ -96,7 +100,7 @@ export function ConnectGitHostFields({
           ) : null}
         </label>
         <label className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Username</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.sync.host.usernameLabel')}</span>
           <Input
             {...register('username')}
             autoFocus={updating}
@@ -107,7 +111,7 @@ export function ConnectGitHostFields({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Access token or password</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.sync.host.tokenLabel')}</span>
           <Input {...register('token')} type="password" autoComplete="current-password" />
         </label>
       </fieldset>

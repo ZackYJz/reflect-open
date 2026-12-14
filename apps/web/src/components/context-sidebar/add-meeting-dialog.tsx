@@ -22,6 +22,7 @@ import {
   formatTimeOfDay,
 } from '@reflect/core'
 import { useContactsEnabled, useTimeFormat } from '@/providers/settings-provider.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { AttendeeCombobox } from './attendee-combobox.tsx'
 
@@ -47,6 +48,8 @@ const FIELD_LABEL_CLASS = 'text-xs font-medium text-text-secondary'
  * are pre-filled from Apple Contacts by attendee email.
  */
 export function AddMeetingDialog({ date, event, onClose }: AddMeetingDialogProps): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const { contacts, meetings, logger, graphSession } = useCoreServices()
   const [name, setName] = useState(event.title)
   const [attendees, setAttendees] = useState<MeetingAttendee[]>(() => defaultAttendees(event))
@@ -135,15 +138,15 @@ export function AddMeetingDialog({ date, event, onClose }: AddMeetingDialogProps
     >
       <DialogContent showCloseButton={false} className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Add event</DialogTitle>
+          <DialogTitle>{t('context.events.dialogTitle')}</DialogTitle>
           <DialogDescription>
-            {formatTimeOfDay(new Date(event.startsAt), timeFormat)}
+            {formatTimeOfDay(new Date(event.startsAt), timeFormat, locale)}
           </DialogDescription>
         </DialogHeader>
         <form action={submitAction} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="add-meeting-name" className={FIELD_LABEL_CLASS}>
-              Meeting name
+              {t('context.events.meetingName')}
             </label>
             <Input
               id="add-meeting-name"
@@ -154,7 +157,7 @@ export function AddMeetingDialog({ date, event, onClose }: AddMeetingDialogProps
           </div>
           <div className="space-y-1.5">
             <label htmlFor="add-meeting-attendees" className={FIELD_LABEL_CLASS}>
-              Attendees
+              {t('context.events.attendees')}
             </label>
             {attendees.length > 0 && (
               <ul className="flex flex-wrap gap-1.5">
@@ -167,7 +170,7 @@ export function AddMeetingDialog({ date, event, onClose }: AddMeetingDialogProps
                     <button
                       type="button"
                       onClick={() => removeAttendee(attendee.name)}
-                      aria-label={`Remove ${attendee.name}`}
+                      aria-label={t('context.events.removeAttendeeAria', { name: attendee.name })}
                       className="text-text-muted transition-colors hover:text-text"
                     >
                       <X className="size-3" />
@@ -187,15 +190,15 @@ export function AddMeetingDialog({ date, event, onClose }: AddMeetingDialogProps
               checked={createNote}
               onCheckedChange={(checked) => setCreateNote(checked === true)}
             />
-            Create backlinked note
+            {t('context.events.createBacklinkedNote')}
           </label>
           {error !== null && <InlineAlert tone="error">{error}</InlineAlert>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
-              Add to daily note
+              {t('context.events.addToDailyBtn')}
             </Button>
           </DialogFooter>
         </form>

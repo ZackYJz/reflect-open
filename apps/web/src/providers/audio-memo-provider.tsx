@@ -15,6 +15,7 @@ import {
   showRecordingReminder,
 } from '@/components/audio-memo/recording-reminder.ts'
 import { useToastController } from '@/lib/use-toasts.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useSidebar } from '@/providers/sidebar-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { useSelector } from '@/lib/use-store.ts'
@@ -99,14 +100,17 @@ interface AudioMemoProviderProps {
 }
 
 export function AudioMemoProvider({ graph, children }: AudioMemoProviderProps): ReactElement {
+  const t = useT()
   const { audioMemo } = useCoreServices()
   const { collapsed, toggleSidebar } = useSidebar()
   const toastController = useToastController()
 
   // Read at call time: the session outlives the renders that made these.
+  const tRef = useRef(t)
   const collapsedRef = useRef(collapsed)
   const toggleSidebarRef = useRef(toggleSidebar)
   useEffect(() => {
+    tRef.current = t
     collapsedRef.current = collapsed
     toggleSidebarRef.current = toggleSidebar
   })
@@ -121,7 +125,7 @@ export function AudioMemoProvider({ graph, children }: AudioMemoProviderProps): 
           toggleSidebarRef.current()
         },
         showReminder: (elapsedMs, stop) => {
-          showRecordingReminder(toastController, elapsedMs, stop)
+          showRecordingReminder(toastController, elapsedMs, stop, tRef.current)
         },
         dismissReminder: () => {
           dismissRecordingReminder(toastController)

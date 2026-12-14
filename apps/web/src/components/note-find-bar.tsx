@@ -2,22 +2,25 @@ import { useLayoutEffect, useRef, type KeyboardEvent, type ReactElement } from '
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from 'lucide-react'
 import { getIsComposing, isModEvent } from '@meowdown/core'
 import { SearchIcon } from '@/components/icons/search-icon.tsx'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useNoteFind } from '@/providers/note-find-provider.tsx'
 
 const FIND_BUTTON_CLASS =
   'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-text-muted transition-colors hover:bg-surface-hover hover:text-text disabled:pointer-events-none disabled:opacity-40'
 
-function statusText(active: number, total: number): string {
+function statusText(active: number, total: number, t: WebTranslator): string {
   if (total === 0) {
-    return 'No matches'
+    return t('note.find.noMatches')
   }
-  return `Match ${active} of ${total}`
+  return t('note.find.matchStatus', { active: String(active), total: String(total) })
 }
 
 /**
  * Compact, non-modal browser-style Find chrome for the active note.
  */
 export function NoteFindBar(): ReactElement | null {
+  const t = useT()
   const find = useNoteFind()
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -83,7 +86,7 @@ export function NoteFindBar(): ReactElement | null {
   return (
     <div
       role="search"
-      aria-label="Find in note"
+      aria-label={t('note.find.aria')}
       // Same frame as the sidebar's search field, so the two read as one
       // family. The bar is its own focus treatment: it exists only while its
       // input is focused, so a focus ring would draw a second box inside it.
@@ -93,10 +96,10 @@ export function NoteFindBar(): ReactElement | null {
       <SearchIcon className="size-[18px] shrink-0 text-text-muted" />
       <input
         ref={inputRef}
-        aria-label="Find in note"
+        aria-label={t('note.find.aria')}
         autoComplete="off"
         className="reflect-find-input w-40 min-w-0 bg-transparent text-xs text-text placeholder:text-text-muted"
-        placeholder="Find in note…"
+        placeholder={t('note.find.placeholder')}
         spellCheck={false}
         value={find.query}
         onChange={(event) => find.updateQuery(event.currentTarget.value)}
@@ -111,13 +114,13 @@ export function NoteFindBar(): ReactElement | null {
           <span aria-hidden>
             {active}/{total}
           </span>
-          <span className="sr-only">{statusText(active, total)}</span>
+          <span className="sr-only">{statusText(active, total, t)}</span>
         </span>
       ) : null}
       <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
       <button
         type="button"
-        aria-label="Previous match"
+        aria-label={t('note.find.previous')}
         className={FIND_BUTTON_CLASS}
         disabled={!canNavigate}
         onClick={find.previous}
@@ -126,7 +129,7 @@ export function NoteFindBar(): ReactElement | null {
       </button>
       <button
         type="button"
-        aria-label="Next match"
+        aria-label={t('note.find.next')}
         className={FIND_BUTTON_CLASS}
         disabled={!canNavigate}
         onClick={find.next}
@@ -135,7 +138,7 @@ export function NoteFindBar(): ReactElement | null {
       </button>
       <button
         type="button"
-        aria-label="Close find"
+        aria-label={t('note.find.close')}
         className={FIND_BUTTON_CLASS}
         onClick={() => find.close(true)}
       >

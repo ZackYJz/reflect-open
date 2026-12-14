@@ -3,6 +3,7 @@ import type { RepositoryHost } from '@/components/settings/connect-repository-di
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { SettingsGroup, SettingsNavRow } from '@/mobile/settings-list.tsx'
 import { useGithubConnected } from '@/hooks/use-github-connected.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ConnectRepositoryDrawerProps {
   open: boolean
@@ -22,19 +23,27 @@ export function ConnectRepositoryDrawer({
   onOpenChange,
   onChoose,
 }: ConnectRepositoryDrawerProps): ReactElement {
+  const t = useT()
   const githubConnected = useGithubConnected()
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Connect a repository">
-        <DrawerTitle>Connect a repository</DrawerTitle>
+      <DrawerContent aria-label={t('settings.sync.repo.title')}>
+        <DrawerTitle>{t('settings.sync.repo.title')}</DrawerTitle>
         <DrawerBody>
-          <SettingsGroup footer="Where is the repository?">
+          <SettingsGroup footer={t('settings.sync.repo.question')}>
             <SettingsNavRow
-              label="GitHub"
-              value={githubConnected ? 'Signed in' : 'Sign in first'}
+              label={t('settings.sync.repo.github')}
+              value={
+                githubConnected
+                  ? t('mobile.settings.repo.signedIn')
+                  : t('mobile.settings.repo.signInFirst')
+              }
               onPress={() => onChoose('github')}
             />
-            <SettingsNavRow label="Other host" onPress={() => onChoose('other')} />
+            <SettingsNavRow
+              label={t('settings.sync.repo.other')}
+              onPress={() => onChoose('other')}
+            />
           </SettingsGroup>
         </DrawerBody>
       </DrawerContent>

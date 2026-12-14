@@ -18,6 +18,7 @@ import {
   useChatDraft,
   useChatStatus,
 } from '@/providers/chat-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 /**
  * The mobile chat composer: a plain textarea bound to the session's draft
@@ -28,6 +29,7 @@ import {
  * the composer sits on the keyboard's top edge.
  */
 export function MobileChatComposer(): ReactElement {
+  const t = useT()
   const status = useChatStatus()
   const activeModel = useChatActiveModel()
   const draft = useChatDraft()
@@ -79,8 +81,8 @@ export function MobileChatComposer(): ReactElement {
         ref={textareaRef}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        placeholder="Ask about your notes…"
-        aria-label="Chat message"
+        placeholder={t('mobile.chat.composerPlaceholder')}
+        aria-label={t('mobile.chat.composerAria')}
         rows={1}
         data-slot="textarea"
         className="field-sizing-content max-h-40 w-full resize-none bg-transparent px-1 py-1.5 text-base text-text outline-none placeholder:text-text-muted"
@@ -106,31 +108,33 @@ export function MobileChatComposer(): ReactElement {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Attach a photo"
+          aria-label={t('mobile.chat.attachPhoto')}
           onClick={() => fileInputRef.current?.click()}
         >
           <Plus aria-hidden />
         </Button>
         <button
           type="button"
-          aria-label="Model"
+          aria-label={t('mobile.chat.modelAria')}
           className="flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-text-muted"
           onClick={() => setModelOpen(true)}
         >
           <span className="min-w-0 truncate">
-            {activeModel !== null ? aiModelLabel(activeModel, activeModel.model) : 'Choose a model'}
+            {activeModel !== null
+              ? aiModelLabel(activeModel, activeModel.model)
+              : t('mobile.chat.chooseModel')}
           </span>
           <ChevronDown aria-hidden className="size-3 shrink-0" />
         </button>
         <div className="flex-1" />
         {streaming ? (
-          <Button size="icon-sm" aria-label="Stop" onClick={stop}>
+          <Button size="icon-sm" aria-label={t('mobile.chat.stopAria')} onClick={stop}>
             <Square aria-hidden className="size-3 fill-current" />
           </Button>
         ) : (
           <Button
             size="icon-sm"
-            aria-label="Send"
+            aria-label={t('mobile.chat.sendAria')}
             disabled={empty || activeModel === null}
             onClick={submit}
           >

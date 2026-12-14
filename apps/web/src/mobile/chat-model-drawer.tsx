@@ -3,6 +3,7 @@ import { Drawer, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { groupModelOptions } from '@/lib/chat-model-groups.ts'
 import { SettingsGroup, SettingsSelectRow } from '@/mobile/settings-list.tsx'
 import { useChatActions, useChatModels } from '@/providers/chat-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ChatModelDrawerProps {
   open: boolean
@@ -15,6 +16,7 @@ interface ChatModelDrawerProps {
  * Picking persists through the session's `selectModel` and closes the sheet.
  */
 export function ChatModelDrawer({ open, onOpenChange }: ChatModelDrawerProps): ReactElement {
+  const t = useT()
   const { providers, modelOptions, activeModel } = useChatModels()
   const { selectModel } = useChatActions()
   const groups = useMemo(
@@ -24,8 +26,8 @@ export function ChatModelDrawer({ open, onOpenChange }: ChatModelDrawerProps): R
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Choose a model">
-        <DrawerTitle>Model</DrawerTitle>
+      <DrawerContent aria-label={t('mobile.chat.chooseModel')}>
+        <DrawerTitle>{t('mobile.chat.modelAria')}</DrawerTitle>
         <div className="flex max-h-[60dvh] flex-col gap-6 overflow-y-auto px-4 pb-8 pt-4">
           {groups.map((group) => (
             <SettingsGroup key={group.configId} header={group.label}>

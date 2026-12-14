@@ -4,6 +4,7 @@ import { ExternalLinkIcon, XIcon } from 'lucide-react'
 import { LightboxChromeButton } from '@/editor/lightbox-chrome-button.tsx'
 import { useImageDismissDrag } from '@/editor/use-image-dismiss-drag.ts'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ImageLightboxContentProps {
   item: LightboxImageItem
@@ -18,6 +19,7 @@ export function ImageLightboxContent({
   onClose,
   onOpenImage,
 }: ImageLightboxContentProps): ReactElement {
+  const t = useT()
   const {
     chromeStyle,
     chromeRef,
@@ -49,7 +51,7 @@ export function ImageLightboxContent({
           wrapperRef={chromeRef}
           wrapperStyle={chromeStyle}
           size="icon-lg"
-          aria-label="Close"
+          aria-label={t('common.close')}
           onClick={onClose}
         >
           <XIcon />
@@ -65,12 +67,12 @@ export function ImageLightboxContent({
           onClick={onOpenImage}
         >
           <ExternalLinkIcon data-icon="inline-start" />
-          Open
+          {t('common.open')}
         </LightboxChromeButton>
       ) : null}
       <button
         type="button"
-        aria-label="Close image preview"
+        aria-label={t('editor.lightbox.closeImage')}
         className={cn(
           'absolute inset-0 flex cursor-zoom-out items-center justify-center overflow-hidden bg-transparent',
           mobileSurface ? 'touch-none px-safe' : 'p-6',

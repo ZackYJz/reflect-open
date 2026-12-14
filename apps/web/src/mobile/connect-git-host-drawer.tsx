@@ -4,6 +4,7 @@ import { ConnectGitHostFields } from '@/components/settings/connect-git-host-for
 import { Button } from '@/components/ui/button.tsx'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { useConnectGitHostForm } from '@/hooks/use-connect-git-host-form.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ConnectGitHostDrawerProps {
   open: boolean
@@ -25,6 +26,7 @@ export function ConnectGitHostDrawer({
   onOpenChange,
   remoteUrl,
 }: ConnectGitHostDrawerProps): ReactElement {
+  const t = useT()
   // A swipe cannot dismiss the sheet while the host is being asked.
   const [pending, setPending] = useState(false)
   return (
@@ -36,7 +38,7 @@ export function ConnectGitHostDrawer({
         }
       }}
     >
-      <DrawerContent aria-label="Other host">
+      <DrawerContent aria-label={t('settings.sync.host.otherTitle')}>
         <ConnectGitHostSheet
           remoteUrl={remoteUrl}
           onClose={() => onOpenChange(false)}
@@ -56,6 +58,7 @@ function ConnectGitHostSheet({
   onClose: () => void
   onPendingChange: (pending: boolean) => void
 }): ReactElement {
+  const t = useT()
   const { form, submit } = useConnectGitHostForm({ remoteUrl, onDone: onClose })
   const pending = form.formState.isSubmitting
   const updating = remoteUrl !== undefined
@@ -65,7 +68,9 @@ function ConnectGitHostSheet({
 
   return (
     <>
-      <DrawerTitle>{updating ? 'Update sign-in' : 'Other host'}</DrawerTitle>
+      <DrawerTitle>
+        {updating ? t('settings.sync.host.updateTitle') : t('settings.sync.host.otherTitle')}
+      </DrawerTitle>
       <DrawerBody>
         <FormProvider {...form}>
           <ConnectGitHostFields
@@ -75,11 +80,11 @@ function ConnectGitHostSheet({
               <Button type="submit" disabled={!canSubmit}>
                 {updating
                   ? pending
-                    ? 'Updating…'
-                    : 'Update sign-in'
+                    ? t('common.updating')
+                    : t('settings.sync.host.updateTitle')
                   : pending
-                    ? 'Connecting…'
-                    : 'Connect'}
+                    ? t('common.connecting')
+                    : t('common.connect')}
               </Button>
             )}
           />

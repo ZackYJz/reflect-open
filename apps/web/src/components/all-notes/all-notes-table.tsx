@@ -4,6 +4,7 @@ import { Virtualizer, type VirtualizerHandle } from 'virtua'
 import type { ListSelection } from '@/lib/selection/use-list-selection.ts'
 import { cn } from '@/lib/utils.ts'
 import type { ModClickEvent } from '@/hooks/use-note-link-navigation.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { ALL_NOTES_GRID, ALL_NOTES_ROW_HEIGHT_PX, AllNotesRow } from './all-notes-row.tsx'
 
 /**
@@ -49,6 +50,7 @@ export function AllNotesTable({
   onOpen,
   registerScrollToIndex,
 }: AllNotesTableProps): ReactElement | null {
+  const t = useT()
   const rows = notes ?? []
   const { clickSelect, isSelected } = selection
   const virtualizerRef = useRef<VirtualizerHandle>(null)
@@ -94,14 +96,14 @@ export function AllNotesTable({
         )}
         style={{ height: HEADER_HEIGHT_PX }}
       >
-        <span>Subject</span>
-        <span>Snippet</span>
-        <span className="text-right">Tags</span>
-        <span className="text-right">Updated</span>
+        <span>{t('allNotes.col.subject')}</span>
+        <span>{t('allNotes.col.snippet')}</span>
+        <span className="text-right">{t('allNotes.col.tags')}</span>
+        <span className="text-right">{t('allNotes.col.updated')}</span>
       </div>
       {notes.length === 0 ? (
         <p className="py-8 pl-12 pr-7 text-sm text-text-muted">
-          {tag === null ? 'No notes yet.' : `No notes tagged #${tag}.`}
+          {tag === null ? t('allNotes.emptyAll') : t('allNotes.emptyTag', { tag })}
         </p>
       ) : (
         <Virtualizer

@@ -1,4 +1,4 @@
-import type { GitRemote, GitSyncState } from '@reflect/core'
+import type { AppLocale, GitRemote, GitSyncState } from '@reflect/core'
 
 /**
  * The plain-language sync status mobile shows (Plan 19, step 10). It never
@@ -31,15 +31,19 @@ export type MobileSyncDetail =
  *
  * Precedence: an in-flight cycle shows as `Syncing`; errors and offline last.
  */
-export function getMobileSyncStatus(state: GitSyncState | null): MobileSyncStatus | null {
+export function getMobileSyncStatus(
+  state: GitSyncState | null,
+  locale: AppLocale = 'en',
+): MobileSyncStatus | null {
+  const zh = locale === 'zh-CN'
   if (state === null) {
     return null
   }
   if (state.phase === 'needsCredential') {
     return {
-      label: 'Sign-in needed',
+      label: zh ? '需要登录' : 'Sign-in needed',
       tone: 'attention',
-      detail: { kind: 'message', text: signInNeededText(state.remote) },
+      detail: { kind: 'message', text: signInNeededText(state.remote, locale) },
     }
   }
   if (state.phase !== 'connected') {
@@ -47,26 +51,30 @@ export function getMobileSyncStatus(state: GitSyncState | null): MobileSyncStatu
   }
   const status = state.status
   if (status.state === 'syncing') {
-    return { label: 'Syncing', tone: 'active', detail: null }
+    return { label: zh ? '正在同步' : 'Syncing', tone: 'active', detail: null }
   }
   if (status.state === 'error') {
     return {
-      label: 'Needs attention',
+      label: zh ? '需要注意' : 'Needs attention',
       tone: 'attention',
       detail: { kind: 'message', text: status.message },
     }
   }
   if (status.state === 'offline') {
     return {
-      label: 'Offline',
+      label: zh ? '离线' : 'Offline',
       tone: 'attention',
       detail: { kind: 'message', text: status.message },
     }
   }
   if (status.state === 'waiting') {
-    return { label: 'Up to date', tone: 'ok', detail: { kind: 'countdown', until: status.until } }
+    return {
+      label: zh ? '已是最新' : 'Up to date',
+      tone: 'ok',
+      detail: { kind: 'countdown', until: status.until },
+    }
   }
-  return { label: 'Up to date', tone: 'ok', detail: null }
+  return { label: zh ? '已是最新' : 'Up to date', tone: 'ok', detail: null }
 }
 
 /**
@@ -74,13 +82,20 @@ export function getMobileSyncStatus(state: GitSyncState | null): MobileSyncStatu
  * Settings; the GitHub account lives under Accounts; plain http never gets
  * a sign-in, so the fix is the https address.
  */
-export function signInNeededText(remote: GitRemote): string {
+export function signInNeededText(remote: GitRemote, locale: AppLocale = 'en'): string {
+  const zh = locale === 'zh-CN'
   if (remote.kind === 'github') {
-    return 'Signed out of GitHub. Sign in under Accounts to resume.'
+    return zh
+      ? '已退出 GitHub 登录。请在“账号”中重新登录以恢复同步。'
+      : 'Signed out of GitHub. Sign in under Accounts to resume.'
   }
   if (remote.kind === 'https' && remote.origin.startsWith('http:')) {
-    return 'Reflect does not send sign-ins over plain http. Use the https address of this repository.'
+    return zh
+      ? 'Reflect 不会通过明文 HTTP 发送登录凭据，请改用该仓库的 HTTPS 地址。'
+      : 'Reflect does not send sign-ins over plain http. Use the https address of this repository.'
   }
-  const host = remote.kind === 'https' ? new URL(remote.origin).host : 'This host'
-  return `${host} needs a username and an access token or password.`
+  const host = remote.kind === 'https' ? new URL(remote.origin).host : zh ? '此主机' : 'This host'
+  return zh
+    ? `${host} 需要用户名以及访问令牌或密码。`
+    : `${host} needs a username and an access token or password.`
 }

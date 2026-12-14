@@ -1,4 +1,5 @@
 import type { ToastController } from '@/lib/use-toasts.ts'
+import { defaultEnTranslator, type WebTranslator } from '@/i18n/messages.ts'
 import { formatElapsed } from '@reflect/utils'
 
 const REMINDER_TOAST_ID = 'audio-memo-reminder'
@@ -13,13 +14,14 @@ export function showRecordingReminder(
   toastController: ToastController,
   elapsedMs: number,
   stop: () => void,
+  t: WebTranslator = defaultEnTranslator,
 ): void {
   toastController.add({
     id: REMINDER_TOAST_ID,
-    title: 'Still recording',
+    title: t('audio.stillRecording'),
     description: formatElapsed(elapsedMs),
     actionProps: {
-      children: 'Stop and save',
+      children: t('audio.stopAndSave'),
       onClick: stop,
     },
   })

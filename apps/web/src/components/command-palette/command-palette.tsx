@@ -5,10 +5,17 @@ import { getIsComposing, isModEvent } from '@meowdown/core'
 import { Kbd } from '@/components/kbd.tsx'
 import { ShortcutKeys } from '@/components/shortcut-keys.tsx'
 import { useNoteLinkNavigation } from '@/hooks/use-note-link-navigation.ts'
-import { displayNoteTitle, parseHighlights, formatDayLabel, type DateFormat } from '@reflect/core'
+import {
+  displayNoteTitle,
+  parseHighlights,
+  formatDayLabel,
+  type AppLocale,
+  type DateFormat,
+} from '@reflect/core'
 import { APP_COMMANDS, type AppCommand, routeForPath, type NoteEntry } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
 import { useChatActions, useChatProviders } from '@/providers/chat-provider.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
@@ -60,6 +67,8 @@ const Snippet = memo(function Snippet({ snippet }: { snippet: string }): ReactEl
 })
 
 export function CommandPalette(): ReactElement | null {
+  const locale = useLocale()
+  const t = useT()
   const { commands } = useAppServices()
   const { navigate } = useRouterActions()
   const { open, query, setQuery, closePalette } = usePalette()
@@ -79,13 +88,13 @@ export function CommandPalette(): ReactElement | null {
     const result: PaletteGroup[] = []
     if (sections.notes.length > 0) {
       result.push({
-        value: query.trim() === '' ? 'Recent' : 'Notes',
+        value: query.trim() === '' ? t('palette.group.recent') : t('palette.group.notes'),
         items: sections.notes.map((entry) => ({ kind: 'note', entry })),
       })
     }
     if (sections.commands.length > 0) {
       result.push({
-        value: 'Commands',
+        value: t('palette.group.commands'),
         items: sections.commands.map((command) => ({ kind: 'command', command })),
       })
     }
@@ -93,7 +102,7 @@ export function CommandPalette(): ReactElement | null {
       result.push({ value: ASK_GROUP, items: [askItem] })
     }
     return result
-  }, [sections, query, askItem])
+  }, [sections, query, askItem, t])
 
   if (!open) {
     return null
@@ -138,7 +147,7 @@ export function CommandPalette(): ReactElement | null {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={t('palette.aria')}
         className={cn('reflect-palette w-full', splitLayout ? 'max-w-4xl' : 'max-w-xl')}
         onPointerDown={(event) => {
           event.stopPropagation() // clicks inside must not close
@@ -157,8 +166,8 @@ export function CommandPalette(): ReactElement | null {
         >
           <Autocomplete.Input
             autoFocus
-            aria-label="Command palette"
-            placeholder="Search notes, or > for commands…"
+            aria-label={t('palette.aria')}
+            placeholder={t('palette.placeholder')}
             className="reflect-palette-input"
             onKeyDown={(event) => {
               if (getIsComposing()) {
@@ -193,7 +202,7 @@ export function CommandPalette(): ReactElement | null {
             >
               {searchFailed ? (
                 <div role="alert" className="reflect-palette-empty">
-                  Search unavailable — the index didn’t answer.
+                  {t('palette.indexUnavailable')}
                 </div>
               ) : null}
               {/* Counts notes and commands only: the Ask row is no result. */}
@@ -201,7 +210,7 @@ export function CommandPalette(): ReactElement | null {
               !searchFailed &&
               sections.notes.length === 0 &&
               sections.commands.length === 0 ? (
-                <div className="reflect-palette-empty">No results</div>
+                <div className="reflect-palette-empty">{t('palette.noResults')}</div>
               ) : null}
               {groups.map((group) => (
                 <Autocomplete.Group
@@ -223,6 +232,7 @@ export function CommandPalette(): ReactElement | null {
                               key={item.entry.path}
                               item={item}
                               dateFormat={dateFormat}
+                              locale={locale}
                               onClick={(event) => activate(item, isModEvent(event))}
                             />
                           )
@@ -258,7 +268,7 @@ export function CommandPalette(): ReactElement | null {
                   <NotePreview key="note-preview" entry={selectedNote} />
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-text-muted">
-                    No note selected
+                    {t('palette.noNoteSelected')}
                   </div>
                 )}
               </div>
@@ -271,23 +281,23 @@ export function CommandPalette(): ReactElement | null {
         >
           <span className="flex items-center gap-1.5">
             <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd> Navigate
+            <Kbd>↓</Kbd> {t('palette.hint.navigate')}
           </span>
           <span className="flex items-center gap-1.5">
-            <Kbd>↩</Kbd> Open
+            <Kbd>↩</Kbd> {t('palette.hint.open')}
           </span>
           {splitLayout ? (
             <span className="flex items-center gap-1.5">
-              <ShortcutKeys binding="Mod-Enter" /> Open in new window
+              <ShortcutKeys binding="Mod-Enter" /> {t('palette.hint.openNewWindow')}
             </span>
           ) : null}
           {askItem !== null ? (
             <span className="flex items-center gap-1.5">
-              <ShortcutKeys binding={CHAT_BINDING} /> Ask
+              <ShortcutKeys binding={CHAT_BINDING} /> {t('palette.hint.ask')}
             </span>
           ) : null}
           <span className="flex items-center gap-1.5">
-            <Kbd>esc</Kbd> Close
+            <Kbd>esc</Kbd> {t('palette.hint.close')}
           </span>
         </div>
       </div>
@@ -298,10 +308,11 @@ export function CommandPalette(): ReactElement | null {
 interface NoteItemProps {
   item: Extract<PaletteItem, { kind: 'note' }>
   dateFormat: DateFormat
+  locale: AppLocale
   onClick: (event: React.MouseEvent) => void
 }
 
-function NoteItem({ item, dateFormat, onClick }: NoteItemProps): ReactElement {
+function NoteItem({ item, dateFormat, locale, onClick }: NoteItemProps): ReactElement {
   const { entry } = item
   const Icon = entry.date !== null ? CalendarDays : FileText
   return (
@@ -313,12 +324,12 @@ function NoteItem({ item, dateFormat, onClick }: NoteItemProps): ReactElement {
             {entry.phrase !== null
               ? entry.phrase
               : entry.date !== null
-                ? formatDayLabel(entry.date, dateFormat)
+                ? formatDayLabel(entry.date, dateFormat, locale)
                 : displayNoteTitle(entry.title)}
           </span>
           {entry.phrase !== null && entry.date !== null ? (
             <span className="block truncate text-xs text-text-muted">
-              {formatDayLabel(entry.date, dateFormat)}
+              {formatDayLabel(entry.date, dateFormat, locale)}
             </span>
           ) : null}
           {entry.alias !== null ? (
@@ -359,14 +370,17 @@ interface AskItemProps {
 }
 
 function AskItem({ item, hasProvider, onClick }: AskItemProps): ReactElement {
+  const t = useT()
   return (
     <Autocomplete.Item value={item} onClick={onClick} className="reflect-palette-item">
       <span className={cn('flex items-center gap-2.5', !hasProvider && 'text-text-muted')}>
         <Sparkles aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-text-muted" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm">Ask “{item.question}”</span>
+          <span className="block truncate text-sm">
+            {t('palette.askItem', { question: item.question })}
+          </span>
           <span className="block truncate text-xs text-text-muted">
-            {hasProvider ? 'Answer from your notes' : 'Add an AI provider in Settings to ask'}
+            {hasProvider ? t('palette.askAnswerFromNotes') : t('palette.askNeedProvider')}
           </span>
         </span>
         <ShortcutKeys binding={CHAT_BINDING} />

@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 import { Button } from '@/components/ui/button.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 /**
@@ -42,11 +43,12 @@ export function AppErrorBoundary({
 }
 
 function CrashFallback({ error }: FallbackProps): ReactElement {
+  const t = useT()
   const message = error instanceof Error ? error.message : String(error)
   return (
     <div className="flex h-dvh w-screen items-center justify-center bg-black/20 px-safe-offset-6">
       <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl bg-popover p-4 text-sm ring-1 ring-foreground/10">
-        <p className="font-heading text-base font-medium">Something went wrong</p>
+        <p className="font-heading text-base font-medium">{t('app.crashTitle')}</p>
         <p className="text-text-muted">{message}</p>
         <div className="flex justify-end">
           <Button
@@ -54,7 +56,7 @@ function CrashFallback({ error }: FallbackProps): ReactElement {
               window.location.reload()
             }}
           >
-            Reload
+            {t('app.crashReload')}
           </Button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import type { AiPrompt, AiPromptDraft } from '@reflect/core'
 import { Button } from '@/components/ui/button.tsx'
 import { AI_MENU_BINDING } from '@/editor/keymap.ts'
 import { useAiPrompts } from '@/hooks/use-ai-prompts.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 import { AiPromptDialog } from './ai-prompt-dialog.tsx'
 import { AiPromptRow } from './ai-prompt-row.tsx'
@@ -15,6 +16,7 @@ import { SettingsSection } from './section.tsx'
  * prompts live in the settings document, global across graphs.
  */
 export function AiPromptsSection(): ReactElement {
+  const t = useT()
   const { prompts, addPrompt, updatePrompt, removePrompt } = useAiPrompts()
   const { keymap } = useAppServices()
   // null = closed; 'new' = adding; an AiPrompt = editing that prompt.
@@ -32,8 +34,7 @@ export function AiPromptsSection(): ReactElement {
     <SettingsSection id="ai-prompts">
       {prompts.length === 0 ? (
         <p className="px-4 py-3.5 text-xs text-text-muted">
-          No saved prompts. Select text in a note and press {keymap.formatLabel(AI_MENU_BINDING)} to
-          run the built-in prompts; prompts you save here appear after them.
+          {t('settings.prompts.empty', { binding: keymap.formatLabel(AI_MENU_BINDING) })}
         </p>
       ) : (
         prompts.map((prompt) => (
@@ -54,7 +55,7 @@ export function AiPromptsSection(): ReactElement {
           className="text-accent hover:bg-surface-hover"
         >
           <Plus aria-hidden strokeWidth={1.75} />
-          Add prompt
+          {t('settings.prompts.add')}
         </Button>
       </div>
       {editing !== null ? (

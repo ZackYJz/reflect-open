@@ -3,6 +3,7 @@ import { canPromptForContacts, contactsAccessNotice, isContactsAvailable } from 
 import { InlineAlert } from '@/components/inline-alert.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useContactsState } from '@/hooks/use-contacts-state.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useContactsEnabled } from '@/providers/settings-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { CalendarIntegrationField } from './calendar-integration-field.tsx'
@@ -20,6 +21,7 @@ import { SettingsSwitchField } from './switch-field.tsx'
  * {@link useVisibleSettingsSections}.
  */
 export function IntegrationsSection(): ReactElement | null {
+  const t = useT()
   const contactsEnabled = useContactsEnabled()
   const { contacts, contactSuggestions } = useCoreServices()
   const { opener, calendarEvents } = useAppServices()
@@ -72,8 +74,8 @@ export function IntegrationsSection(): ReactElement | null {
       {contactsAvailable ? (
         <div>
           <SettingsSwitchField
-            legend="Contacts"
-            description="Suggest a contact's email and phone when a note's title matches their name."
+            legend={t('settings.integrations.contacts.legend')}
+            description={t('settings.integrations.contacts.description')}
             checked={contactsEnabled}
             onCheckedChange={(checked) => {
               if (checked) {
@@ -86,7 +88,7 @@ export function IntegrationsSection(): ReactElement | null {
           {showDenied ? (
             <div className="px-4 pb-3.5">
               <InlineAlert tone="warning">
-                Reflect doesn’t have contacts access.{' '}
+                {t('settings.integrations.contacts.deniedPrefix')}
                 <button
                   type="button"
                   className="font-medium underline underline-offset-2"
@@ -97,22 +99,22 @@ export function IntegrationsSection(): ReactElement | null {
                     opener.openSystemSettings('contacts')
                   }}
                 >
-                  Open System Settings
-                </button>{' '}
-                to allow it, then return here.
+                  {t('settings.integrations.contacts.deniedLink')}
+                </button>
+                {t('settings.integrations.contacts.deniedSuffix')}
               </InlineAlert>
             </div>
           ) : null}
           {showPrompt ? (
             <div className="px-4 pb-3.5">
               <InlineAlert tone="warning">
-                Reflect hasn’t asked for contacts access yet.{' '}
+                {t('settings.integrations.contacts.promptPrefix')}
                 <button
                   type="button"
                   className="font-medium underline underline-offset-2"
                   onClick={() => void promptForAccess()}
                 >
-                  Allow contacts access
+                  {t('settings.integrations.contacts.promptLink')}
                 </button>
               </InlineAlert>
             </div>

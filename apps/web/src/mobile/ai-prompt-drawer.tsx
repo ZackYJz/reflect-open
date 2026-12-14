@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface AiPromptDrawerProps {
   /**
@@ -45,9 +46,12 @@ export function AiPromptDrawer({
   onSave,
   onRemove,
 }: AiPromptDrawerProps): ReactElement {
+  const t = useT()
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label={prompt === 'new' ? 'Add prompt' : 'Edit prompt'}>
+      <DrawerContent
+        aria-label={prompt === 'new' ? t('settings.prompts.add') : t('settings.prompts.editTitle')}
+      >
         {prompt !== null ? (
           <AiPromptSheet
             key={prompt === 'new' ? 'new' : prompt.id}
@@ -76,6 +80,7 @@ function AiPromptSheet({
   onRemove: (id: string) => void
   onClose: () => void
 }): ReactElement {
+  const t = useT()
   const [label, setLabel] = useState(prompt?.label ?? '')
   const [body, setBody] = useState(prompt?.body ?? '')
   const [mode, setMode] = useState<AiPromptMode>(prompt?.mode ?? 'replace')
@@ -83,29 +88,29 @@ function AiPromptSheet({
 
   return (
     <>
-      <DrawerTitle>{prompt === null ? 'Add prompt' : 'Edit prompt'}</DrawerTitle>
+      <DrawerTitle>
+        {prompt === null ? t('settings.prompts.add') : t('settings.prompts.editTitle')}
+      </DrawerTitle>
       <DrawerBody>
         <p className="text-sm text-text-muted">
-          The prompt runs on the text you select in a note. Use{' '}
-          <code className="font-mono text-xs">{'{{selectedText}}'}</code> where the selection should
-          appear.
+          {t('settings.prompts.dialogDesc', { placeholder: '{{selectedText}}' })}
         </p>
 
         <label className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Label</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.prompts.labelField')}</span>
           <Input
             autoComplete="off"
-            placeholder="Translate to French"
+            placeholder={t('settings.prompts.labelPlaceholder')}
             value={label}
             onChange={(event) => setLabel(event.target.value)}
           />
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Prompt</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.prompts.bodyField')}</span>
           <Textarea
             rows={6}
-            placeholder={'Translate the following text to French.\n\n{{selectedText}}'}
+            placeholder={t('settings.prompts.bodyPlaceholder')}
             value={body}
             onChange={(event) => setBody(event.target.value)}
             className="min-h-36 resize-y text-sm"
@@ -113,23 +118,26 @@ function AiPromptSheet({
         </label>
 
         <div className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Result</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.prompts.resultField')}</span>
           <Select
             value={mode}
-            items={{ replace: 'Replaces the selection', append: 'Inserted below the selection' }}
+            items={{
+              replace: t('settings.prompts.mode.replace'),
+              append: t('settings.prompts.mode.append'),
+            }}
             onValueChange={(value) => {
               if (value !== null) {
                 setMode(value)
               }
             }}
           >
-            <SelectTrigger aria-label="Result" className="w-full">
+            <SelectTrigger aria-label={t('settings.prompts.resultField')} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="replace">Replaces the selection</SelectItem>
-                <SelectItem value="append">Inserted below the selection</SelectItem>
+                <SelectItem value="replace">{t('settings.prompts.mode.replace')}</SelectItem>
+                <SelectItem value="append">{t('settings.prompts.mode.append')}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -146,7 +154,7 @@ function AiPromptSheet({
                 onClose()
               }}
             >
-              Remove
+              {t('common.remove')}
             </Button>
           ) : null}
           <Button
@@ -157,7 +165,7 @@ function AiPromptSheet({
               onClose()
             }}
           >
-            {prompt === null ? 'Add prompt' : 'Save'}
+            {prompt === null ? t('settings.prompts.add') : t('common.save')}
           </Button>
         </div>
       </DrawerBody>

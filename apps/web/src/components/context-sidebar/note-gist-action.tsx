@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useNoteRowOverlay } from '@/hooks/note-row-overlay.ts'
 import { useGithubConnected } from '@/hooks/use-github-connected.ts'
 import { useNoteRow } from '@/hooks/use-note-row.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 type GistKind = 'publish' | 'unpublish'
@@ -25,6 +26,7 @@ interface NoteGistActionProps {
  * index. Failures and success state surface through the operations status line.
  */
 export function NoteGistAction({ path }: NoteGistActionProps): ReactElement | null {
+  const t = useT()
   const services = useCoreServices()
   const { gistPublish } = services
   const app = useAppServices()
@@ -62,14 +64,14 @@ export function NoteGistAction({ path }: NoteGistActionProps): ReactElement | nu
 
   const label = isBusy
     ? busyKind === 'unpublish'
-      ? 'Unpublishing…'
-      : 'Publishing…'
+      ? t('context.actions.unpublishing')
+      : t('context.actions.publishing')
     : published
-      ? 'Unpublish link'
-      : 'Share with private link'
+      ? t('context.actions.unpublishGist')
+      : t('context.actions.shareGist')
   const tooltip = published
-    ? 'Delete the private GitHub gist for this note'
-    : 'Creates a secret GitHub gist and copies its private link'
+    ? t('context.actions.unpublishGistTooltip')
+    : t('context.actions.shareGistTooltip')
   const Icon = published ? CloudOff : CloudUpload
 
   return (

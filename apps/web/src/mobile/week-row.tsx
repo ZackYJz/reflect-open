@@ -4,6 +4,7 @@ import { formatDayLabel } from '@reflect/core'
 import { cn } from '@/lib/utils.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 
 interface WeekRowProps {
@@ -39,6 +40,8 @@ function WeekRowComponent({
   dailyNoteDates,
   onSelect,
 }: WeekRowProps): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const { haptics } = useMobileServices()
   const dateFormat = useDateFormat()
   const days = Array.from({ length: 7 }, (_, index) => addDaysToIsoDate(weekStart, index))
@@ -66,11 +69,14 @@ function WeekRowComponent({
         const selected = day === selectedDay
         const isToday = day === todayDay
         const hasDailyNote = dailyNoteDates.has(day)
+        const dayLabel = formatDayLabel(day, dateFormat, locale)
         return (
           <button
             key={day}
             type="button"
-            aria-label={`${formatDayLabel(day, dateFormat)}${hasDailyNote ? ', has daily note' : ''}`}
+            aria-label={
+              hasDailyNote ? t('mobile.daily.hasDailyNote', { label: dayLabel }) : dayLabel
+            }
             aria-current={selected ? 'date' : undefined}
             onClick={() => {
               hapticImpactLight(haptics)
@@ -79,7 +85,7 @@ function WeekRowComponent({
             className="relative flex flex-1 flex-col items-center gap-0.5 py-1"
           >
             <span className="text-[11px] font-medium text-text-muted">
-              {formatDate(day, 'EEEEE')}
+              {formatDate(day, 'EEEEE', locale)}
             </span>
             <span
               className={cn(

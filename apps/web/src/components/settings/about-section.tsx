@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useCrashTest, useDebugUnlockTap } from '@/hooks/use-debug-unlock.ts'
 import { setPerfHudEnabled, usePerfHudEnabled } from '@/perf-hud/flag.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { SettingsSection } from './section.tsx'
 import { SettingsSwitchField } from './switch-field.tsx'
@@ -12,6 +13,7 @@ import { AutoInstallUpdatesField } from './auto-install-updates-field.tsx'
 import { UpdateField } from './update-field.tsx'
 
 export function AboutSection(): ReactElement {
+  const t = useT()
   const { platform, diagnostics } = useCoreServices()
   const showLogsAction = useAsyncAction()
   const { unlocked: debugUnlocked, tap: versionTap } = useDebugUnlockTap()
@@ -27,14 +29,14 @@ export function AboutSection(): ReactElement {
         onClick={() => setLicensesOpen(true)}
         className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left"
       >
-        <span className="text-sm font-medium text-text">Open Source Licenses</span>
+        <span className="text-sm font-medium text-text">{t('settings.about.licenses')}</span>
         <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted" />
       </button>
       <div className="flex items-center justify-between gap-4 px-4 py-3.5">
         <div className="min-w-0">
-          <div className="text-sm font-medium text-text">Logs</div>
+          <div className="text-sm font-medium text-text">{t('settings.about.logs')}</div>
           <p className="mt-0.5 text-xs text-text-muted">
-            {showLogsAction.error ?? 'Send these files to support when you report a problem.'}
+            {showLogsAction.error ?? t('settings.about.logsDesc')}
           </p>
         </div>
         <Button
@@ -43,22 +45,24 @@ export function AboutSection(): ReactElement {
           disabled={showLogsAction.pending}
           onClick={() => void showLogsAction.run(() => diagnostics.shareLogs())}
         >
-          {platform.isMacosDesktop ? 'Reveal in Finder' : 'Show in Folder'}
+          {platform.isMacosDesktop
+            ? t('settings.about.revealFinder')
+            : t('settings.about.showFolder')}
         </Button>
       </div>
       {debugUnlocked ? (
         <>
           <div className="flex items-center justify-between gap-4 px-4 py-3.5">
             <div className="min-w-0">
-              <div className="text-sm font-medium text-text">Debug</div>
+              <div className="text-sm font-medium text-text">{t('settings.about.debug')}</div>
             </div>
             <Button variant="destructive" size="sm" onClick={crashTest}>
-              Trigger test error
+              {t('settings.about.triggerError')}
             </Button>
           </div>
           <SettingsSwitchField
-            legend="Performance HUD"
-            description="Show frame rate and gesture timings in the corner."
+            legend={t('settings.about.perfHud')}
+            description={t('settings.about.perfHudDesc')}
             checked={perfHudEnabled}
             onCheckedChange={setPerfHudEnabled}
           />

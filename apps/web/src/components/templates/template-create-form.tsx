@@ -4,6 +4,7 @@ import { errorMessage } from '@reflect/core'
 import { Button } from '@/components/ui/button.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { InlineAlert } from '@/components/inline-alert.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
@@ -16,6 +17,7 @@ interface TemplateCreateValues {
 }
 
 export function TemplateCreateForm({ onClose }: TemplateCreateFormProps): ReactElement {
+  const t = useT()
   const { register, handleSubmit, formState } = useForm<TemplateCreateValues>({
     defaultValues: { name: '' },
   })
@@ -43,11 +45,11 @@ export function TemplateCreateForm({ onClose }: TemplateCreateFormProps): ReactE
     >
       <Input
         autoFocus
-        placeholder="Template name"
+        placeholder={t('templates.namePlaceholder')}
         autoComplete="off"
         spellCheck={false}
         {...register('name', {
-          validate: (value) => value.trim().length > 0 || 'Enter a name.',
+          validate: (value) => value.trim().length > 0 || t('templates.enterName'),
         })}
       />
       {formState.errors.name ? (
@@ -60,10 +62,10 @@ export function TemplateCreateForm({ onClose }: TemplateCreateFormProps): ReactE
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button type="submit" size="sm" disabled={formState.isSubmitting}>
-          Create
+          {t('common.create')}
         </Button>
       </div>
     </form>

@@ -16,6 +16,7 @@ import { useTaskDraft } from '@/lib/tasks/use-task-draft.ts'
 import { cn } from '@/lib/utils.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import {
   useDateFormat,
   useEditorMarkdownSyntax,
@@ -68,6 +69,8 @@ export function MobileTaskEditSheet({
   onOpenNote,
   autoFocusEditor = false,
 }: MobileTaskEditSheetProps): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const { haptics } = useMobileServices()
   const dateFormat = useDateFormat()
   const timeFormat = useTimeFormat()
@@ -183,7 +186,7 @@ export function MobileTaskEditSheet({
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
       <DrawerContent
-        aria-label="Edit task"
+        aria-label={t('mobile.tasks.editSheetAria')}
         // On the "+"-add path the editor takes focus instead of the sheet
         // container, so typing can start immediately.
         initialFocus={
@@ -195,7 +198,7 @@ export function MobileTaskEditSheet({
             : undefined
         }
       >
-        <DrawerTitle className="sr-only">Edit task</DrawerTitle>
+        <DrawerTitle className="sr-only">{t('mobile.tasks.editSheetAria')}</DrawerTitle>
         <div className="flex flex-col gap-3 p-4">
           <div className="rounded-md border border-border bg-surface px-3 py-2 focus-within:ring-1 focus-within:ring-accent">
             <NoteEditor
@@ -220,8 +223,11 @@ export function MobileTaskEditSheet({
               <TaskSheetKeymap onDone={finishEdit} />
             </NoteEditor>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5" aria-label="Schedule">
-            {getTaskDatePresets(today).map((preset) => (
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            aria-label={t('mobile.tasks.scheduleAria')}
+          >
+            {getTaskDatePresets(today, t).map((preset) => (
               <ScheduleChip
                 key={preset.date}
                 label={preset.title}
@@ -230,13 +236,17 @@ export function MobileTaskEditSheet({
               />
             ))}
             <PickDateChip
-              label={dueDate !== null ? formatDayLabel(dueDate, dateFormat) : 'Pick date'}
+              label={
+                dueDate !== null
+                  ? formatDayLabel(dueDate, dateFormat, locale)
+                  : t('mobile.tasks.pickDate')
+              }
               value={dueDate ?? today}
               onPick={schedule}
             />
             {dueDate !== null ? (
               <ScheduleChip
-                label="Clear"
+                label={t('common.clear')}
                 icon={<X aria-hidden className="size-3.5" />}
                 active={false}
                 onClick={() => schedule(null)}
@@ -251,7 +261,7 @@ export function MobileTaskEditSheet({
               onClick={complete}
             >
               {task.checked ? <Undo2 /> : <CircleCheck />}
-              <span>{task.checked ? 'Reopen' : 'Complete'}</span>
+              <span>{task.checked ? t('mobile.tasks.reopen') : t('mobile.tasks.complete')}</span>
             </Button>
             <Button
               variant="ghost"
@@ -260,7 +270,7 @@ export function MobileTaskEditSheet({
               onClick={convertToBullet}
             >
               <List />
-              Convert to bullet
+              {t('mobile.tasks.convertToBullet')}
             </Button>
             <Button
               variant="ghost"
@@ -269,7 +279,7 @@ export function MobileTaskEditSheet({
               onClick={openNote}
             >
               <ArrowRight />
-              Open note
+              {t('mobile.tasks.openNote')}
             </Button>
             <Button
               variant="ghost"
@@ -278,7 +288,7 @@ export function MobileTaskEditSheet({
               onClick={remove}
             >
               <Trash2 />
-              Delete
+              {t('common.delete')}
             </Button>
           </div>
         </div>
@@ -347,13 +357,14 @@ function PickDateChip({
   value: string
   onPick: (isoDate: string) => void
 }): ReactElement {
+  const t = useT()
   return (
     <label className={cn(getScheduleChipClassName(false), 'relative')}>
       <CalendarDays aria-hidden className="size-3.5" />
       {label}
       <input
         type="date"
-        aria-label="Pick date"
+        aria-label={t('mobile.tasks.pickDateAria')}
         // iOS fills an empty date input with today on open and fires change.
         value={value}
         // iOS opens the picker on focus; desktop Chrome only from its icon.

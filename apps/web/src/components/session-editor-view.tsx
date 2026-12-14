@@ -24,6 +24,7 @@ import { useWikiLinkNavigation } from '@/editor/use-wiki-link-navigation.ts'
 import { useWikiLinkHoverPreview } from '@/editor/use-wiki-link-hover-preview.tsx'
 import { cn } from '@/lib/utils.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useNoteSearchQuery, useNoteSearchReport } from '@/providers/note-find-provider.tsx'
 import {
   useDateFormat,
@@ -84,6 +85,7 @@ export function SessionEditorView({
   registerHandle,
   onExitBoundary,
 }: SessionEditorViewProps): ReactElement {
+  const t = useT()
   const graph = useGraphInfo()
   const [initialContent] = useState(() => session.editorSeed() ?? '')
   const [seedRevision] = useState(() => session.editorRevision())
@@ -264,7 +266,7 @@ export function SessionEditorView({
         onSlashMenuSearch={onSlashMenuSearch}
         // The date is a daily note's subject, so an empty leading H1 there is
         // just an empty heading.
-        {...(dailyNote ? {} : { titlePlaceholder: 'Untitled' })}
+        {...(dailyNote ? {} : { titlePlaceholder: t('common.untitled') })}
         initialSelection={initialSelection}
         // `reflect-note-surface` opts this primary editor into the reading
         // text size (Settings → Editor); compact MarkdownView previews that

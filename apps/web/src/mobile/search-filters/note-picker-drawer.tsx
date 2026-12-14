@@ -10,6 +10,7 @@ import { useGraphInfo } from '@/providers/graph-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import type { NoteFilterRef } from '@reflect/app'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 const PICKER_LIMIT = 20
 
@@ -38,6 +39,7 @@ export function NotePickerDrawer({
   current,
   onPick,
 }: NotePickerDrawerProps): ReactElement {
+  const t = useT()
   const graph = useGraphInfo()
   const { search } = useCoreServices()
   const [query, setQuery] = useState('')
@@ -81,15 +83,17 @@ export function NotePickerDrawer({
         <DrawerBody className="px-4 scroll-fade-t-0">
           <div className="sticky top-0 z-10 bg-popover">
             <SearchInput
-              placeholder="Find a note…"
-              aria-label="Find a note"
+              placeholder={t('mobile.all.filter.findNotePlaceholder')}
+              aria-label={t('mobile.all.filter.findNoteAria')}
               value={shownQuery}
               onValueChange={setQuery}
             />
           </div>
           <div className="flex-1">
             {hits !== undefined && hits.length === 0 && (
-              <p className="py-6 text-center text-sm text-text-muted">No matches</p>
+              <p className="py-6 text-center text-sm text-text-muted">
+                {t('mobile.all.noMatches')}
+              </p>
             )}
             {(hits ?? []).map((hit) => (
               <button
@@ -104,7 +108,7 @@ export function NotePickerDrawer({
           </div>
           {shownCurrent !== null && (
             <Button variant="ghost" onClick={() => pick(null)}>
-              Clear filter
+              {t('mobile.all.filter.clearFilter')}
             </Button>
           )}
         </DrawerBody>

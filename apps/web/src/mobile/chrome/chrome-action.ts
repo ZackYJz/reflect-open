@@ -38,12 +38,16 @@ export async function runChromeAction(
   }
 }
 
-export function askMenuConfirm(dialog: DialogService, confirm: MenuConfirm): Promise<boolean> {
+export function askMenuConfirm(
+  dialog: DialogService,
+  confirm: MenuConfirm,
+  cancelLabel: string = 'Cancel',
+): Promise<boolean> {
   return dialog.confirm({
     title: confirm.title,
     message: confirm.message ?? '',
     confirm: confirm.action,
-    cancel: 'Cancel',
+    cancel: cancelLabel,
     destructive: true,
   })
 }

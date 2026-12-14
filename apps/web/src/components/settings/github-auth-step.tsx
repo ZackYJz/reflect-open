@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useDeviceFlowAuth } from '@/hooks/use-device-flow-auth.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 interface GithubAuthStepProps {
@@ -32,6 +33,7 @@ const FIELD_LABEL_CLASS = 'text-xs font-medium text-text-secondary'
  * wizard uses that to connect `owner/name` without asking for the owner.
  */
 export function GithubAuthStep({ onAuthed, repoName }: GithubAuthStepProps): ReactElement {
+  const t = useT()
   const { githubAuth } = useCoreServices()
   const { clipboard, opener } = useAppServices()
   const deviceFlow = useDeviceFlowAuth()
@@ -79,7 +81,7 @@ export function GithubAuthStep({ onAuthed, repoName }: GithubAuthStepProps): Rea
   async function verifyAndFinish(): Promise<void> {
     const user = await githubAuth.getSignedInUser()
     if (user === null) {
-      throw new Error('GitHub rejected that token — check it and try again.')
+      throw new Error(t('settings.accounts.github.tokenRejected'))
     }
     reportAuthed(user)
   }
@@ -127,7 +129,7 @@ export function GithubAuthStep({ onAuthed, repoName }: GithubAuthStepProps): Rea
     // empty-token check uses it too.
     await pat.run(async () => {
       if (token.length === 0) {
-        throw new Error('Paste a token first.')
+        throw new Error(t('settings.accounts.github.pasteTokenFirst'))
       }
       await githubAuth.save({ kind: 'pat', token })
       await verifyAndFinish()
@@ -147,36 +149,31 @@ export function GithubAuthStep({ onAuthed, repoName }: GithubAuthStepProps): Rea
               disabled={deviceFlow.busy || pat.pending}
               size="sm"
             >
-              Sign in with GitHub
+              {t('settings.accounts.github.signInTitle')}
             </Button>
             <button
               type="button"
               className="text-left text-xs text-text-muted underline"
               onClick={() => setUsePat(true)}
             >
-              Use a personal access token instead
+              {t('settings.accounts.github.usePatInstead')}
             </button>
           </>
         ) : (
           <>
             <p className="text-xs text-text-muted">
-              Paste a fine-grained personal access token with <strong>Contents</strong> read/write
-              access to{' '}
+              {t('settings.accounts.github.patHelpPrefix')}
+              <strong>{t('settings.accounts.github.patHelpContents')}</strong>
+              {t('settings.accounts.github.patHelpAccessTo')}
               {repoName !== undefined ? (
-                <span>
-                  the <strong>{repoName}</strong> repository
-                </span>
+                <span>{t('settings.accounts.github.patHelpRepoNamed', { repoName })}</span>
               ) : (
-                <span>your repository</span>
+                <span>{t('settings.accounts.github.patHelpRepoGeneric')}</span>
               )}
-              <span>
-                {' '}
-                (GitHub → Settings → Developer settings → Fine-grained tokens). It is stored in your
-                OS keychain, never in your graph.
-              </span>
+              <span>{t('settings.accounts.github.patHelpSuffix')}</span>
             </p>
             <label className="flex flex-col gap-1">
-              <span className={FIELD_LABEL_CLASS}>Personal access token</span>
+              <span className={FIELD_LABEL_CLASS}>{t('settings.accounts.github.patLabel')}</span>
               <Input
                 autoFocus
                 type="password"
@@ -186,14 +183,16 @@ export function GithubAuthStep({ onAuthed, repoName }: GithubAuthStepProps): Rea
               />
             </label>
             <Button onClick={() => void savePat()} disabled={pat.pending} size="sm">
-              {pat.pending ? 'Checking…' : 'Save token'}
+              {pat.pending
+                ? t('settings.accounts.github.checking')
+                : t('settings.accounts.github.saveToken')}
             </Button>
             <button
               type="button"
               className="text-left text-xs text-text-muted underline"
               onClick={() => setUsePat(false)}
             >
-              Sign in with GitHub instead
+              {t('settings.accounts.github.signInInstead')}
             </button>
           </>
         )
@@ -201,23 +200,23 @@ export function GithubAuthStep({ onAuthed, repoName }: GithubAuthStepProps): Rea
         <div className="flex flex-col gap-2">
           <p className="text-xs text-text-muted">
             {copyState === 'copied'
-              ? 'Code copied — paste it on the GitHub page:'
-              : 'GitHub will ask for this one-time code:'}
+              ? t('settings.accounts.github.codeCopied')
+              : t('settings.accounts.github.codePrompt')}
           </p>
           <p className="select-text text-center font-mono text-xl tracking-[0.3em] text-text">
             {flowView.userCode}
           </p>
           <Button size="sm" onClick={() => void copyCodeAndOpen(flowView)}>
-            {copyState === 'failed' ? 'Open GitHub' : 'Copy code and open GitHub'}
+            {copyState === 'failed'
+              ? t('settings.accounts.github.openGithub')
+              : t('settings.accounts.github.copyAndOpen')}
           </Button>
           {copyState === 'failed' ? (
-            <p className="text-xs text-text-muted">
-              Couldn’t copy automatically — select the code above and copy it first.
-            </p>
+            <p className="text-xs text-text-muted">{t('settings.accounts.github.copyFailed')}</p>
           ) : null}
           {openFailed ? (
             <p className="select-text text-xs text-text-muted">
-              Couldn’t open the browser — visit {flowView.verificationUri} yourself.
+              {t('settings.accounts.github.openFailed', { uri: flowView.verificationUri })}
             </p>
           ) : null}
         </div>

@@ -7,6 +7,7 @@ import type { ModClickEvent } from '@/hooks/use-note-link-navigation.ts'
 import { TaskEditor, type TaskEditorHandlers } from './task-editor.tsx'
 import { TaskText } from './task-text.tsx'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 /**
  * A single-line row with its bottom border.
@@ -51,10 +52,11 @@ export function TaskRow({
   editHandlers,
   onOpenNote,
 }: TaskRowProps): ReactElement {
+  const t = useT()
   const editing = editHandlers !== undefined
   const noteLabel = useNoteLabel()
   const done = task.checked
-  const label = task.text || 'Empty task'
+  const label = task.text || t('tasks.row.emptyTask')
   const selectFromKeyboard = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (getIsComposing()) {
       return
@@ -96,7 +98,11 @@ export function TaskRow({
     >
       <button
         type="button"
-        aria-label={task.checked ? `Reopen: ${label}` : `Complete: ${label}`}
+        aria-label={
+          task.checked
+            ? t('tasks.row.reopenAria', { label })
+            : t('tasks.row.completeAria', { label })
+        }
         onClick={(event) => {
           event.stopPropagation()
           onCheckboxToggle(task)

@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { useT } from '@/providers/language-provider.tsx'
 import { AboutSection } from './settings/about-section.tsx'
 import { AccountsSection } from './settings/accounts-section.tsx'
 import { AgentsSection } from './settings/agents-section.tsx'
@@ -22,9 +23,10 @@ import { TemplatesSection } from './settings/templates-section.tsx'
  * provider; there is no save button.
  */
 export function SettingsScreen(): ReactElement {
+  const t = useT()
   return (
-    <div aria-label="Settings" data-testid="settings-screen">
-      <h1 className="text-lg font-semibold text-text">Settings</h1>
+    <div aria-label={t('settings.title')} data-testid="settings-screen">
+      <h1 className="text-lg font-semibold text-text">{t('settings.title')}</h1>
       <div className="mt-6">
         <AppearanceSection />
         <EditorSection />

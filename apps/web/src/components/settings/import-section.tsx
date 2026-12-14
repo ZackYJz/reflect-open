@@ -5,6 +5,7 @@ import { SettingsField } from '@/components/settings/field.tsx'
 import { SettingsSection } from '@/components/settings/section.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { useSelector } from '@/lib/use-store.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useV1Import } from '@/providers/v1-import-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
@@ -19,6 +20,7 @@ function selectRunning(state: V1ImportState): boolean {
  * navigating away from settings doesn't interrupt it.
  */
 export function ImportSection(): ReactElement {
+  const t = useT()
   const { service, startImport } = useV1Import()
   const { dialog } = useAppServices()
   const running = useSelector(service, selectRunning)
@@ -26,8 +28,8 @@ export function ImportSection(): ReactElement {
   async function chooseAndImport(): Promise<void> {
     const picked = await dialog.pickFiles({
       multiple: false,
-      title: 'Import Reflect Classic export',
-      filters: [{ name: 'Zip archives', extensions: ['zip'] }],
+      title: t('settings.import.pickerTitle'),
+      filters: [{ name: t('settings.import.zipFilter'), extensions: ['zip'] }],
     })
     const path = picked?.[0]
     if (path === undefined) {
@@ -39,8 +41,8 @@ export function ImportSection(): ReactElement {
   return (
     <SettingsSection id="import">
       <SettingsField
-        legend="Reflect Classic"
-        description="Choose the .zip export from Reflect Classic. Its notes and attachments are added to this graph; nothing already here is replaced."
+        legend={t('settings.import.legend')}
+        description={t('settings.import.description')}
       >
         <div className="mt-2">
           <Button
@@ -51,7 +53,7 @@ export function ImportSection(): ReactElement {
             onClick={() => void chooseAndImport()}
           >
             <FileArchive aria-hidden strokeWidth={1.75} />
-            <span>{running ? 'Importing...' : 'Import zip...'}</span>
+            <span>{running ? t('settings.import.pending') : t('settings.import.button')}</span>
           </Button>
         </div>
       </SettingsField>

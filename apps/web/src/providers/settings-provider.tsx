@@ -2,6 +2,7 @@ import type {
   DateFormat,
   EditorMarkdownSyntax,
   EditorTextSize,
+  LanguagePreference,
   Settings,
   SettingsService,
   Store,
@@ -98,6 +99,10 @@ function selectTranscriptionFormat(settings: Settings): Settings['transcriptionF
 
 function selectTheme(settings: Settings): ThemePreference {
   return settings.theme
+}
+
+function selectLanguage(settings: Settings): LanguagePreference {
+  return settings.language
 }
 
 function selectSidebarWidth(settings: Settings): Settings['sidebarWidth'] {
@@ -206,6 +211,10 @@ export function useTranscriptionFormat(): Settings['transcriptionFormat'] {
 
 export function useThemeSetting(): ThemePreference {
   return useSettingsSelector(selectTheme)
+}
+
+export function useLanguagePreference(): LanguagePreference {
+  return useSettingsSelector(selectLanguage)
 }
 
 export function useSidebarWidth(): Settings['sidebarWidth'] {

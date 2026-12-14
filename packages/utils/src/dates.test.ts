@@ -4,6 +4,8 @@ import {
   addMonthsToIsoDate,
   addMonthsToYearMonth,
   isIsoDate,
+  formatDate,
+  formatTimeAgo,
   getIsoDateFromParts,
   getYearMonth,
   getYearMonthsOfYear,
@@ -129,5 +131,12 @@ describe('year-months', () => {
       '2026-11',
       '2026-12',
     ])
+  })
+})
+
+describe('locale date formatting', () => {
+  it('formats dates and relative time in zh-CN when requested', () => {
+    expect(formatDate('2026-06-10', 'yyyy年M月d日 EEE', 'zh-CN')).toBe('2026年6月10日 周三')
+    expect(formatTimeAgo(Date.now() - 2 * 60 * 60 * 1000, 'zh-CN')).toContain('前')
   })
 })

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import type { TimerHandle } from '@reflect/core'
 import { formatDurationInWords } from '@reflect/utils'
+import { useLocale } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 /**
@@ -8,14 +9,15 @@ import { useCoreServices } from '@/services/services-provider.tsx'
  * re-renders only when the words change.
  */
 export function CountdownText({ until }: { until: number }): ReactElement {
+  const locale = useLocale()
   const { clock } = useCoreServices()
-  const [text, setText] = useState(() => formatDurationInWords(until - clock.now()))
+  const [text, setText] = useState(() => formatDurationInWords(until - clock.now(), locale))
 
   useEffect(() => {
     let handle: TimerHandle | undefined
     const tick = (): void => {
       const remaining = until - clock.now()
-      setText(formatDurationInWords(remaining))
+      setText(formatDurationInWords(remaining, locale))
       if (remaining > 0) {
         handle = clock.setTimeout(tick, msUntilNextChange(remaining))
       }
@@ -26,7 +28,7 @@ export function CountdownText({ until }: { until: number }): ReactElement {
         clock.clearTimeout(handle)
       }
     }
-  }, [clock, until])
+  }, [clock, locale, until])
 
   return <>{text}</>
 }

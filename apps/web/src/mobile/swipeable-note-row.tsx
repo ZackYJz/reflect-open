@@ -2,6 +2,7 @@ import { memo, type ReactElement, type ReactNode } from 'react'
 import { Pin, PinOff, Trash2 } from 'lucide-react'
 import { type HighlightSegment, formatRecencyLabel, type WritableStore } from '@reflect/core'
 import { SwipeRow, type SwipeAction } from '@/mobile/swipe-row.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat, useTimeFormat } from '@/providers/settings-provider.tsx'
 
 /**
@@ -66,24 +67,28 @@ export const SwipeableNoteRow = memo(function SwipeableNoteRow({
   onTogglePin,
   onDelete,
 }: SwipeableNoteRowProps): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const dateFormat = useDateFormat()
   const timeFormat = useTimeFormat()
   const title = row.titleSegments.map((segment) => segment.text).join('')
-  const pinLabel = row.isPinned ? 'Unpin' : 'Pin'
+  const pinLabel = row.isPinned ? t('mobile.note.unpin') : t('mobile.note.pin')
   const actions: SwipeAction[] = [
     {
       icon: row.isPinned ? UNPIN_ICON : PIN_ICON,
       label: pinLabel,
       destructive: false,
-      ariaLabel: `${pinLabel} ${title}`,
+      ariaLabel: row.isPinned
+        ? t('mobile.all.unpinAria', { title })
+        : t('mobile.all.pinAria', { title }),
       onSelect: () => onTogglePin(row),
     },
   ]
   if (row.canDelete) {
     actions.push({
       icon: DELETE_ICON,
-      label: 'Delete',
-      ariaLabel: `Delete ${title}`,
+      label: t('common.delete'),
+      ariaLabel: t('mobile.all.deleteAria', { title }),
       destructive: true,
       onSelect: () => onDelete(row),
     })
@@ -110,14 +115,14 @@ export const SwipeableNoteRow = memo(function SwipeableNoteRow({
             {row.isPinned ? (
               <>
                 <Pin aria-hidden className="size-3 shrink-0 self-center text-text-muted" />
-                <span className="sr-only">Pinned</span>
+                <span className="sr-only">{t('mobile.all.pinnedNoteAria')}</span>
               </>
             ) : null}
             <span className="min-w-0 flex-1 truncate text-sm font-medium">
               {renderHighlightedSegments(row.titleSegments)}
             </span>
             <span className="shrink-0 text-xs text-text-muted">
-              {formatRecencyLabel(row.mtime, { dateFormat, timeFormat })}
+              {formatRecencyLabel(row.mtime, { dateFormat, timeFormat }, undefined, locale)}
             </span>
           </span>
           {row.snippet.length > 0 ? (

@@ -25,6 +25,7 @@ describe('settingsSchema', () => {
       mobileStorage: 'local',
       mobileGraphName: '',
       theme: 'system',
+      language: 'system',
       timeFormat: '12h',
       dateFormat: 'mdy',
       weekStartDay: 'monday',
@@ -59,6 +60,7 @@ describe('settingsSchema', () => {
     expect(DEFAULT_SETTINGS.mobileOnboarded).toBe(false)
     expect(DEFAULT_SETTINGS.mobileStorage).toBe('local')
     expect(DEFAULT_SETTINGS.theme).toBe('system')
+    expect(DEFAULT_SETTINGS.language).toBe('system')
     expect(DEFAULT_SETTINGS.timeFormat).toBe('12h')
     expect(DEFAULT_SETTINGS.dateFormat).toBe('mdy')
     expect(DEFAULT_SETTINGS.weekStartDay).toBe('monday')
@@ -111,6 +113,9 @@ describe('settingsSchema', () => {
     expect(settingsSchema.parse({ theme: 'dark' }).theme).toBe('dark')
     expect(settingsSchema.parse({ theme: 'light' }).theme).toBe('light')
     expect(settingsSchema.parse({ theme: 'system' }).theme).toBe('system')
+    expect(settingsSchema.parse({ language: 'system' }).language).toBe('system')
+    expect(settingsSchema.parse({ language: 'en' }).language).toBe('en')
+    expect(settingsSchema.parse({ language: 'zh-CN' }).language).toBe('zh-CN')
     expect(settingsSchema.parse({ timeFormat: '24h' }).timeFormat).toBe('24h')
     expect(settingsSchema.parse({ timeFormat: '12h' }).timeFormat).toBe('12h')
     expect(settingsSchema.parse({ dateFormat: 'iso' }).dateFormat).toBe('iso')
@@ -277,6 +282,7 @@ describe('settingsSchema', () => {
       mobileStorage: 'local',
       mobileGraphName: '',
       theme: 'system',
+      language: 'system',
       timeFormat: '12h',
       dateFormat: 'mdy',
       weekStartDay: 'monday',

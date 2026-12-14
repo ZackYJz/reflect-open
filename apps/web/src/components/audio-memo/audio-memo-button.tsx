@@ -6,12 +6,24 @@ import { Button } from '@/components/ui/button.tsx'
 import { Popover } from '@/components/ui/popover.tsx'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx'
 import { cn } from '@/lib/utils.ts'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import {
   useAudioMemo,
   useAudioMemoAvailable,
   useAudioMemoPhase,
   useAudioMemoUnavailableReason,
 } from '@/providers/audio-memo-provider.tsx'
+
+function localizeUnavailableReason(reason: string | null, t: WebTranslator): string | null {
+  if (reason === 'Add an OpenAI or Gemini model in Settings to record audio memos') {
+    return t('audio.unavailable.noProvider')
+  }
+  if (reason === 'Audio recording is not supported on this platform') {
+    return t('audio.unavailable.unsupported')
+  }
+  return reason
+}
 
 /**
  * The microphone beside the sidebar search box. Idle it starts a memo;
@@ -22,10 +34,11 @@ import {
  * `aria-disabled` rather than `disabled` so the tooltip still fires.
  */
 export function AudioMemoButton(): ReactElement {
+  const t = useT()
   const { toggle, cancel, discard } = useAudioMemo()
   const phase = useAudioMemoPhase()
   const available = useAudioMemoAvailable()
-  const unavailableReason = useAudioMemoUnavailableReason()
+  const unavailableReason = localizeUnavailableReason(useAudioMemoUnavailableReason(), t)
   const anchorRef = useRef<HTMLButtonElement>(null)
 
   // Esc cancels a live recording and dismisses an error. Other close
@@ -49,7 +62,7 @@ export function AudioMemoButton(): ReactElement {
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Record audio memo"
+              aria-label={t('audio.recordAria')}
               aria-disabled={!available || undefined}
               onClick={() => {
                 if (available) {
@@ -65,7 +78,7 @@ export function AudioMemoButton(): ReactElement {
             </Button>
           }
         />
-        <TooltipContent side="bottom">{unavailableReason ?? 'Record audio memo'}</TooltipContent>
+        <TooltipContent side="bottom">{unavailableReason ?? t('audio.recordAria')}</TooltipContent>
       </Tooltip>
     )
   }
@@ -77,7 +90,7 @@ export function AudioMemoButton(): ReactElement {
           ref={anchorRef}
           variant="ghost"
           size="icon-sm"
-          aria-label="Record audio memo"
+          aria-label={t('audio.recordAria')}
           onClick={() => toggle()}
           className="text-text-muted hover:text-text-secondary dark:hover:text-text"
         >
@@ -88,7 +101,7 @@ export function AudioMemoButton(): ReactElement {
     )
   }
 
-  const activeLabel = phase === 'recording' ? 'Stop recording' : 'Discard audio memo'
+  const activeLabel = phase === 'recording' ? t('audio.stopAria') : t('audio.discardAria')
 
   return (
     <Popover open onOpenChange={onOpenChange}>

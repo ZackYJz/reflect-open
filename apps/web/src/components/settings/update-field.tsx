@@ -4,6 +4,8 @@ import type { ReactElement } from 'react'
 import { ArrowDownToLine, RefreshCw, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
 import { useStore } from '@/lib/use-store.ts'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
 interface UpdateAction {
@@ -13,37 +15,52 @@ interface UpdateAction {
   spinning?: boolean | undefined
 }
 
-function describeUpdateAction(state: UpdateState, update: UpdateService): UpdateAction {
+function describeUpdateAction(
+  state: UpdateState,
+  update: UpdateService,
+  t: WebTranslator,
+): UpdateAction {
   // A failed install still has its found update; a failed check re-checks.
   if (state.phase === 'error' && state.during === 'install') {
-    return { label: 'Retry', icon: ArrowDownToLine, run: () => update.install() }
+    return { label: t('common.retry'), icon: ArrowDownToLine, run: () => update.install() }
   }
   switch (state.phase) {
     case 'checking':
-      return { label: 'Checking…', icon: RefreshCw, spinning: true }
+      return { label: t('settings.about.checkingUpdates'), icon: RefreshCw, spinning: true }
     case 'available':
-      return { label: 'Update', icon: ArrowDownToLine, run: () => update.install() }
+      return { label: t('common.update'), icon: ArrowDownToLine, run: () => update.install() }
     case 'downloading':
-      return { label: 'Downloading…', icon: ArrowDownToLine }
+      return { label: t('settings.about.downloadingUpdates'), icon: ArrowDownToLine }
     case 'ready':
-      return { label: 'Restart to update', icon: RotateCw, run: () => update.restart() }
+      return {
+        label: t('settings.about.restartToUpdate'),
+        icon: RotateCw,
+        run: () => update.restart(),
+      }
     default:
-      return { label: 'Check for updates', icon: RefreshCw, run: () => update.checkNow() }
+      return {
+        label: t('settings.about.checkUpdates'),
+        icon: RefreshCw,
+        run: () => update.checkNow(),
+      }
   }
 }
 
-function describeUpdateStatus(state: UpdateState): string | null {
+function describeUpdateStatus(state: UpdateState, t: WebTranslator): string | null {
   switch (state.phase) {
     case 'upToDate':
-      return 'You’re up to date.'
+      return t('settings.about.upToDate')
     case 'available':
-      return `Version ${state.version} is available.`
+      return t('settings.about.updateAvailable', { version: state.version })
     case 'downloading':
       return state.percent === null
-        ? `Downloading version ${state.version}…`
-        : `Downloading version ${state.version}… ${state.percent}%`
+        ? t('settings.about.updateDownloading', { version: state.version })
+        : t('settings.about.updateDownloadingPct', {
+            version: state.version,
+            percent: String(state.percent),
+          })
     case 'ready':
-      return `Version ${state.version} is installed.`
+      return t('settings.about.updateReady', { version: state.version })
     default:
       return null
   }
@@ -59,15 +76,16 @@ interface UpdateFieldProps {
  * one button whose label tracks the update lifecycle.
  */
 export function UpdateField({ version, onVersionClick }: UpdateFieldProps): ReactElement {
+  const t = useT()
   const { update } = useAppServices()
   const state = useStore(update)
-  const action = describeUpdateAction(state, update)
-  const status = describeUpdateStatus(state)
+  const action = describeUpdateAction(state, update, t)
+  const status = describeUpdateStatus(state, t)
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-3.5">
       <div className="min-w-0">
         <div onClick={onVersionClick} className="text-sm font-medium text-text">
-          Version {version}
+          {t('settings.about.version', { version })}
         </div>
         {status === null ? null : (
           <p role="status" className="mt-0.5 text-xs text-text-muted">

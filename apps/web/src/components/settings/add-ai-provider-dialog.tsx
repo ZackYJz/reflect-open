@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
 import type { NewAiProvider } from '@reflect/core'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface AddAiProviderDialogProps {
   /**
@@ -28,6 +29,7 @@ const AddAiProviderForm = lazy(async () => {
  * open with the typed key intact for a retry.
  */
 export function AddAiProviderDialog({ onAdd, onClose }: AddAiProviderDialogProps): ReactElement {
+  const t = useT()
   return (
     <Dialog
       open
@@ -38,10 +40,8 @@ export function AddAiProviderDialog({ onAdd, onClose }: AddAiProviderDialogProps
       <Suspense>
         <DialogContent showCloseButton={false} className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add AI provider</DialogTitle>
-            <DialogDescription>
-              The API key is stored in your OS keychain, never in your graph.
-            </DialogDescription>
+            <DialogTitle>{t('settings.ai.addDialogTitle')}</DialogTitle>
+            <DialogDescription>{t('settings.ai.addDialogDesc')}</DialogDescription>
           </DialogHeader>
 
           <AddAiProviderForm onAdd={onAdd} onClose={onClose} />

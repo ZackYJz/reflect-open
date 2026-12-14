@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { EditorMarkdownSyntax, EditorTextSize } from '@reflect/core'
 import { AI_MENU_BINDING } from '@/editor/keymap.ts'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import {
   useEditorBulletAfterHeading,
   useEditorDefaultBullet,
@@ -26,49 +27,14 @@ interface MarkdownSyntaxOption {
   description: string
 }
 
-const MARKDOWN_SYNTAX_OPTIONS: MarkdownSyntaxOption[] = [
-  {
-    value: 'hide',
-    label: 'Hide',
-    description: 'Always hidden',
-  },
-  {
-    value: 'hybrid',
-    label: 'Hybrid',
-    description: 'Only around the cursor',
-  },
-  {
-    value: 'show',
-    label: 'Show',
-    description: 'Always visible',
-  },
-]
-
 interface TextSizeOption {
   value: EditorTextSize
   label: string
   description: string
 }
 
-const TEXT_SIZE_OPTIONS: TextSizeOption[] = [
-  {
-    value: 'small',
-    label: 'Small',
-    description: 'Compact',
-  },
-  {
-    value: 'medium',
-    label: 'Medium',
-    description: 'Default',
-  },
-  {
-    value: 'large',
-    label: 'Large',
-    description: 'Comfortable',
-  },
-]
-
 export function EditorSection(): ReactElement {
+  const t = useT()
   const editorMarkdownSyntax = useEditorMarkdownSyntax()
   const editorTextSize = useEditorTextSize()
   const editorFullWidth = useEditorFullWidth()
@@ -80,15 +46,51 @@ export function EditorSection(): ReactElement {
   const settingsService = useSettingsService()
   const { keymap } = useAppServices()
 
+  const markdownSyntaxOptions: MarkdownSyntaxOption[] = [
+    {
+      value: 'hide',
+      label: t('settings.editor.markdownSyntax.hide'),
+      description: t('settings.editor.markdownSyntax.hideDesc'),
+    },
+    {
+      value: 'hybrid',
+      label: t('settings.editor.markdownSyntax.hybrid'),
+      description: t('settings.editor.markdownSyntax.hybridDesc'),
+    },
+    {
+      value: 'show',
+      label: t('settings.editor.markdownSyntax.show'),
+      description: t('settings.editor.markdownSyntax.showDesc'),
+    },
+  ]
+
+  const textSizeOptions: TextSizeOption[] = [
+    {
+      value: 'small',
+      label: t('settings.editor.textSize.small'),
+      description: t('settings.editor.textSize.smallDesc'),
+    },
+    {
+      value: 'medium',
+      label: t('settings.editor.textSize.medium'),
+      description: t('settings.editor.textSize.mediumDesc'),
+    },
+    {
+      value: 'large',
+      label: t('settings.editor.textSize.large'),
+      description: t('settings.editor.textSize.largeDesc'),
+    },
+  ]
+
   return (
     <SettingsSection id="editor">
       <SettingsField
-        legend="Markdown syntax"
-        description="How literal markdown characters (**, `, etc.) are displayed while editing."
+        legend={t('settings.editor.markdownSyntax.legend')}
+        description={t('settings.editor.markdownSyntax.description')}
       >
         <div className="mt-3 @container">
           <div className="grid grid-cols-1 gap-2 @xl:grid-cols-3">
-            {MARKDOWN_SYNTAX_OPTIONS.map((option) => {
+            {markdownSyntaxOptions.map((option) => {
               const selected = editorMarkdownSyntax === option.value
               return (
                 <SettingsOptionCard
@@ -124,10 +126,13 @@ export function EditorSection(): ReactElement {
         </div>
       </SettingsField>
 
-      <SettingsField legend="Text size" description="The reading size of the note editor.">
+      <SettingsField
+        legend={t('settings.editor.textSize.legend')}
+        description={t('settings.editor.textSize.description')}
+      >
         <div className="mt-3 @container">
           <div className="grid grid-cols-1 gap-2 @xl:grid-cols-3">
-            {TEXT_SIZE_OPTIONS.map((option) => {
+            {textSizeOptions.map((option) => {
               const selected = editorTextSize === option.value
               return (
                 <SettingsOptionCard
@@ -164,36 +169,36 @@ export function EditorSection(): ReactElement {
       </SettingsField>
 
       <SettingsSwitchField
-        legend="Full-width notes"
-        description="Stretch note text across the window with a small edge margin."
+        legend={t('settings.editor.fullWidth.legend')}
+        description={t('settings.editor.fullWidth.description')}
         checked={editorFullWidth}
         onCheckedChange={(checked) => settingsService.update({ editorFullWidth: checked })}
       />
 
       <SettingsSwitchField
-        legend="Spell check"
-        description="Underline misspelled words while you type."
+        legend={t('settings.editor.spellCheck.legend')}
+        description={t('settings.editor.spellCheck.description')}
         checked={editorSpellCheck}
         onCheckedChange={(checked) => settingsService.update({ editorSpellCheck: checked })}
       />
 
       <SettingsSwitchField
-        legend="Start with a bullet"
-        description="New and empty notes open with a single bullet point, ready to type."
+        legend={t('settings.editor.defaultBullet.legend')}
+        description={t('settings.editor.defaultBullet.description')}
         checked={editorDefaultBullet}
         onCheckedChange={(checked) => settingsService.update({ editorDefaultBullet: checked })}
       />
 
       <SettingsSwitchField
-        legend="Bullet after a heading"
-        description="Pressing Return at the end of a heading starts a new bullet."
+        legend={t('settings.editor.bulletAfterHeading.legend')}
+        description={t('settings.editor.bulletAfterHeading.description')}
         checked={editorBulletAfterHeading}
         onCheckedChange={(checked) => settingsService.update({ editorBulletAfterHeading: checked })}
       />
 
       <SettingsSwitchField
-        legend="Smooth caret animation"
-        description="Animate the text cursor as it moves while editing."
+        legend={t('settings.editor.smoothCaret.legend')}
+        description={t('settings.editor.smoothCaret.description')}
         checked={editorSmoothCaretAnimation}
         onCheckedChange={(checked) => {
           return settingsService.update({ editorSmoothCaretAnimation: checked })
@@ -201,8 +206,10 @@ export function EditorSection(): ReactElement {
       />
 
       <SettingsSwitchField
-        legend="AI button on selection"
-        description={`Show an AI button next to selected text once an AI provider is set up. ${keymap.formatLabel(AI_MENU_BINDING)} opens the AI menu either way.`}
+        legend={t('settings.editor.selectionAiButton.legend')}
+        description={t('settings.editor.selectionAiButton.description', {
+          binding: keymap.formatLabel(AI_MENU_BINDING),
+        })}
         checked={editorSelectionAiButton}
         onCheckedChange={(checked) => {
           return settingsService.update({ editorSelectionAiButton: checked })

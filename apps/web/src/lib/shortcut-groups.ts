@@ -1,5 +1,7 @@
-import { formatBinding, type AppCommandId } from '@reflect/app'
+import { formatBinding, localizedAppCommandTitle, type AppCommandId } from '@reflect/app'
+import type { AppLocale } from '@reflect/core'
 import { AI_MENU_BINDING } from '@/editor/keymap.ts'
+import { WEB_MESSAGES } from '@/i18n/messages.ts'
 import { APP_SHORTCUTS, EDITOR_SHORTCUTS, type Shortcut } from './shortcuts.ts'
 
 export type ShortcutRow = Shortcut & { rangeEnd?: number }
@@ -130,16 +132,80 @@ function chord(text: string, apple: boolean) {
 
 const modifiers = new Set(['⌘', '⇧', '⌥', '⌃', 'ctrl', 'shift', 'alt', 'win'])
 
-export function shortcutGroups(query: string, apple: boolean) {
+const APP_COMMAND_IDS_BY_KEY = new Map<string, AppCommandId>(
+  APP_SHORTCUTS.map((item) => [item.id, item.id]),
+)
+
+const ZH_EDITOR_BINDINGS: Readonly<Record<string, string>> = {
+  'Mod-b': '加粗',
+  'Mod-i': '斜体',
+  'Mod-e': '行内代码',
+  'Mod-Shift-x': '删除线',
+  'Mod-Shift-h': '高亮',
+  'Mod-k': '插入或编辑链接',
+  'Mod-Shift-k': '插入双向链接',
+  'Mod-Alt-1': '标题 1',
+  'Mod-Alt-2': '标题 2',
+  'Mod-Alt-3': '标题 3',
+  'Mod-Alt-4': '标题 4',
+  'Mod-Alt-5': '标题 5',
+  'Mod-Alt-6': '标题 6',
+  'Mod-.': '折叠或展开列表项',
+  'Mod-/': '打开代码块或嵌入菜单',
+  'Shift-Enter': '插入换行或跳出代码块结尾',
+  'Mod-Enter': '打开光标处的链接，或切换任务状态',
+  'Mod-Shift-Enter': '切换圆形复选框任务状态',
+  'Mod-Shift-7': '有序列表',
+  'Mod-Shift-8': '无序列表',
+  'Mod-Shift-9': '任务列表',
+  'Alt-ArrowUp': '上移当前段落或列表项',
+  'Alt-ArrowDown': '下移当前段落或列表项',
+  'Mod-ArrowUp': '移动光标到文档开头',
+  'Mod-ArrowDown': '移动光标到文档末尾',
+  'Mod-Shift-ArrowUp': '选中至文档开头',
+  'Mod-Shift-ArrowDown': '选中至文档末尾',
+  Escape: '取消选区',
+  [AI_MENU_BINDING]: WEB_MESSAGES['zh-CN']['shortcuts.editor.aiMenu'],
+}
+
+const ZH_GROUP_TITLES: Readonly<Record<ShortcutGroup, string>> = {
+  General: WEB_MESSAGES['zh-CN']['shortcuts.group.General'],
+  Navigation: WEB_MESSAGES['zh-CN']['shortcuts.group.Navigation'],
+  Notes: WEB_MESSAGES['zh-CN']['shortcuts.group.Notes'],
+  Find: WEB_MESSAGES['zh-CN']['shortcuts.group.Find'],
+  AI: WEB_MESSAGES['zh-CN']['shortcuts.group.AI'],
+  Formatting: WEB_MESSAGES['zh-CN']['shortcuts.group.Formatting'],
+  Blocks: WEB_MESSAGES['zh-CN']['shortcuts.group.Blocks'],
+  'Caret and selection': WEB_MESSAGES['zh-CN']['shortcuts.group.Caret and selection'],
+  More: WEB_MESSAGES['zh-CN']['shortcuts.group.More'],
+}
+
+function localizedShortcut(item: Shortcut, locale: AppLocale): Shortcut {
+  if (locale !== 'zh-CN') {
+    return item
+  }
+  const commandId = APP_COMMAND_IDS_BY_KEY.get(item.id)
+  if (commandId !== undefined) {
+    const title = localizedAppCommandTitle(commandId, locale)
+    return { ...item, description: title.replace(/…$/, '') }
+  }
+  const translated = ZH_EDITOR_BINDINGS[item.id]
+  return translated === undefined ? item : { ...item, description: translated }
+}
+
+export function shortcutGroups(query: string, apple: boolean, locale: AppLocale = 'en') {
   const term = query.trim().toLowerCase()
   const keys = chord(term, apple)
   const fullChord = keys.length > 1 && keys.some((key) => !modifiers.has(key))
   const result = new Map<ShortcutGroup, ShortcutRow[]>()
   for (const title of titles) {
-    const items = groups[title].filter(({ binding, description }) => {
+    const localizedTitle = locale === 'zh-CN' ? ZH_GROUP_TITLES[title] : title
+    const localizedItems = groups[title].map((item) => localizedShortcut(item, locale))
+    const items = localizedItems.filter(({ binding, description }) => {
       if (
         !term ||
         title.toLowerCase().includes(term) ||
+        localizedTitle.toLowerCase().includes(term) ||
         description.toLowerCase().includes(term) ||
         (!fullChord && binding.toLowerCase().includes(term))
       ) {

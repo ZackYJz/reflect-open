@@ -11,12 +11,14 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { ShortcutKeys } from '@/components/shortcut-keys.tsx'
+import type { WebMessageKey } from '@/i18n/messages.ts'
 import {
   SHORTCUT_COLUMNS,
   shortcutGroups,
   type ShortcutGroup,
   type ShortcutRow,
 } from '@/lib/shortcut-groups.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 const icons: Record<ShortcutGroup, LucideIcon> = {
@@ -31,14 +33,27 @@ const icons: Record<ShortcutGroup, LucideIcon> = {
   More: Keyboard,
 }
 
+const GROUP_TITLE_KEYS: Record<ShortcutGroup, WebMessageKey> = {
+  General: 'shortcuts.group.General',
+  Navigation: 'shortcuts.group.Navigation',
+  Notes: 'shortcuts.group.Notes',
+  Find: 'shortcuts.group.Find',
+  AI: 'shortcuts.group.AI',
+  Formatting: 'shortcuts.group.Formatting',
+  Blocks: 'shortcuts.group.Blocks',
+  'Caret and selection': 'shortcuts.group.Caret and selection',
+  More: 'shortcuts.group.More',
+}
+
 function ShortcutSection({ title, rows }: { title: ShortcutGroup; rows: ShortcutRow[] }) {
+  const t = useT()
   const { keymap } = useAppServices()
   const Icon = icons[title]
   return (
     <section>
       <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
         <Icon aria-hidden className="size-4 text-text-muted" />
-        {title}
+        {t(GROUP_TITLE_KEYS[title])}
       </h3>
       <ul>
         {rows.map(({ id, description, binding, rangeEnd }) => (
@@ -49,7 +64,7 @@ function ShortcutSection({ title, rows }: { title: ShortcutGroup; rows: Shortcut
             <span className="min-w-0 py-0.5 text-pretty wrap-break-word">{description}</span>
             <span className="sr-only">
               {keymap.formatLabel(binding)}
-              {rangeEnd && ' through ' + rangeEnd}
+              {rangeEnd && t('shortcuts.through') + rangeEnd}
             </span>
             <ShortcutKeys binding={binding} variant="separate" rangeEnd={rangeEnd} />
           </li>
@@ -60,9 +75,11 @@ function ShortcutSection({ title, rows }: { title: ShortcutGroup; rows: Shortcut
 }
 
 export function ShortcutList({ query }: { query: string }) {
+  const locale = useLocale()
+  const t = useT()
   const { platform } = useCoreServices()
   const term = query.trim()
-  const groups = shortcutGroups(term, platform.isApplePlatform)
+  const groups = shortcutGroups(term, platform.isApplePlatform, locale)
   const count = [...groups.values()].reduce((sum, rows) => sum + rows.length, 0)
   const sections = term ? [SHORTCUT_COLUMNS.flat()] : SHORTCUT_COLUMNS
   return (
@@ -75,13 +92,11 @@ export function ShortcutList({ query }: { query: string }) {
             : 'min-h-48 px-6 py-16 text-center text-sm wrap-break-word text-text-secondary'
         }
       >
-        {count === 0 ? (
-          <>No shortcuts match “{term}”.</>
-        ) : count === 1 ? (
-          '1 shortcut row'
-        ) : (
-          count + ' shortcut rows'
-        )}
+        {count === 0
+          ? t('shortcuts.noMatch', { term })
+          : count === 1
+            ? t('shortcuts.rowOne')
+            : t('shortcuts.rowMany', { count: String(count) })}
       </p>
       {count > 0 && (
         <div

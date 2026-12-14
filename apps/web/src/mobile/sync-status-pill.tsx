@@ -1,7 +1,9 @@
-import type { ReactElement } from 'react'
+import { useCallback, type ReactElement } from 'react'
 import { getMobileSyncStatus, type MobileSyncStatus } from '@reflect/app'
+import type { GitSyncState } from '@reflect/core'
 import { useSelector } from '@/lib/use-store.ts'
 import { cn } from '@/lib/utils.ts'
+import { useLocale } from '@/providers/language-provider.tsx'
 import { useGitSyncStore } from '@/providers/sync-provider.tsx'
 
 /**
@@ -16,7 +18,12 @@ function isSamePill(a: MobileSyncStatus | null, b: MobileSyncStatus | null): boo
  * quiet `Up to date` state renders nothing. It never intercepts touches.
  */
 export function SyncStatusPill(): ReactElement | null {
-  const status = useSelector(useGitSyncStore(), getMobileSyncStatus, isSamePill)
+  const locale = useLocale()
+  const selectStatus = useCallback(
+    (state: GitSyncState | null) => getMobileSyncStatus(state, locale),
+    [locale],
+  )
+  const status = useSelector(useGitSyncStore(), selectStatus, isSamePill)
 
   if (status === null || status.tone === 'ok') {
     return null

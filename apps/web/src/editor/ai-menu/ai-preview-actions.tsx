@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface AiPreviewActionsProps {
   /**
@@ -41,17 +42,18 @@ export function AiPreviewActions({
   onRetry,
   onAcceptAs,
 }: AiPreviewActionsProps): ReactElement {
+  const t = useT()
   return (
     <div className="flex items-center">
       <Button variant="ghost" size="sm" onClick={() => onRetry(null)}>
         <RotateCcwIcon data-icon="inline-start" />
-        Retry
+        {t('common.retry')}
       </Button>
       {modelOptions.length > 0 ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="ghost" size="sm" aria-label="Retry with another model">
+              <Button variant="ghost" size="sm" aria-label={t('editor.ai.retryOtherModel')}>
                 <ChevronDownIcon />
               </Button>
             }
@@ -74,7 +76,7 @@ export function AiPreviewActions({
           size="sm"
           onClick={() => onAcceptAs(mode === 'replace' ? 'append' : 'replace')}
         >
-          {mode === 'replace' ? 'Insert below' : 'Replace selection'}
+          {mode === 'replace' ? t('editor.ai.insertBelow') : t('editor.ai.replaceSelection')}
         </Button>
       ) : null}
     </div>

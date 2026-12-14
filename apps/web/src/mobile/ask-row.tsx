@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { ChevronRight, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils.ts'
 import { useChatActions, useChatProviders } from '@/providers/chat-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 
 interface MobileAskRowProps {
@@ -19,6 +20,7 @@ interface MobileAskRowProps {
  * muted and leads to Settings.
  */
 export function MobileAskRow({ query }: MobileAskRowProps): ReactElement | null {
+  const t = useT()
   const providers = useChatProviders()
   const { ask } = useChatActions()
   const { navigate } = useRouterActions()
@@ -53,10 +55,10 @@ export function MobileAskRow({ query }: MobileAskRowProps): ReactElement | null 
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn('truncate text-sm font-medium', !hasProvider && 'text-text-muted')}>
-          Ask “{question}”
+          {t('mobile.all.askPrefix', { question })}
         </span>
         <span className="text-xs text-text-muted">
-          {hasProvider ? 'Answer from your notes' : 'Add an AI provider in Settings to ask'}
+          {hasProvider ? t('mobile.all.askAnswerFromNotes') : t('mobile.all.askNeedProviderDetail')}
         </span>
       </span>
       <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted" />

@@ -13,6 +13,7 @@ import { useToastController } from '@/lib/use-toasts.ts'
 import { askMenuConfirm, runChromeAction } from '@/mobile/chrome/chrome-action.ts'
 import type { ChromeMenuItem, ScreenChrome } from '@/mobile/chrome/screen-chrome.ts'
 import { WEB_ICONS } from '@/mobile/chrome/web/web-icons.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
 interface ChromeMenuProps {
@@ -39,12 +40,13 @@ export function ChromeMenu({
   trigger,
   align,
 }: ChromeMenuProps): ReactElement {
+  const t = useT()
   const { dialog } = useAppServices()
   const toasts = useToastController()
 
   const select = async (item: ActionItem): Promise<void> => {
     if (item.confirm !== undefined) {
-      const confirmed = await askMenuConfirm(dialog, item.confirm)
+      const confirmed = await askMenuConfirm(dialog, item.confirm, t('common.cancel'))
       if (!confirmed) {
         return
       }

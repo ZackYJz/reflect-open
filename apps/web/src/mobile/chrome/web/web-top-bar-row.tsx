@@ -13,6 +13,7 @@ import { useMobileForm } from '@/mobile/mobile-form.ts'
 import { MonthPicker } from '@/mobile/month-picker.tsx'
 import { MonthTitle } from '@/mobile/month-title.tsx'
 import { SearchInput } from '@/mobile/search-input.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface TopBarCornerProps extends TopBarRowProps {
   edge: 'leading' | 'trailing'
@@ -109,6 +110,7 @@ function WebSearchField({ search }: { search: ChromeSearch }): ReactElement {
  * up with the screen's content.
  */
 function WebTopBarCorner({ edge, chrome }: TopBarCornerProps): ReactElement | null {
+  const t = useT()
   const rail = useMobileForm() === 'rail'
   const back = edge === 'leading' ? chrome.back : undefined
   const buttons = (edge === 'leading' ? (rail ? undefined : chrome.leading) : chrome.trailing) ?? []
@@ -119,7 +121,7 @@ function WebTopBarCorner({ edge, chrome }: TopBarCornerProps): ReactElement | nu
   return (
     <>
       {back === undefined ? null : (
-        <MobileTopBarIconButton edge={outer} aria-label="Back" onClick={back}>
+        <MobileTopBarIconButton edge={outer} aria-label={t('mobile.nav.back')} onClick={back}>
           <ChevronLeft aria-hidden />
         </MobileTopBarIconButton>
       )}

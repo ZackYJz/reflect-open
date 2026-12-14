@@ -1,6 +1,7 @@
 import type { AnthropicProvider } from '@reflect/modules/ai-sdk/anthropic'
 import type { GoogleProvider } from '@reflect/modules/ai-sdk/google'
 import type { OpenAIProvider } from '@reflect/modules/ai-sdk/openai'
+import type { AppLocale } from '../i18n/types.ts'
 import type {
   AiProviderConfig,
   AiProviderId,
@@ -205,9 +206,35 @@ export function providerModels(entry: AiProviderConfig): readonly ChatGptModel[]
  * Display name for a model of `entry`, falling back to the raw id for models
  * outside its list (a settings document may carry ids added by a newer version).
  */
-export function aiModelLabel(entry: AiProviderConfig, modelId: string): string {
+export function aiModelLabel(
+  entry: AiProviderConfig,
+  modelId: string,
+  locale: AppLocale = 'en',
+): string {
   const match = providerModels(entry).find((model) => model.id === modelId)
-  return match?.label ?? modelId
+  if (!match) {
+    return modelId
+  }
+  if (
+    locale === 'zh-CN' &&
+    entry.provider === 'openai-compatible' &&
+    match.id === DEFAULT_OPENAI_COMPATIBLE_MODEL
+  ) {
+    return '本地模型'
+  }
+  return match.label
+}
+
+export function localizedAiProviderLabel(
+  provider: AiProviderId | Pick<AiProviderInfo, 'id' | 'label'>,
+  locale: AppLocale = 'en',
+): string {
+  const id = typeof provider === 'string' ? provider : provider.id
+  const label = typeof provider === 'string' ? aiProvider(id).label : provider.label
+  if (locale === 'zh-CN' && id === 'openai-compatible') {
+    return '兼容 OpenAI 接口'
+  }
+  return label
 }
 
 /**

@@ -20,6 +20,7 @@ import { useGraphColors } from '@/hooks/use-graph-colors.ts'
 import { useSelector } from '@/lib/use-store.ts'
 import { cn } from '@/lib/utils.ts'
 import { useGraphActions, useGraphIndexing, useGraphRecents } from '@/providers/graph-provider.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useGitSyncStore } from '@/providers/sync-provider.tsx'
 import { useRouterState } from '@/routing/router.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
@@ -54,15 +55,16 @@ function selectConnectedStatus(state: GitSyncState): SyncStatus | null {
  * The quiet git sync indicator: a dot and a screen-reader label, nothing when idle.
  */
 function GitSyncDot(): ReactElement | null {
+  const t = useT()
   const status = useSelector(useGitSyncStore(), selectConnectedStatus)
   if (status === null || status.state === 'idle') {
     return null
   }
   const { className, label } = {
-    syncing: { className: 'bg-accent motion-safe:animate-pulse', label: 'Syncing' },
-    waiting: { className: 'bg-text-muted', label: 'Sync scheduled' },
-    offline: { className: 'bg-amber-500', label: 'Sync waiting for a connection' },
-    error: { className: 'bg-red-500', label: 'Sync failed — see Settings' },
+    syncing: { className: 'bg-accent motion-safe:animate-pulse', label: t('sidebar.sync.syncing') },
+    waiting: { className: 'bg-text-muted', label: t('sidebar.sync.scheduled') },
+    offline: { className: 'bg-amber-500', label: t('sidebar.sync.offline') },
+    error: { className: 'bg-red-500', label: t('sidebar.sync.error') },
   }[status.state]
   return (
     <>
@@ -72,7 +74,8 @@ function GitSyncDot(): ReactElement | null {
       </span>
       {status.state === 'waiting' ? (
         <span className="sr-only">
-          Syncs in <CountdownText until={status.until} />
+          {t('settings.sync.git.syncsInPrefix')}
+          <CountdownText until={status.until} />
         </span>
       ) : null}
     </>
@@ -90,6 +93,8 @@ interface GraphFooterProps {
  * Menu content matches the trigger width to stay inset from the sidebar edges.
  */
 export function GraphFooter({ graph }: GraphFooterProps): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const [appsOpen, setAppsOpen] = useState(false)
   const graphTriggerRef = useRef<HTMLButtonElement>(null)
   const { logger, platform } = useCoreServices()
@@ -126,7 +131,7 @@ export function GraphFooter({ graph }: GraphFooterProps): ReactElement {
                     <GitSyncDot />
                     {indexing ? (
                       <span role="status" className="sr-only">
-                        Indexing
+                        {t('sidebar.indexing')}
                       </span>
                     ) : null}
                   </Button>
@@ -136,7 +141,7 @@ export function GraphFooter({ graph }: GraphFooterProps): ReactElement {
           />
           <TooltipContent>{graph.root}</TooltipContent>
         </Tooltip>
-        <DropdownMenuContent aria-label="Switch graph" side="top" sideOffset={6}>
+        <DropdownMenuContent aria-label={t('sidebar.switchGraphAria')} side="top" sideOffset={6}>
           {recents.map((recent, index) => (
             <GraphMenuItem
               key={recent.root}
@@ -160,13 +165,15 @@ export function GraphFooter({ graph }: GraphFooterProps): ReactElement {
             className={MENU_ITEM_CLASS}
           >
             <LocateFixed aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{formatRevealLabel(platform, 'Graph')}</span>
+            <span className="min-w-0 flex-1 truncate">
+              {formatRevealLabel(platform, t('sidebar.graphSubject'), locale)}
+            </span>
           </DropdownMenuItem>
           {/* Graph switching re-roots every window; note windows hide it. */}
           {appWindow.isMainWindow() ? (
             <DropdownMenuItem onClick={() => void chooseGraph()} className={MENU_ITEM_CLASS}>
               <FolderOpen aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">Open Another Graph…</span>
+              <span className="min-w-0 flex-1 truncate">{t('sidebar.openAnotherGraph')}</span>
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
@@ -175,20 +182,20 @@ export function GraphFooter({ graph }: GraphFooterProps): ReactElement {
             className={MENU_ITEM_CLASS}
           >
             <Settings aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">Preferences</span>
+            <span className="min-w-0 flex-1 truncate">{t('sidebar.preferences')}</span>
             <ShortcutKeys binding={SETTINGS_BINDING} className="text-[10px]" />
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setAppsOpen(true)} className={MENU_ITEM_CLASS}>
             <PanelsTopLeft aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">Get Reflect Apps…</span>
+            <span className="min-w-0 flex-1 truncate">{t('sidebar.getReflectApps')}</span>
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => opener.openUrlSync('https://reflect.academy')}
             className={MENU_ITEM_CLASS}
           >
             <GraduationCap aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">Reflect Academy</span>
+            <span className="min-w-0 flex-1 truncate">{t('sidebar.reflectAcademy')}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -199,7 +206,7 @@ export function GraphFooter({ graph }: GraphFooterProps): ReactElement {
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Open settings"
+              aria-label={t('sidebar.openSettingsAria')}
               aria-current={settingsActive ? 'page' : undefined}
               onClick={() => commands.run('settings.open')}
               className={cn(
@@ -214,7 +221,7 @@ export function GraphFooter({ graph }: GraphFooterProps): ReactElement {
           }
         />
         <TooltipContent>
-          Settings <ShortcutKeys binding={SETTINGS_BINDING} />
+          {t('sidebar.settings')} <ShortcutKeys binding={SETTINGS_BINDING} />
         </TooltipContent>
       </Tooltip>
       <ReflectAppsDialog open={appsOpen} onOpenChange={setAppsOpen} finalFocus={graphTriggerRef} />

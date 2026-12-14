@@ -8,6 +8,7 @@ import {
   useClassicAccess,
   useClassicSignOut,
 } from '@/mobile/use-classic-access.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
@@ -41,6 +42,8 @@ export interface SubscriptionControls {
 }
 
 export function useSubscriptionControls(): SubscriptionControls {
+  const t = useT()
+  const locale = useLocale()
   const subscription = useActiveSubscription()
   const classicAccess = useClassicAccess()
   const classicSignOut = useClassicSignOut()
@@ -51,21 +54,26 @@ export function useSubscriptionControls(): SubscriptionControls {
 
   const planLabel =
     subscription.value === 'monthly'
-      ? 'Monthly'
+      ? t('mobile.paywall.monthly')
       : subscription.value === 'yearly'
-        ? 'Yearly'
+        ? t('mobile.paywall.yearly')
         : classicAccess.active && classicAccess.value !== null
-          ? `Reflect Classic, until ${formatFullDate(new Date(classicAccess.value.expiresAt), dateFormat)}`
+          ? t('mobile.sub.classicUntil', {
+              date: formatFullDate(new Date(classicAccess.value.expiresAt), dateFormat, locale),
+            })
           : subscription.isLoading || classicAccess.isLoading
-            ? 'Checking…'
-            : 'Not subscribed'
+            ? t('mobile.sub.checking')
+            : t('mobile.sub.notSubscribed')
 
   return {
     planLabel,
     canSubscribe: subscription.value === null && !classicAccess.active,
     canManage: subscription.value !== null,
-    classicAccount: classicAccess.value === null ? null : (classicAccess.value.email ?? 'Unknown'),
-    message: iap.restoreFeedback ?? iap.redeemFeedback ?? classicAccessMessage(classicAccess),
+    classicAccount:
+      classicAccess.value === null
+        ? null
+        : (classicAccess.value.email ?? t('mobile.settings.unknown')),
+    message: iap.restoreFeedback ?? iap.redeemFeedback ?? classicAccessMessage(classicAccess, t),
     restorePending: iap.restoreMutation.isPending,
     redeemPending: iap.redeemMutation.isPending,
     removeClassicVerificationPending: classicSignOut.isPending,

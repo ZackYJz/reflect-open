@@ -11,6 +11,7 @@ import {
 import { Switch } from '@/components/ui/switch.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import {
   useAiProvidersSetting,
   useDescribeAssets,
@@ -27,6 +28,7 @@ import { SettingsField } from './field.tsx'
  * operations status UI.
  */
 export function DescribeAssetsField(): ReactElement {
+  const t = useT()
   const graph = useGraphInfo()
   const aiProviders = useAiProvidersSetting()
   const describeAssets = useDescribeAssets()
@@ -48,16 +50,16 @@ export function DescribeAssetsField(): ReactElement {
 
   return (
     <SettingsField
-      legend="OCR assets"
-      description="Make text in images and PDFs searchable. Private notes are skipped."
+      legend={t('settings.search.ocr.legend')}
+      description={t('settings.search.ocr.description')}
     >
       <div className="mt-3 flex items-center gap-3">
         <Switch
-          aria-label="OCR new assets automatically"
+          aria-label={t('settings.search.ocr.autoToggle')}
           checked={describeAssets}
           onCheckedChange={(checked) => settingsService.update({ describeAssets: checked })}
         />
-        <span className="text-xs text-text-muted">OCR new assets automatically</span>
+        <span className="text-xs text-text-muted">{t('settings.search.ocr.autoToggle')}</span>
       </div>
       <div className="mt-3 flex flex-col items-start">
         <Button
@@ -68,10 +70,12 @@ export function DescribeAssetsField(): ReactElement {
           onClick={() => setConfirming(true)}
           className="text-text-secondary"
         >
-          {backfill.pending ? 'Scanning…' : 'Scan existing files'}
+          {backfill.pending
+            ? t('settings.search.ocr.scanning')
+            : t('settings.search.ocr.scanExisting')}
         </Button>
         {!hasProvider ? (
-          <p className="mt-2 text-xs text-text-muted">Add an AI provider to enable this.</p>
+          <p className="mt-2 text-xs text-text-muted">{t('settings.search.ocr.needProvider')}</p>
         ) : null}
       </div>
       {confirming ? (
@@ -83,18 +87,15 @@ export function DescribeAssetsField(): ReactElement {
         >
           <DialogContent showCloseButton={false} className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Scan existing files?</DialogTitle>
-              <DialogDescription>
-                Images and PDFs in non-private notes will be sent to your AI provider so their text
-                can appear in search. Assets that already have OCR are skipped.
-              </DialogDescription>
+              <DialogTitle>{t('settings.search.ocr.confirmTitle')}</DialogTitle>
+              <DialogDescription>{t('settings.search.ocr.confirmDesc')}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="button" size="sm" onClick={runBackfill}>
-                Scan existing files
+                {t('settings.search.ocr.scanExisting')}
               </Button>
             </DialogFooter>
           </DialogContent>

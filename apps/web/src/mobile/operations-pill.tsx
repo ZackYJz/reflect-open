@@ -1,8 +1,10 @@
 import type { ReactElement } from 'react'
 import { isShallowEqual } from '@ocavue/utils'
 import type { Operation } from '@reflect/core'
+import { localizeOperationLabel, localizeOperationMessage } from '@/i18n/operations.ts'
 import { useSelector } from '@/lib/use-store.ts'
 import { cn } from '@/lib/utils.ts'
+import { useLocale } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
 function selectAttention(operations: readonly Operation[]): Operation[] {
@@ -17,6 +19,7 @@ function selectAttention(operations: readonly Operation[]): Operation[] {
  * expires failures; a tap dismisses early. Running operations stay invisible.
  */
 export function MobileOperationsPills(): ReactElement | null {
+  const locale = useLocale()
   const { operations } = useAppServices()
   const attention = useSelector(operations, selectAttention, isShallowEqual)
 
@@ -42,9 +45,12 @@ export function MobileOperationsPills(): ReactElement | null {
             )}
           />
           <span className="truncate">
-            {operation.label}
+            {localizeOperationLabel(operation.label, locale)}
             {operation.message !== null ? (
-              <span className="font-normal text-text-muted"> — {operation.message}</span>
+              <span className="font-normal text-text-muted">
+                {' '}
+                — {localizeOperationMessage(operation.message, locale)}
+              </span>
             ) : null}
           </span>
         </button>

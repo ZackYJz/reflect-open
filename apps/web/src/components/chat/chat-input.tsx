@@ -33,6 +33,7 @@ import {
   useHasChatTurns,
 } from '@/providers/chat-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { ChatHistoryMenu } from './chat-history-menu.tsx'
 
 const NEW_CHAT_BINDING = APP_COMMANDS['chat.new'].keybinding
@@ -47,6 +48,7 @@ const NEW_CHAT_BINDING = APP_COMMANDS['chat.new'].keybinding
  * conversations; "New chat" appears once there's a conversation to leave.
  */
 export function ChatInput(): ReactElement {
+  const t = useT()
   const hasTurns = useHasChatTurns()
   const status = useChatStatus()
   const { providers, modelOptions, activeModel } = useChatModels()
@@ -97,7 +99,7 @@ export function ChatInput(): ReactElement {
                 </AttachmentMedia>
                 <AttachmentActions className="!top-0 !right-0 -translate-y-1/2 translate-x-1/2">
                   <AttachmentAction
-                    aria-label={`Remove ${attachment.name}`}
+                    aria-label={t('chat.removeAttachmentAria', { name: attachment.name })}
                     className="size-4 rounded-full border border-border bg-surface p-0 text-text-muted hover:text-text"
                     onClick={() => removeAttachment(attachment.id)}
                   >
@@ -132,8 +134,8 @@ export function ChatInput(): ReactElement {
             event.preventDefault()
             void attachImages(files)
           }}
-          placeholder="Ask about your notes…"
-          aria-label="Chat message"
+          placeholder={t('chat.placeholder')}
+          aria-label={t('chat.inputAria')}
           rows={2}
           autoFocus
           /* Opts out of the global :focus-visible outline (styles/index.css);
@@ -156,11 +158,11 @@ export function ChatInput(): ReactElement {
             }}
           >
             <SelectTrigger
-              aria-label="Model"
+              aria-label={t('chat.modelAria')}
               size="sm"
               className="w-auto max-w-64 border-none bg-transparent text-xs text-text-muted shadow-none"
             >
-              <SelectValue placeholder="Choose a model" />
+              <SelectValue placeholder={t('chat.chooseModelPlaceholder')} />
             </SelectTrigger>
             <SelectContent>
               {groups.map((group) => (
@@ -179,10 +181,10 @@ export function ChatInput(): ReactElement {
             <button
               type="button"
               className="truncate text-xs text-text-muted underline-offset-2 hover:text-text hover:underline"
-              title="Manage usage"
+              title={t('chat.manageUsage')}
               onClick={() => opener.openUrlSync(CHATGPT_MANAGE_USAGE_URL)}
             >
-              Using ChatGPT plan
+              {t('chat.usingChatGptPlan')}
             </button>
           ) : null}
           <div className="flex-1" />
@@ -193,23 +195,23 @@ export function ChatInput(): ReactElement {
                 render={
                   <Button variant="ghost" size="sm" onClick={newChat}>
                     <Plus aria-hidden data-icon="inline-start" />
-                    New chat
+                    {t('chat.newChat')}
                   </Button>
                 }
               />
               <TooltipContent side="top">
-                New chat <ShortcutKeys binding={NEW_CHAT_BINDING} />
+                {t('chat.newChat')} <ShortcutKeys binding={NEW_CHAT_BINDING} />
               </TooltipContent>
             </Tooltip>
           ) : null}
           {streaming ? (
-            <Button size="icon-sm" aria-label="Stop" onClick={stop}>
+            <Button size="icon-sm" aria-label={t('chat.stopAria')} onClick={stop}>
               <Square aria-hidden className="size-3 fill-current" />
             </Button>
           ) : (
             <Button
               size="icon-sm"
-              aria-label="Send"
+              aria-label={t('chat.sendAria')}
               disabled={empty || activeModel === null}
               onClick={submit}
             >

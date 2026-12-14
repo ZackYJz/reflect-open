@@ -13,8 +13,15 @@ import {
   type Day,
 } from 'date-fns'
 import { UTCDate, utc } from '@date-fns/utc'
+import { zhCN } from 'date-fns/locale'
 
 export { startOfDay, addDays }
+
+export type DateLocale = 'en' | 'zh-CN'
+
+function dateFnsLocaleOption(locale: DateLocale) {
+  return locale === 'zh-CN' ? { locale: zhCN } : undefined
+}
 
 /**
  * Calendar math on ISO `YYYY-MM-DD` dates and `YYYY-MM` year-months. Daily
@@ -120,8 +127,16 @@ export function getYearMonthsOfYear(year: number): string[] {
  * Format `date` with a date-fns pattern, such as `MMMM yyyy`. A string is an
  * ISO date and renders its calendar day in any time zone.
  */
-export function formatDate(date: Date | string, pattern: string): string {
-  return format(typeof date === 'string' ? parseUtcDate(date) : date, pattern)
+export function formatDate(
+  date: Date | string,
+  pattern: string,
+  locale: DateLocale = 'en',
+): string {
+  return format(
+    typeof date === 'string' ? parseUtcDate(date) : date,
+    pattern,
+    dateFnsLocaleOption(locale),
+  )
 }
 
 /** Parse `value` with a date-fns pattern, or `null` when it names no real moment. */
@@ -131,6 +146,6 @@ export function parseDate(value: string, pattern: string): Date | null {
 }
 
 /** How long ago `epochMs` was, in words: `about 2 hours ago`. */
-export function formatTimeAgo(epochMs: number): string {
-  return formatDistanceToNow(epochMs, { addSuffix: true })
+export function formatTimeAgo(epochMs: number, locale: DateLocale = 'en'): string {
+  return formatDistanceToNow(epochMs, { addSuffix: true, ...dateFnsLocaleOption(locale) })
 }

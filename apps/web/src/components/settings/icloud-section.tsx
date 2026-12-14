@@ -18,7 +18,9 @@ import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useICloudStall } from '@/hooks/use-icloud-stall.ts'
 import { queryKeys } from '@/lib/query-client.ts'
 import { useSelector } from '@/lib/use-store.ts'
+import type { WebTranslator } from '@/i18n/messages.ts'
 import { useGraphActions, useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useGitSyncActions, useGitSyncStore } from '@/providers/sync-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
@@ -28,10 +30,10 @@ function selectGitSyncConnected(state: GitSyncState): boolean {
   return state.phase === 'connected'
 }
 
-function pendingNotesLine(count: number): string {
+function pendingNotesLine(count: number, t: WebTranslator): string {
   return count === 1
-    ? '1 note is still downloading from iCloud.'
-    : `${count} notes are still downloading from iCloud.`
+    ? t('settings.sync.icloud.pendingOne')
+    : t('settings.sync.icloud.pendingMany', { count: String(count) })
 }
 
 /**
@@ -46,6 +48,7 @@ function pendingNotesLine(count: number): string {
  * storage in onboarding.
  */
 export function IcloudSettingsField(): ReactElement | null {
+  const t = useT()
   const graph = useGraphInfo()
   const { openRecent } = useGraphActions()
   const gitSyncConnected = useSelector(useGitSyncStore(), selectGitSyncConnected)
@@ -101,28 +104,25 @@ export function IcloudSettingsField(): ReactElement | null {
   return (
     <>
       <SettingsField
-        legend="iCloud Drive"
+        legend={t('settings.sync.icloud.legend')}
         description={
           hosted
-            ? 'This graph lives in iCloud Drive. Edits sync to your other devices, and the app merges concurrent edits where possible.'
+            ? t('settings.sync.icloud.descHosted')
             : status?.available === true
-              ? 'Copy this graph into iCloud Drive to sync it with your other devices.'
-              : 'iCloud Drive isn’t reachable from this app — sign in to iCloud, or use a build with iCloud enabled.'
+              ? t('settings.sync.icloud.descAvailable')
+              : t('settings.sync.icloud.descUnavailable')
         }
       >
         {hosted && pendingNotes.data !== undefined && pendingNotes.data > 0 ? (
-          <p className="mt-3 text-xs text-text-muted">{pendingNotesLine(pendingNotes.data)}</p>
+          <p className="mt-3 text-xs text-text-muted">{pendingNotesLine(pendingNotes.data, t)}</p>
         ) : null}
         {stall !== null ? (
           <InlineAlert className="mt-3">
-            <p className="font-medium">Keep notes on this Mac</p>
-            <p className="mt-1">
-              Some notes have been waiting to download from iCloud. To keep every note on this Mac,
-              Control-click the graph folder in Finder and choose Keep Downloaded.
-            </p>
+            <p className="font-medium">{t('settings.sync.icloud.stallTitle')}</p>
+            <p className="mt-1">{t('settings.sync.icloud.stallBody')}</p>
             <div className="mt-2 flex justify-end gap-2">
               <Button size="xs" variant="outline" onClick={() => stall.confirm()}>
-                I’ve Set This Up
+                {t('settings.sync.icloud.stallConfirm')}
               </Button>
               <Button
                 size="xs"
@@ -133,7 +133,7 @@ export function IcloudSettingsField(): ReactElement | null {
                   })
                 }}
               >
-                Reveal Graph in Finder
+                {t('settings.sync.icloud.revealFinder')}
               </Button>
             </div>
           </InlineAlert>
@@ -147,15 +147,15 @@ export function IcloudSettingsField(): ReactElement | null {
               <DialogTrigger
                 render={
                   <Button size="xs" variant="outline" disabled={status?.available !== true}>
-                    Move graph to iCloud…
+                    {t('settings.sync.icloud.moveButton')}
                   </Button>
                 }
               />
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Move this graph to iCloud Drive?</DialogTitle>
+                  <DialogTitle>{t('settings.sync.icloud.moveTitle')}</DialogTitle>
                   <DialogDescription>
-                    {`Your notes are copied into iCloud Drive and the graph reopens there. The current folder stays on disk, untouched, as a recovery copy.${gitSyncConnected ? ' GitHub sync is disconnected from the recovery copy; you can reconnect GitHub sync after the iCloud graph opens.' : ''}`}
+                    {`${t('settings.sync.icloud.moveDesc')}${gitSyncConnected ? t('settings.sync.icloud.moveDescGitExtra') : ''}`}
                   </DialogDescription>
                 </DialogHeader>
                 {/* A failure before the copy lands keeps the dialog open; show it here too. */}
@@ -164,12 +164,14 @@ export function IcloudSettingsField(): ReactElement | null {
                   <DialogClose
                     render={
                       <Button variant="ghost" disabled={move.pending}>
-                        Cancel
+                        {t('common.cancel')}
                       </Button>
                     }
                   />
                   <Button disabled={move.pending} onClick={() => void move.run(moveToICloud)}>
-                    {move.pending ? 'Moving…' : 'Move to iCloud'}
+                    {move.pending
+                      ? t('settings.sync.icloud.moving')
+                      : t('settings.sync.icloud.moveAction')}
                   </Button>
                 </DialogFooter>
               </DialogContent>

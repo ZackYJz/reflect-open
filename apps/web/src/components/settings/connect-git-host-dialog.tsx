@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
 import { useConnectGitHostForm } from '@/hooks/use-connect-git-host-form.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ConnectGitHostDialogProps {
   /**
@@ -31,6 +32,7 @@ export function ConnectGitHostDialog({
   remoteUrl,
   onClose,
 }: ConnectGitHostDialogProps): ReactElement {
+  const t = useT()
   const { form, submit } = useConnectGitHostForm({ remoteUrl, onDone: onClose })
   const pending = form.formState.isSubmitting
   const updating = remoteUrl !== undefined
@@ -46,7 +48,9 @@ export function ConnectGitHostDialog({
     >
       <DialogContent showCloseButton={!pending} className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>{updating ? 'Update sign-in' : 'Other host'}</DialogTitle>
+          <DialogTitle>
+            {updating ? t('settings.sync.host.updateTitle') : t('settings.sync.host.otherTitle')}
+          </DialogTitle>
         </DialogHeader>
         <FormProvider {...form}>
           <ConnectGitHostFields
@@ -57,18 +61,18 @@ export function ConnectGitHostDialog({
                 <DialogClose
                   render={
                     <Button type="button" variant="ghost" size="sm" disabled={pending}>
-                      Cancel
+                      {t('common.cancel')}
                     </Button>
                   }
                 />
                 <Button type="submit" size="sm" disabled={!canSubmit}>
                   {updating
                     ? pending
-                      ? 'Updating…'
-                      : 'Update sign-in'
+                      ? t('common.updating')
+                      : t('settings.sync.host.updateTitle')
                     : pending
-                      ? 'Connecting…'
-                      : 'Connect'}
+                      ? t('common.connecting')
+                      : t('common.connect')}
                 </Button>
               </DialogFooter>
             )}

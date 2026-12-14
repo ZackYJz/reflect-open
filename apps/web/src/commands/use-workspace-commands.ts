@@ -1,6 +1,7 @@
 import type { AppCommandId } from '@reflect/app'
 import { usePalette } from '@/components/command-palette/palette-provider.tsx'
 import { useAudioMemo } from '@/providers/audio-memo-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { checkForUpdates } from '@/components/update-toasts.ts'
 import { useToastController } from '@/lib/use-toasts.ts'
 import { useNoteFindActions } from '@/providers/note-find-provider.tsx'
@@ -27,6 +28,7 @@ const SHORTCUTS_SHOW: readonly AppCommandId[] = ['shortcuts.show']
  * keyboard. Mount once inside the router and the workspace providers.
  */
 export function useWorkspaceCommands(): void {
+  const t = useT()
   const { graphSession, noteCreation, indexQuery, settings, semanticSearch, indexLifecycle } =
     useCoreServices()
   const app = useAppServices()
@@ -108,7 +110,7 @@ export function useWorkspaceCommands(): void {
   useCommandHandler('whatsNew.show', () => app.whatsNew.setOverride(true))
   useCommandHandler(
     'update.check',
-    app.update.supported ? () => checkForUpdates(app.update, toastController) : undefined,
+    app.update.supported ? () => checkForUpdates(app.update, toastController, t) : undefined,
   )
   useCommandHandler('shortcuts.show', () => (shortcutsOpen ? closeShortcuts() : openShortcuts()))
   // The local model downloads only on the user's request: EmbeddingsSync

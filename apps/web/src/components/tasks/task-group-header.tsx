@@ -4,6 +4,7 @@ import type { InsertTaskTarget, TaskGroup } from '@reflect/core'
 import type { ModClickEvent } from '@/hooks/use-note-link-navigation.ts'
 import { addTargetForGroup, taskGroupHeaderStyle } from '@/lib/tasks/task-group-presentation.tsx'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface TaskGroupHeaderProps {
   group: TaskGroup
@@ -38,9 +39,18 @@ export function TaskGroupHeader({
   onOpenNote,
   className,
 }: TaskGroupHeaderProps): ReactElement {
+  const t = useT()
   const { notePath } = group
   const { icon, colorClass } = taskGroupHeaderStyle(group)
   const addTarget = addTargetForGroup(group, today)
+  const groupLabel =
+    group.kind === 'current'
+      ? t('tasks.group.current')
+      : group.kind === 'overdue'
+        ? t('tasks.group.overdue')
+        : group.kind === 'upcoming'
+          ? t('tasks.group.upcoming')
+          : group.label
 
   return (
     // `bg-surface-canvas` is opaque, so rows do not show through the translucent
@@ -51,7 +61,7 @@ export function TaskGroupHeader({
           {icon}
           {/* The pin icon alone is invisible to screen readers (aria-hidden). */}
           {group.kind === 'note' && group.tasks[0]?.isPinned ? (
-            <span className="sr-only">Pinned:</span>
+            <span className="sr-only">{t('tasks.group.pinnedSr')}</span>
           ) : null}
           {group.kind === 'note' && notePath !== null ? (
             <button
@@ -59,23 +69,25 @@ export function TaskGroupHeader({
               onClick={(event) => onOpenNote(notePath, event)}
               className="truncate hover:underline focus-visible:underline focus-visible:outline-none"
             >
-              {group.label}
+              {groupLabel}
             </button>
           ) : (
-            <span className="truncate">{group.label}</span>
+            <span className="truncate">{groupLabel}</span>
           )}
         </h2>
         <span className="text-xs text-text-muted">{group.tasks.length}</span>
         {addTarget !== null ? (
           <button
             type="button"
-            aria-label={`Add a task to ${group.kind === 'current' ? 'today' : group.label}`}
+            aria-label={t('tasks.group.addTaskTo', {
+              target: group.kind === 'current' ? t('tasks.group.todayTarget') : groupLabel,
+            })}
             onClick={() => onAdd(addTarget)}
             className="ml-auto flex h-full -mr-4 min-w-11 @lg:mr-0 flex-none items-center justify-center gap-1 text-xs font-medium text-text-muted transition-colors hover:text-text focus-visible:text-text focus-visible:outline-none"
           >
             <Plus aria-hidden className="size-4" />
             {/* The label shows only where the header is wide enough for it. */}
-            <span className="hidden @lg:inline">Add</span>
+            <span className="hidden @lg:inline">{t('common.add')}</span>
           </button>
         ) : null}
       </div>

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Button } from '@/components/ui/button.tsx'
 import { useFailedAudioMemos } from '@/hooks/use-failed-audio-memos.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { SettingsField } from './field.tsx'
 
 /**
@@ -8,6 +9,7 @@ import { SettingsField } from './field.tsx'
  * when there are none.
  */
 export function FailedTranscriptionsField(): ReactElement | null {
+  const t = useT()
   const { memos, retryingMemo, retry } = useFailedAudioMemos()
 
   if (memos.length === 0) {
@@ -16,8 +18,8 @@ export function FailedTranscriptionsField(): ReactElement | null {
 
   return (
     <SettingsField
-      legend="Failed transcriptions"
-      description="Audio memos that could not be transcribed. The recordings are kept."
+      legend={t('settings.audio.failed.legend')}
+      description={t('settings.audio.failed.description')}
     >
       <ul className="mt-3 flex flex-col gap-2">
         {memos.map((memo) => (
@@ -28,17 +30,17 @@ export function FailedTranscriptionsField(): ReactElement | null {
                 className="mt-0.5 truncate text-xs text-text-muted"
                 title={memo.message ?? undefined}
               >
-                {memo.message ?? 'Retrying automatically'}
+                {memo.message ?? t('settings.audio.failed.autoRetry')}
               </p>
             </div>
             <Button
               size="xs"
               variant="secondary"
-              aria-label={`Retry ${memo.title}`}
+              aria-label={t('settings.audio.failed.retryAria', { title: memo.title })}
               disabled={retryingMemo !== null}
               onClick={() => retry(memo)}
             >
-              {retryingMemo?.base === memo.base ? 'Retrying…' : 'Retry'}
+              {retryingMemo?.base === memo.base ? t('common.retrying') : t('common.retry')}
             </Button>
           </li>
         ))}

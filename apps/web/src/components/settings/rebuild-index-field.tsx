@@ -3,6 +3,7 @@ import { InlineAlert } from '@/components/inline-alert.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useIndexGeneration } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { SettingsField } from './field.tsx'
 
@@ -15,14 +16,15 @@ import { SettingsField } from './field.tsx'
  * with the palette command.
  */
 export function RebuildIndexField(): ReactElement {
+  const t = useT()
   const indexGeneration = useIndexGeneration()
   const { indexLifecycle } = useCoreServices()
   const rebuild = useAsyncAction()
 
   return (
     <SettingsField
-      legend="Rebuild index"
-      description="Reflect keeps a local index of your notes to power search and links. If results ever look stale or incomplete, rebuild it — your notes are never changed."
+      legend={t('settings.search.rebuild.legend')}
+      description={t('settings.search.rebuild.description')}
     >
       <div className="mt-3 flex justify-start">
         <Button
@@ -33,7 +35,9 @@ export function RebuildIndexField(): ReactElement {
           onClick={() => void rebuild.run(() => indexLifecycle.rebuildVisibly())}
           className="text-text-secondary"
         >
-          {rebuild.pending ? 'Rebuilding…' : 'Rebuild index'}
+          {rebuild.pending
+            ? t('settings.search.rebuild.pending')
+            : t('settings.search.rebuild.action')}
         </Button>
       </div>
       {rebuild.error !== null ? (

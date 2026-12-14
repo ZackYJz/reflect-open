@@ -16,6 +16,7 @@ import {
   DATE_FORMATS,
   formatFullDate,
 } from '@reflect/core'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import {
   useDateFormat,
   useSettingsService,
@@ -35,17 +36,6 @@ interface WeekStartOption {
   label: string
 }
 
-const TIME_FORMAT_OPTIONS: TimeFormatOption[] = [
-  { value: '12h', label: '12-hour' },
-  { value: '24h', label: '24-hour' },
-]
-
-const WEEK_START_OPTIONS: WeekStartOption[] = [
-  { value: 'sunday', label: 'Sunday' },
-  { value: 'monday', label: 'Monday' },
-  { value: 'saturday', label: 'Saturday' },
-]
-
 // The options demonstrate themselves: each shows today's date in its format,
 // so the day/month order is visible rather than described.
 /**
@@ -55,37 +45,50 @@ const WEEK_START_OPTIONS: WeekStartOption[] = [
  * timestamps or daily-note keys.
  */
 export function DateTimeSection(): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const dateFormat = useDateFormat()
   const weekStartDay = useWeekStartDay()
   const timeFormat = useTimeFormat()
   const settingsService = useSettingsService()
   const [today] = useState(() => new Date())
 
+  const timeFormatOptions: TimeFormatOption[] = [
+    { value: '12h', label: t('settings.dateTime.timeFormat.12h') },
+    { value: '24h', label: t('settings.dateTime.timeFormat.24h') },
+  ]
+
+  const weekStartOptions: WeekStartOption[] = [
+    { value: 'sunday', label: t('settings.dateTime.weekStart.sunday') },
+    { value: 'monday', label: t('settings.dateTime.weekStart.monday') },
+    { value: 'saturday', label: t('settings.dateTime.weekStart.saturday') },
+  ]
+
   return (
     <SettingsSection id="date-time">
       <SettingsField
-        legend="Date format"
-        description="The style for dates shown throughout Reflect, including daily note titles."
+        legend={t('settings.dateTime.dateFormat.legend')}
+        description={t('settings.dateTime.dateFormat.description')}
       >
         <div className="mt-3">
           <Select
             value={dateFormat}
             items={DATE_FORMATS.map((value) => ({
               value,
-              label: formatFullDate(today, value),
+              label: formatFullDate(today, value, locale),
             }))}
             onValueChange={(value) => {
               return settingsService.update({ dateFormat: dateFormatSchema.parse(value) })
             }}
           >
-            <SelectTrigger aria-label="Date format" className="w-44">
+            <SelectTrigger aria-label={t('settings.dateTime.dateFormat.legend')} className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 {DATE_FORMATS.map((value) => (
                   <SelectItem key={value} value={value}>
-                    {formatFullDate(today, value)}
+                    {formatFullDate(today, value, locale)}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -93,21 +96,24 @@ export function DateTimeSection(): ReactElement {
           </Select>
         </div>
       </SettingsField>
-      <SettingsField legend="Start week on" description="The first day shown in calendars.">
+      <SettingsField
+        legend={t('settings.dateTime.weekStart.legend')}
+        description={t('settings.dateTime.weekStart.description')}
+      >
         <div className="mt-3">
           <Select
             value={weekStartDay}
-            items={WEEK_START_OPTIONS}
+            items={weekStartOptions}
             onValueChange={(value) => {
               settingsService.update({ weekStartDay: weekStartDaySchema.parse(value) })
             }}
           >
-            <SelectTrigger aria-label="Start week on" className="w-36">
+            <SelectTrigger aria-label={t('settings.dateTime.weekStart.legend')} className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {WEEK_START_OPTIONS.map(({ value, label }) => (
+                {weekStartOptions.map(({ value, label }) => (
                   <SelectItem key={value} value={value}>
                     {label}
                   </SelectItem>
@@ -118,23 +124,23 @@ export function DateTimeSection(): ReactElement {
         </div>
       </SettingsField>
       <SettingsField
-        legend="Time format"
-        description="How times are shown throughout Reflect — 8:22pm or 20:22."
+        legend={t('settings.dateTime.timeFormat.legend')}
+        description={t('settings.dateTime.timeFormat.description')}
       >
         <div className="mt-3">
           <Select
             value={timeFormat}
-            items={TIME_FORMAT_OPTIONS}
+            items={timeFormatOptions}
             onValueChange={(value) => {
               return settingsService.update({ timeFormat: timeFormatSchema.parse(value) })
             }}
           >
-            <SelectTrigger aria-label="Time format" className="w-36">
+            <SelectTrigger aria-label={t('settings.dateTime.timeFormat.legend')} className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {TIME_FORMAT_OPTIONS.map(({ value, label }) => (
+                {timeFormatOptions.map(({ value, label }) => (
                   <SelectItem key={value} value={value}>
                     {label}
                   </SelectItem>

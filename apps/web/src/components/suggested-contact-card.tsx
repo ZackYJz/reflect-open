@@ -8,6 +8,7 @@ import { useSuggestedContact } from '@/hooks/use-suggested-contact.ts'
 import { queryKeys } from '@/lib/query-client.ts'
 import { cn } from '@/lib/utils.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 interface SuggestedContactCardProps {
@@ -31,6 +32,7 @@ export function SuggestedContactCard({
   path,
   className,
 }: SuggestedContactCardProps): ReactElement | null {
+  const t = useT()
   const graph = useGraphInfo()
   const queryClient = useQueryClient()
   const { contactSuggestions } = useCoreServices()
@@ -58,7 +60,7 @@ export function SuggestedContactCard({
 
   return (
     <div
-      aria-label="Suggested contact"
+      aria-label={t('context.contact.aria')}
       className={cn(
         'mb-4 flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5 shadow-sm',
         className,
@@ -83,14 +85,14 @@ export function SuggestedContactCard({
         disabled={resolveAction.pending}
         onClick={() => void resolve(() => contactSuggestions.ignore(path, contact))}
       >
-        Ignore
+        {t('context.contact.ignore')}
       </Button>
       <Button
         size="xs"
         disabled={resolveAction.pending}
         onClick={() => void resolve(() => contactSuggestions.addToNote(path, contact))}
       >
-        Add
+        {t('common.add')}
       </Button>
     </div>
   )

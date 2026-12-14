@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactElement } from 'react'
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog.tsx'
 import { Button } from '@/components/ui/button.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 /**
@@ -9,6 +10,7 @@ import { useCoreServices } from '@/services/services-provider.tsx'
  * this touches no graph.
  */
 export function GithubSignOutRow(): ReactElement {
+  const t = useT()
   const { githubAuth } = useCoreServices()
   const [open, setOpen] = useState(false)
   const signOut = useCallback(() => githubAuth.clear(), [githubAuth])
@@ -19,17 +21,17 @@ export function GithubSignOutRow(): ReactElement {
       <Button
         variant="outline"
         size="sm"
-        title="Removes the GitHub token from this machine"
+        title={t('settings.accounts.github.signOutTooltip')}
         onClick={() => setOpen(true)}
       >
-        Sign out of GitHub…
+        {t('settings.accounts.github.signOutButton')}
       </Button>
       {open ? (
         <ConfirmActionDialog
-          title="Sign out of GitHub?"
-          description="This removes the GitHub token from this machine. Every graph that syncs with a GitHub repository stops until you sign in again, and notes can no longer be shared as gists."
-          confirmLabel="Sign out"
-          pendingLabel="Signing out…"
+          title={t('settings.accounts.github.signOutTitle')}
+          description={t('settings.accounts.github.signOutDesc')}
+          confirmLabel={t('common.signOut')}
+          pendingLabel={t('common.signingOut')}
           variant="destructive"
           onConfirm={signOut}
           onClose={close}

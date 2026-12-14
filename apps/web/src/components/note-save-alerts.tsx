@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { InlineAlert } from '@/components/inline-alert.tsx'
 import type { AssetSaveError } from '@reflect/core'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface NoteSaveAlertsProps {
   saveError: string | null
@@ -11,17 +12,23 @@ export function NoteSaveAlerts({
   saveError,
   assetSaveError = null,
 }: NoteSaveAlertsProps): ReactElement {
+  const t = useT()
   return (
     <>
       {saveError !== null ? (
         <InlineAlert tone="error" className="mb-4">
-          Saving failed: {saveError}. Your edits are kept in the editor and the next successful save
-          will persist them.
+          {t('note.saveFailed', { error: saveError })}
         </InlineAlert>
       ) : null}
       {assetSaveError !== null ? (
         <InlineAlert tone="error" className="mb-4">
-          {`Couldn’t save the ${assetSaveError.kind === 'image' ? 'pasted image' : 'file'}: ${assetSaveError.message}. It was not added to the note.`}
+          {t('note.assetSaveFailed', {
+            kind:
+              assetSaveError.kind === 'image'
+                ? t('note.assetKind.image')
+                : t('note.assetKind.file'),
+            message: assetSaveError.message,
+          })}
         </InlineAlert>
       ) : null}
     </>

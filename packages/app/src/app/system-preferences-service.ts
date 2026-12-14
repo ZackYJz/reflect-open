@@ -1,18 +1,26 @@
-import { deriveStore, type Store, type Unlisten } from '@reflect/core'
+import {
+  deriveStore,
+  normalizeSystemLocale,
+  type AppLocale,
+  type Store,
+  type Unlisten,
+} from '@reflect/core'
 import { noop } from '@ocavue/utils'
 
 export type ColorScheme = 'light' | 'dark'
 
 /**
- * The webview's reduced-motion and color-scheme preferences, live.
+ * The webview's reduced-motion, color-scheme, and language preferences, live.
  */
 export interface SystemPreferencesService {
   readonly reducedMotion: Store<boolean>
   readonly colorScheme: Store<ColorScheme>
+  readonly language: Store<AppLocale>
 }
 
 export interface PlatformMedia {
   readonly matchMedia?: (query: string) => MediaQueryList
+  readonly navigatorLanguage?: () => string | undefined
 }
 
 export interface SystemPreferencesServiceDeps {
@@ -53,9 +61,31 @@ function createMediaQueryStore(media: PlatformMedia | undefined, query: string):
   }
 }
 
+function createSystemLanguageStore(media: PlatformMedia | undefined): Store<AppLocale> {
+  return {
+    get: (): AppLocale => {
+      const tag = media?.navigatorLanguage
+        ? media.navigatorLanguage()
+        : typeof globalThis.navigator !== 'undefined'
+          ? globalThis.navigator.language
+          : undefined
+      return normalizeSystemLocale(tag)
+    },
+    subscribe: (listener: VoidFunction): Unlisten => {
+      if (typeof globalThis.addEventListener !== 'function') {
+        return noop
+      }
+      const controller = new AbortController()
+      globalThis.addEventListener('languagechange', listener, { signal: controller.signal })
+      return () => controller.abort()
+    },
+  }
+}
+
 class SystemPreferencesServiceImpl implements SystemPreferencesService {
   readonly reducedMotion: Store<boolean>
   readonly colorScheme: Store<ColorScheme>
+  readonly language: Store<AppLocale>
 
   constructor(deps: SystemPreferencesServiceDeps) {
     const { media } = deps
@@ -63,6 +93,7 @@ class SystemPreferencesServiceImpl implements SystemPreferencesService {
     this.colorScheme = deriveStore(createMediaQueryStore(media, DARK_QUERY), (dark) => {
       return dark ? 'dark' : 'light'
     })
+    this.language = createSystemLanguageStore(media)
   }
 }
 

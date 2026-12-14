@@ -5,6 +5,8 @@ import type { ChromeMenuItem } from '@/mobile/chrome/screen-chrome.ts'
 import { useNoteRowState } from '@/hooks/use-note-row.ts'
 import { usePinnedNotes } from '@/hooks/use-pinned-notes.ts'
 import { shareNote } from '@/mobile/share.ts'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 export const NOTE_DELETE_FAILED = 'Could not delete the note'
@@ -17,6 +19,14 @@ export const NOTE_DELETE_CONFIRM: MenuConfirm = {
   message:
     'It moves to the graph’s trash and disappears from your notes. You can recover it on desktop.',
   action: 'Delete',
+}
+
+export function noteDeleteConfirm(t: WebTranslator): MenuConfirm {
+  return {
+    title: t('mobile.note.deleteTitle'),
+    message: t('mobile.note.deleteMessage'),
+    action: t('common.delete'),
+  }
 }
 
 /**
@@ -35,16 +45,17 @@ export interface NoteActions {
  * `runAction` runs Delete at once; the Delete item carries its confirmation.
  */
 export function useNoteActions(path: string, onDeleted: () => void): NoteActions {
+  const t = useT()
   const { noteActions, logger } = useCoreServices()
   const { share: shareService } = useAppServices()
   const isPinned = usePinnedNotes().some((note) => note.path === path)
   const { row: noteRow, settled: privacyReady } = useNoteRowState(path)
   const isPrivate = noteRow?.isPrivate ?? false
   const privacyActionLabel = !privacyReady
-    ? 'Loading Privacy…'
+    ? t('mobile.note.loadingPrivacy')
     : isPrivate
-      ? 'Unlock Note'
-      : 'Lock Note'
+      ? t('mobile.note.unlockNote')
+      : t('mobile.note.lockNote')
   // Set while a delete runs, so a second confirm waits.
   const deletingRef = useRef(false)
 
@@ -73,7 +84,7 @@ export function useNoteActions(path: string, onDeleted: () => void): NoteActions
         } catch (cause) {
           deletingRef.current = false
           logger.error('delete failed:', errorMessage(cause))
-          throw new Error(NOTE_DELETE_FAILED, { cause })
+          throw new Error(t('mobile.note.deleteFailed'), { cause })
         }
         onDeleted()
         return
@@ -88,9 +99,32 @@ export function useNoteActions(path: string, onDeleted: () => void): NoteActions
       privacyActionLabel,
       canShare: 'share' in navigator,
       canDelete: canTrashNote(path),
+      labels: {
+        pin: t('mobile.note.pin'),
+        unpin: t('mobile.note.unpin'),
+        share: t('mobile.note.share'),
+        delete: t('common.delete'),
+        deleteConfirm: noteDeleteConfirm(t),
+      },
     }),
     runAction,
   }
+}
+
+export interface NoteActionLabels {
+  pin: string
+  unpin: string
+  share: string
+  delete: string
+  deleteConfirm: MenuConfirm
+}
+
+const DEFAULT_NOTE_ACTION_LABELS: NoteActionLabels = {
+  pin: 'Pin',
+  unpin: 'Unpin',
+  share: 'Share',
+  delete: 'Delete',
+  deleteConfirm: NOTE_DELETE_CONFIRM,
 }
 
 /**
@@ -104,6 +138,7 @@ export function noteActionItems({
   privacyActionLabel,
   canShare,
   canDelete,
+  labels = DEFAULT_NOTE_ACTION_LABELS,
 }: {
   isPinned: boolean
   isPrivate: boolean
@@ -111,12 +146,13 @@ export function noteActionItems({
   privacyActionLabel: string
   canShare: boolean
   canDelete: boolean
+  labels?: NoteActionLabels
 }): ChromeMenuItem[] {
   const items: ChromeMenuItem[] = [
     {
       type: 'action',
       id: 'pin',
-      title: isPinned ? 'Unpin' : 'Pin',
+      title: isPinned ? labels.unpin : labels.pin,
       icon: isPinned ? 'pin-off' : 'pin',
       destructive: false,
     },
@@ -131,7 +167,13 @@ export function noteActionItems({
   ]
   // The Android WebView has no Web Share API.
   if (canShare) {
-    items.push({ type: 'action', id: 'share', title: 'Share', icon: 'share', destructive: false })
+    items.push({
+      type: 'action',
+      id: 'share',
+      title: labels.share,
+      icon: 'share',
+      destructive: false,
+    })
   }
   if (!canDelete) {
     return items
@@ -144,10 +186,10 @@ export function noteActionItems({
         {
           type: 'action',
           id: 'delete',
-          title: 'Delete',
+          title: labels.delete,
           icon: 'trash',
           destructive: true,
-          confirm: NOTE_DELETE_CONFIRM,
+          confirm: labels.deleteConfirm,
         },
       ],
     },

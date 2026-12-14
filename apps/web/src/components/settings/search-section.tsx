@@ -2,11 +2,11 @@ import type { ReactElement, ReactNode } from 'react'
 import { Sparkles } from 'lucide-react'
 import { InlineAlert } from '@/components/inline-alert.tsx'
 import {
-  SEMANTIC_SEARCH_DESCRIPTION,
   semanticSearchStatusLabel,
   useSemanticSearchControls,
   type SemanticSearchPhase,
 } from '@/lib/use-semantic-search-controls.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { DescribeAssetsField } from './describe-assets-field.tsx'
 import { SettingsField } from './field.tsx'
 import { RebuildIndexField } from './rebuild-index-field.tsx'
@@ -28,11 +28,12 @@ function progressOf(phase: SemanticSearchPhase): number | null {
 }
 
 function ProgressBar({ phase }: { phase: SemanticSearchPhase }): ReactElement {
+  const t = useT()
   const fraction = progressOf(phase)
   return (
     <div
       role="progressbar"
-      aria-label="Semantic search progress"
+      aria-label={t('settings.search.semantic.progressAria')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={fraction !== null ? Math.round(fraction * 100) : undefined}
@@ -57,13 +58,14 @@ function ProgressBar({ phase }: { phase: SemanticSearchPhase }): ReactElement {
  * bar.
  */
 export function SearchSection(): ReactElement {
+  const t = useT()
   const { phase, enable, disable, retry, downloadNow } = useSemanticSearchControls()
 
   let control: ReactNode
   switch (phase.kind) {
     case 'unsupported':
       control = (
-        <p className="text-xs text-text-muted">Semantic search is not available on this device.</p>
+        <p className="text-xs text-text-muted">{t('settings.search.semantic.unsupported')}</p>
       )
       break
     case 'off':
@@ -74,20 +76,22 @@ export function SearchSection(): ReactElement {
           className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1.5 text-xs font-medium text-text-on-brand shadow-sm transition-colors duration-100 hover:bg-accent-hover"
         >
           <Sparkles aria-hidden strokeWidth={1.75} className="size-3.5" />
-          Enable semantic search
+          {t('settings.search.semantic.enable')}
         </button>
       )
       break
     case 'failed':
       control = (
         <div>
-          <InlineAlert tone="error">Couldn’t load the model: {phase.message}</InlineAlert>
+          <InlineAlert tone="error">
+            {t('settings.search.semantic.loadError', { message: phase.message })}
+          </InlineAlert>
           <div className="mt-2 flex items-center gap-2">
             <button type="button" onClick={retry} className={BUTTON_CLASS}>
-              Try again
+              {t('common.tryAgain')}
             </button>
             <button type="button" onClick={disable} className={BUTTON_CLASS}>
-              Disable
+              {t('common.disable')}
             </button>
           </div>
         </div>
@@ -100,22 +104,24 @@ export function SearchSection(): ReactElement {
             {phase.kind === 'ready' ? (
               <span className="flex items-center gap-2 text-xs text-text-muted">
                 <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />
-                {semanticSearchStatusLabel(phase)}
+                {semanticSearchStatusLabel(phase, t)}
               </span>
             ) : (
               <>
                 {phase.kind === 'waiting' ? null : <ProgressBar phase={phase} />}
-                <p className="mt-1.5 text-xs text-text-muted">{semanticSearchStatusLabel(phase)}</p>
+                <p className="mt-1.5 text-xs text-text-muted">
+                  {semanticSearchStatusLabel(phase, t)}
+                </p>
               </>
             )}
           </div>
           {phase.kind === 'waiting' ? (
             <button type="button" onClick={downloadNow} className={BUTTON_CLASS}>
-              Download Now
+              {t('settings.search.semantic.downloadNow')}
             </button>
           ) : null}
           <button type="button" onClick={disable} className={BUTTON_CLASS}>
-            Disable
+            {t('common.disable')}
           </button>
         </div>
       )
@@ -123,7 +129,10 @@ export function SearchSection(): ReactElement {
 
   return (
     <SettingsSection id="search">
-      <SettingsField legend="Semantic search" description={SEMANTIC_SEARCH_DESCRIPTION}>
+      <SettingsField
+        legend={t('settings.search.semantic.legend')}
+        description={t('settings.search.semantic.description')}
+      >
         <div className="mt-3">{control}</div>
       </SettingsField>
       <DescribeAssetsField />

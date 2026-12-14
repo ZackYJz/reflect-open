@@ -4,6 +4,7 @@ import {
   formatMonthDay,
   parseSearchQuery,
   type DateFormat,
+  type AppLocale,
   type FilteredSearchOptions,
   type ParsedSearchQuery,
   type UpdatedFilter,
@@ -182,20 +183,25 @@ export function updatedRangeFilter(
   fromIso: string,
   toIso: string,
   dateFormat: DateFormat,
+  locale: AppLocale = 'en',
 ): UpdatedFilter | null {
   const from = fromIso === '' ? null : fromIso
   const to = toIso === '' ? null : toIso
   if (from === null && to === null) {
     return null
   }
-  const dayLabel = (iso: string): string => formatMonthDay(iso, dateFormat)
+  const dayLabel = (iso: string): string => formatMonthDay(iso, dateFormat, locale)
   const label =
     from !== null && to !== null
       ? `${dayLabel(from)} – ${dayLabel(to)}`
       : from !== null
-        ? `Since ${dayLabel(from)}`
+        ? locale === 'zh-CN'
+          ? `自 ${dayLabel(from)} 起`
+          : `Since ${dayLabel(from)}`
         : // The empty-both case returned above, so `to` is set here.
-          `Until ${dayLabel(to!)}`
+          locale === 'zh-CN'
+          ? `截至 ${dayLabel(to!)}`
+          : `Until ${dayLabel(to!)}`
   return {
     label,
     afterMs: from === null ? null : parseIsoDate(from).getTime(),

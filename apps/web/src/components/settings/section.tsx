@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
+import { useT } from '@/providers/language-provider.tsx'
 import { settingsSectionDomId, settingsSectionTitle, type SettingsSectionId } from './sections.ts'
 
 interface SettingsSectionProps {
@@ -16,7 +17,8 @@ interface SettingsSectionProps {
  * registered in the sections registry so the navigator can list and target it.
  */
 export function SettingsSection({ id, children }: SettingsSectionProps): ReactElement {
-  const title = settingsSectionTitle(id)
+  const t = useT()
+  const title = settingsSectionTitle(id, t)
   return (
     <section id={settingsSectionDomId(id)} aria-label={title} className="mt-8 first:mt-0">
       <h2 className="px-1 text-[13px] font-semibold text-text">{title}</h2>

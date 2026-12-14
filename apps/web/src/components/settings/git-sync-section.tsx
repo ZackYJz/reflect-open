@@ -16,6 +16,7 @@ import { SettingsField } from '@/components/settings/field.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useGitSyncActions, useGitSyncState } from '@/providers/sync-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
@@ -33,17 +34,19 @@ function GitSyncStatusLine({
 }: {
   state: Extract<GitSyncState, { phase: 'connected' }>
 }): ReactElement {
+  const t = useT()
   switch (state.status.state) {
     case 'idle':
-      return <span>Up to date</span>
+      return <span>{t('settings.sync.git.upToDate')}</span>
     case 'waiting':
       return (
         <span>
-          Syncs in <CountdownText until={state.status.until} />
+          {t('settings.sync.git.syncsInPrefix')}
+          <CountdownText until={state.status.until} />
         </span>
       )
     case 'syncing':
-      return <span>Syncing…</span>
+      return <span>{t('settings.sync.git.syncing')}</span>
     case 'offline':
       return <span>{state.status.message}</span>
     case 'error':
@@ -54,8 +57,8 @@ function GitSyncStatusLine({
       return (
         <span>
           {state.status.errorKind === 'auth' && state.remote.kind === 'github'
-            ? 'Sync failed: GitHub rejected the sign-in. Sign in again under Accounts.'
-            : `Sync failed: ${state.status.message}`}
+            ? t('settings.sync.git.authFailedGithub')
+            : t('settings.sync.git.syncFailed', { message: state.status.message })}
         </span>
       )
   }
@@ -71,6 +74,8 @@ function githubRepoBrowserUrl(repo: GithubRepoRef): string {
  * product language, sync on demand, and stop.
  */
 export function GitSyncSettingsField(): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const state = useGitSyncState()
   const { disconnectGraph, syncNow } = useGitSyncActions()
   const graph = useGraphInfo()
@@ -108,7 +113,7 @@ export function GitSyncSettingsField(): ReactElement {
       })
       .catch(() => {
         if (openRepoAttemptRef.current === attempt) {
-          setOpenError(`Couldn’t open the browser — visit ${url} yourself.`)
+          setOpenError(t('settings.sync.git.openBrowserError', { url }))
         }
       })
   }
@@ -117,37 +122,37 @@ export function GitSyncSettingsField(): ReactElement {
     <Button
       variant="ghost"
       size="sm"
-      title="This graph stops syncing; its history and your sign-ins stay"
+      title={t('settings.sync.git.stopTitle')}
       disabled={action.pending}
       onClick={() => void action.run(disconnectGraph)}
     >
-      Stop syncing
+      {t('settings.sync.git.stopSyncing')}
     </Button>
   )
 
   return (
     <>
       <SettingsField
-        legend="Git repository"
+        legend={t('settings.sync.git.legend')}
         description={
           state.phase === 'connected' && !state.isPrimaryChannel
-            ? 'Syncs this graph’s history to the repository five minutes after iCloud and your edits go quiet.'
+            ? t('settings.sync.git.descSecondary')
             : state.phase === 'connected'
-              ? 'Syncs this graph with your other devices and keeps its history.'
+              ? t('settings.sync.git.descPrimary')
               : hosted
-                ? 'This graph syncs through iCloud Drive. A repository adds a history that updates after five quiet minutes.'
-                : 'Sync this graph with your other devices through a Git repository, and keep its history.'
+                ? t('settings.sync.git.descHosted')
+                : t('settings.sync.git.descDisconnected')
         }
       >
         <div className="mt-3 flex flex-col gap-2">
           {state.phase === 'loading' ? (
-            <p className="text-xs text-text-muted">Checking the repository…</p>
+            <p className="text-xs text-text-muted">{t('settings.sync.git.checking')}</p>
           ) : null}
 
           {state.phase === 'disconnected' ? (
             <div>
               <Button size="sm" onClick={() => setDialog({ kind: 'choose' })}>
-                Connect a repository…
+                {t('settings.sync.git.connectButton')}
               </Button>
             </div>
           ) : null}
@@ -155,17 +160,21 @@ export function GitSyncSettingsField(): ReactElement {
           {state.phase === 'needsCredential' ? (
             <>
               <p className="text-sm text-text">
-                <span className="font-medium">{remoteLabel(state.remote, state.remoteUrl)}</span>
-                <span className="ml-2 text-xs text-text-muted">Sign-in needed</span>
+                <span className="font-medium">
+                  {remoteLabel(state.remote, state.remoteUrl, locale)}
+                </span>
+                <span className="ml-2 text-xs text-text-muted">
+                  {t('settings.sync.git.signInNeeded')}
+                </span>
               </p>
-              <p className="text-xs text-text-muted">{signInNeededText(state.remote)}</p>
+              <p className="text-xs text-text-muted">{signInNeededText(state.remote, locale)}</p>
               <div className="flex flex-wrap gap-2">
                 {canAddSignIn ? (
                   <Button
                     size="sm"
                     onClick={() => setDialog({ kind: 'host', remoteUrl: state.remoteUrl })}
                   >
-                    Add sign-in…
+                    {t('settings.sync.git.addSignIn')}
                   </Button>
                 ) : null}
                 {stopButton}
@@ -176,7 +185,9 @@ export function GitSyncSettingsField(): ReactElement {
           {state.phase === 'connected' ? (
             <>
               <p className="text-sm text-text">
-                <span className="font-medium">{remoteLabel(state.remote, state.remoteUrl)}</span>
+                <span className="font-medium">
+                  {remoteLabel(state.remote, state.remoteUrl, locale)}
+                </span>
                 <span className="ml-2 text-xs text-text-muted">
                   <GitSyncStatusLine state={state} />
                 </span>
@@ -189,19 +200,19 @@ export function GitSyncSettingsField(): ReactElement {
                   size="sm"
                   disabled={state.status.state === 'syncing' || action.pending}
                   title={
-                    state.isPrimaryChannel
-                      ? undefined
-                      : 'Saves the history now; the repository updates after five quiet minutes'
+                    state.isPrimaryChannel ? undefined : t('settings.sync.git.saveHistoryTitle')
                   }
                   onClick={() => void action.run(syncNow)}
                 >
-                  {state.isPrimaryChannel ? 'Sync now' : 'Save history now'}
+                  {state.isPrimaryChannel
+                    ? t('settings.sync.git.syncNow')
+                    : t('settings.sync.git.saveHistoryNow')}
                 </Button>
                 {stopButton}
                 {repo !== null ? (
                   <Button variant="ghost" size="sm" onClick={openGithubRepo}>
                     <ExternalLink aria-hidden />
-                    Open on GitHub
+                    {t('settings.sync.git.openOnGithub')}
                   </Button>
                 ) : null}
                 {state.remote.kind === 'https' &&
@@ -212,7 +223,7 @@ export function GitSyncSettingsField(): ReactElement {
                     size="sm"
                     onClick={() => setDialog({ kind: 'host', remoteUrl: state.remoteUrl })}
                   >
-                    Update sign-in…
+                    {t('settings.sync.git.updateSignIn')}
                   </Button>
                 ) : null}
               </div>

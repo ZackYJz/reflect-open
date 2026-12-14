@@ -1,5 +1,6 @@
 import type { ContextMenuAction, ContextMenuSeparator } from '@reflect/app'
 import { canTrashNote } from '@reflect/core'
+import { defaultEnTranslator, type WebTranslator } from '@/i18n/messages.ts'
 
 export type NoteMenuId =
   | 'open'
@@ -35,29 +36,34 @@ function action(id: NoteMenuId, title: string): NoteMenuAction {
 export function getNoteMenuItems(
   notes: readonly NoteMenuTarget[],
   options: NoteMenuOptions,
+  t: WebTranslator = defaultEnTranslator,
 ): NoteMenuItem[] {
   const allNotes = options.surface === 'allNotes'
   const single = notes.length === 1
   const { isPrivate } = options
   const groups = [
     [
-      allNotes && single && action('open', 'Open'),
-      single && action('open-in-new-window', 'Open in New Window'),
+      allNotes && single && action('open', t('noteMenu.open')),
+      single && action('open-in-new-window', t('noteMenu.openInNewWindow')),
     ],
     [
       notes.some((note) => !note.isPinned)
-        ? action('pin', single ? 'Pin Note' : 'Pin Notes')
-        : action('unpin', single ? 'Unpin Note' : 'Unpin Notes'),
+        ? action('pin', single ? t('noteMenu.pinOne') : t('noteMenu.pinMany'))
+        : action('unpin', single ? t('noteMenu.unpinOne') : t('noteMenu.unpinMany')),
       single &&
         isPrivate !== undefined &&
-        action('toggle-private', isPrivate ? 'Unlock Note' : 'Lock Note'),
+        action('toggle-private', isPrivate ? t('noteMenu.unlock') : t('noteMenu.lock')),
     ],
     [
-      single && action('copy-deep-link', 'Copy Link'),
-      single && action('copy-path', 'Copy File Path'),
-      single && action('reveal', 'Reveal in Finder'),
+      single && action('copy-deep-link', t('noteMenu.copyLink')),
+      single && action('copy-path', t('noteMenu.copyFilePath')),
+      single && action('reveal', t('noteMenu.revealFinder')),
     ],
-    [allNotes && notes.some((note) => canTrashNote(note.path)) && action('trash', 'Move to Trash')],
+    [
+      allNotes &&
+        notes.some((note) => canTrashNote(note.path)) &&
+        action('trash', t('noteMenu.moveToTrash')),
+    ],
   ]
   return groups
     .map((group) => group.filter((item): item is NoteMenuAction => item !== false))

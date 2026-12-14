@@ -6,6 +6,7 @@ import { Drawer, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { createChatConversationsQueryOptions } from '@/lib/query-options.ts'
 import { useActiveConversationId, useChatActions } from '@/providers/chat-provider.tsx'
 import { useGraphInfo, useIndexGeneration } from '@/providers/graph-provider.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 interface ChatHistoryDrawerProps {
@@ -19,6 +20,8 @@ interface ChatHistoryDrawerProps {
  * hover), and deleting the active conversation starts a fresh chat.
  */
 export function ChatHistoryDrawer({ open, onOpenChange }: ChatHistoryDrawerProps): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const graph = useGraphInfo()
   const indexGeneration = useIndexGeneration()
   const { chatHistory } = useCoreServices()
@@ -35,11 +38,13 @@ export function ChatHistoryDrawer({ open, onOpenChange }: ChatHistoryDrawerProps
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Chat history">
-        <DrawerTitle>History</DrawerTitle>
+      <DrawerContent aria-label={t('mobile.chat.history')}>
+        <DrawerTitle>{t('mobile.chat.historyTitle')}</DrawerTitle>
         <div className="max-h-[60dvh] overflow-y-auto px-4 pb-8 pt-4">
           {conversations === undefined || conversations.length === 0 ? (
-            <p className="py-6 text-center text-sm text-text-muted">No past chats</p>
+            <p className="py-6 text-center text-sm text-text-muted">
+              {t('mobile.chat.noPastChats')}
+            </p>
           ) : (
             <ul className="overflow-hidden rounded-xl bg-surface">
               {conversations.map((conversation) => {
@@ -61,7 +66,7 @@ export function ChatHistoryDrawer({ open, onOpenChange }: ChatHistoryDrawerProps
                     >
                       <span className="min-w-0 flex-1 truncate text-sm">{conversation.title}</span>
                       <span className="shrink-0 text-xs text-text-muted">
-                        {formatTimeAgo(conversation.updatedMs)}
+                        {formatTimeAgo(conversation.updatedMs, locale)}
                       </span>
                     </button>
                     {current ? (
@@ -71,7 +76,7 @@ export function ChatHistoryDrawer({ open, onOpenChange }: ChatHistoryDrawerProps
                     ) : (
                       <button
                         type="button"
-                        aria-label={`Delete “${conversation.title}”`}
+                        aria-label={t('mobile.chat.deleteChatAria', { title: conversation.title })}
                         className="flex size-10 shrink-0 items-center justify-center text-text-muted"
                         onClick={() => void deleteConversation(conversation.id)}
                       >

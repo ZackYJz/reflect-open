@@ -12,6 +12,7 @@ import {
 import { createChatConversationsQueryOptions } from '@/lib/query-options.ts'
 import { useActiveConversationId, useChatActions } from '@/providers/chat-provider.tsx'
 import { useGraphInfo, useIndexGeneration } from '@/providers/graph-provider.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 /**
@@ -21,6 +22,8 @@ import { useCoreServices } from '@/services/services-provider.tsx'
  * save and delete, so the list updates while a new conversation streams.
  */
 export function ChatHistoryMenu(): ReactElement | null {
+  const locale = useLocale()
+  const t = useT()
   const graph = useGraphInfo()
   const indexGeneration = useIndexGeneration()
   const { chatHistory } = useCoreServices()
@@ -43,13 +46,13 @@ export function ChatHistoryMenu(): ReactElement | null {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon-sm" aria-label="Chat history">
+          <Button variant="ghost" size="icon-sm" aria-label={t('chat.historyAria')}>
             <History aria-hidden />
           </Button>
         }
       />
       <DropdownMenuContent
-        aria-label="Chat history"
+        aria-label={t('chat.historyAria')}
         side="top"
         align="end"
         sideOffset={6}
@@ -57,7 +60,7 @@ export function ChatHistoryMenu(): ReactElement | null {
       >
         {conversations === undefined || conversations.length === 0 ? (
           <DropdownMenuItem disabled className="px-2 py-1.5 text-[13px] text-text-muted">
-            No past chats
+            {t('chat.noPastChats')}
           </DropdownMenuItem>
         ) : (
           conversations.map((conversation) => {
@@ -74,14 +77,14 @@ export function ChatHistoryMenu(): ReactElement | null {
               >
                 <span className="min-w-0 flex-1 truncate">{conversation.title}</span>
                 <span className="shrink-0 text-xs text-text-muted">
-                  {formatTimeAgo(conversation.updatedMs)}
+                  {formatTimeAgo(conversation.updatedMs, locale)}
                 </span>
                 {current ? (
                   <Check aria-hidden className="size-3.5 shrink-0 text-accent" />
                 ) : (
                   <button
                     type="button"
-                    aria-label={`Delete “${conversation.title}”`}
+                    aria-label={t('chat.deleteChatAria', { title: conversation.title })}
                     onClick={(event) => {
                       event.stopPropagation()
                       void deleteConversation(conversation.id)

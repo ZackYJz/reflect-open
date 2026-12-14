@@ -17,6 +17,7 @@ import { linkOpacityToScroll } from '@/lib/scroll-linked-opacity.ts'
 import { watchScrollSettle } from '@/lib/scroll-settle.ts'
 import { cn } from '@/lib/utils.ts'
 import { useChromeModal } from '@/mobile/chrome/chrome-renderer.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import './scroll-drawer.css'
 
 /**
@@ -181,7 +182,7 @@ function DrawerSheet({
         <div ref={slideRef} className="scroll-drawer-slide">
           <div className="scroll-drawer-panel flex min-h-0 flex-1 flex-col rounded-t-xl bg-popover text-sm text-popover-foreground inset-ring-1 inset-ring-foreground/10 select-text safe pb-above-keyboard px-safe">
             <div aria-hidden className="mx-auto my-1 h-1 w-10 shrink-0 rounded-full bg-border" />
-            <DialogPrimitive.Close className="sr-only">Close</DialogPrimitive.Close>
+            <ScrollDrawerCloseLabel />
             {children}
           </div>
           {/* The mouse drags the sheet only from its top edge (the grab
@@ -196,6 +197,11 @@ function DrawerSheet({
 /**
  * The drawer's heading. It names the dialog.
  */
+function ScrollDrawerCloseLabel(): ReactElement {
+  const t = useT()
+  return <DialogPrimitive.Close className="sr-only">{t('common.close')}</DialogPrimitive.Close>
+}
+
 export function DrawerTitle({ className, ...props }: DialogPrimitive.Title.Props): ReactElement {
   return (
     <DialogPrimitive.Title

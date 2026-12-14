@@ -11,6 +11,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
+import type { WebMessageKey } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ReflectAppsDialogProps {
   readonly open: boolean
@@ -19,28 +21,28 @@ interface ReflectAppsDialogProps {
 }
 
 interface ReflectApp {
-  readonly name: string
-  readonly platform: string
-  readonly description: string
-  readonly action: string
+  readonly nameKey: WebMessageKey
+  readonly platformKey: WebMessageKey
+  readonly descriptionKey: WebMessageKey
+  readonly actionKey: WebMessageKey
   readonly url: string
   readonly icon: LucideIcon
 }
 
 const REFLECT_APPS: readonly ReflectApp[] = [
   {
-    name: 'Reflect for iOS',
-    platform: 'iPhone & iPad',
-    description: 'Capture ideas and revisit your notes, wherever you are.',
-    action: 'Get iOS app',
+    nameKey: 'apps.ios.name',
+    platformKey: 'apps.ios.platform',
+    descriptionKey: 'apps.ios.description',
+    actionKey: 'apps.ios.action',
     url: 'https://apps.apple.com/us/app/reflect-open/id6787385615',
     icon: Smartphone,
   },
   {
-    name: 'Reflect Capture',
-    platform: 'Browser extension',
-    description: 'Send pages, highlights, and links to your daily note.',
-    action: 'Get Chrome extension',
+    nameKey: 'apps.capture.name',
+    platformKey: 'apps.capture.platform',
+    descriptionKey: 'apps.capture.description',
+    actionKey: 'apps.capture.action',
     url: 'https://chromewebstore.google.com/detail/reflect-capture/ccabifmooehighoonjeiololjfofkhkd',
     icon: Globe,
   },
@@ -54,6 +56,7 @@ export function ReflectAppsDialog({
   onOpenChange,
   finalFocus,
 }: ReflectAppsDialogProps): ReactElement {
+  const t = useT()
   const { opener } = useAppServices()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -80,16 +83,16 @@ export function ReflectAppsDialog({
             }
           >
             <X aria-hidden strokeWidth={1.75} />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('common.close')}</span>
           </DialogClose>
         </div>
         <div className="p-6 pb-5">
           <DialogHeader className="gap-2">
             <DialogTitle className="text-2xl leading-tight tracking-tight text-balance">
-              Take Reflect with you
+              {t('apps.title')}
             </DialogTitle>
             <DialogDescription className="leading-relaxed text-pretty text-text-secondary">
-              Take notes on the go. Capture articles and save links.
+              {t('apps.subtitle')}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -99,19 +102,19 @@ export function ReflectAppsDialog({
                   <span className="flex size-8 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-text">
                     <app.icon aria-hidden className="size-4" strokeWidth={1.75} />
                   </span>
-                  {app.platform}
+                  {t(app.platformKey)}
                 </div>
                 <h3 className="text-base font-medium tracking-tight text-balance text-text">
-                  {app.name}
+                  {t(app.nameKey)}
                 </h3>
                 <p className="mt-1.5 mb-4 flex-1 text-xs leading-relaxed text-pretty text-text-secondary">
-                  {app.description}
+                  {t(app.descriptionKey)}
                 </p>
                 <Button
                   className="relative h-9 w-full justify-between gap-2 bg-accent pr-2.5 pl-3 text-xs text-text-on-brand transition-[background-color,color,box-shadow,border-color,translate] duration-150 ease-out after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 hover:bg-accent-hover sm:after:h-10 motion-reduce:transition-none motion-reduce:active:not-aria-[haspopup]:translate-y-0"
                   onClick={() => opener.openUrlSync(app.url)}
                 >
-                  {app.action}
+                  {t(app.actionKey)}
                   <ArrowUpRight aria-hidden className="size-3.5" strokeWidth={1.75} />
                 </Button>
               </section>

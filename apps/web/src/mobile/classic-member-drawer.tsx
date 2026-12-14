@@ -1,8 +1,7 @@
 import type { ReactElement } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
-
-const TITLE = 'Reflect Classic member?'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface ClassicMemberDrawerProps {
   open: boolean
@@ -20,25 +19,27 @@ export function ClassicMemberDrawer({
   onSignIn,
   onWebClaim,
 }: ClassicMemberDrawerProps): ReactElement {
+  const t = useT()
+  const title = t('mobile.paywall.classicAccount')
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label={TITLE}>
-        <DrawerTitle>{TITLE}</DrawerTitle>
+      <DrawerContent aria-label={title}>
+        <DrawerTitle>{title}</DrawerTitle>
         <DrawerBody className="gap-3 px-5">
           <Option
-            title="Sign in here"
-            badge="Recommended"
-            detail="Instant. Renews while you stay subscribed."
+            title={t('mobile.classic.signInHere')}
+            badge={t('mobile.classic.recommended')}
+            detail={t('mobile.classic.signInDetail')}
             recommended
             onPress={onSignIn}
           />
           <Option
-            title="Get an offer code on the web"
-            detail="Redeem it in the App Store. One year."
+            title={t('mobile.classic.webClaimTitle')}
+            detail={t('mobile.classic.webClaimDetail')}
             onPress={onWebClaim}
           />
           <p className="text-center text-xs leading-5 text-text-muted">
-            Signing in only checks your subscription. Nothing is synced with Reflect Classic.
+            {t('mobile.classic.privacyNote')}
           </p>
         </DrawerBody>
       </DrawerContent>

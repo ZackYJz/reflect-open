@@ -10,6 +10,7 @@ import {
   useMobileStorageInfo,
   useMobileStorageResolving,
 } from '@/providers/use-mobile-graph-boot.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
 /**
@@ -37,6 +38,7 @@ type PendingChoice = string | null
  * out" only once the lookup finished.
  */
 export function MobileOnboardingScreen(): ReactElement {
+  const t = useT()
   const { mobileOnboarding } = useAppServices()
   const mobileStorageInfo = useMobileStorageInfo()
   const mobileStorageResolving = useMobileStorageResolving()
@@ -72,10 +74,10 @@ export function MobileOnboardingScreen(): ReactElement {
           </div>
           <div className="space-y-2">
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
-              Start with iCloud sync
+              {t('mobile.onboarding.title')}
             </h1>
             <p className="text-sm leading-6 text-text-secondary">
-              Keep your notes up to date across iPhone, iPad, and Mac with iCloud Drive.
+              {t('mobile.onboarding.subtitle')}
             </p>
           </div>
         </header>
@@ -116,7 +118,11 @@ export function MobileOnboardingScreen(): ReactElement {
               ) : (
                 <HardDrive aria-hidden strokeWidth={1.75} />
               )}
-              <span>{pendingChoice === 'local' ? 'Setting up…' : 'Or, use this device only'}</span>
+              <span>
+                {pendingChoice === 'local'
+                  ? t('mobile.onboarding.settingUp')
+                  : t('mobile.onboarding.localButton')}
+              </span>
             </Button>
           </div>
         </div>
@@ -128,11 +134,12 @@ export function MobileOnboardingScreen(): ReactElement {
 }
 
 function IcloudUnavailableSection(): ReactElement {
+  const t = useT()
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-      <OnboardingIcloudHeader description="Turn on iCloud Drive to keep your notes synced between devices." />
+      <OnboardingIcloudHeader description={t('mobile.onboarding.icloudUnavailableDesc')} />
       <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-5 text-text-muted">
-        Sign in to iCloud on this device, then reopen Reflect.
+        {t('mobile.onboarding.icloudUnavailableHint')}
       </p>
     </section>
   )

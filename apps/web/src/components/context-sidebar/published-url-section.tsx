@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button.tsx'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx'
 import { useNoteRow } from '@/hooks/use-note-row.ts'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { SidebarSection } from './sidebar-section.tsx'
 
@@ -32,6 +33,7 @@ const COPY_RESET_MS = 1400
  * plus a compact copy affordance for sharing it again.
  */
 export function PublishedUrlSection({ path }: PublishedUrlSectionProps): ReactElement | null {
+  const t = useT()
   const services = useCoreServices()
   const app = useAppServices()
   const { clipboard, opener, operations } = app
@@ -86,7 +88,7 @@ export function PublishedUrlSection({ path }: PublishedUrlSectionProps): ReactEl
   const Icon = copyState === 'copied' ? Check : Copy
 
   return (
-    <SidebarSection storageKey="published-url" title="Published URL">
+    <SidebarSection storageKey="published-url" title={t('context.publishedUrl.title')}>
       <div className="flex items-center gap-1.5 px-3 py-1">
         <a
           href={url}
@@ -103,7 +105,7 @@ export function PublishedUrlSection({ path }: PublishedUrlSectionProps): ReactEl
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Copy published URL"
+                aria-label={t('context.publishedUrl.copyAria')}
                 onClick={() => void copyUrl()}
                 className="text-text-muted hover:text-text"
               >
@@ -112,7 +114,7 @@ export function PublishedUrlSection({ path }: PublishedUrlSectionProps): ReactEl
             }
           />
           <TooltipContent>
-            {copyState === 'copied' ? 'Copied' : 'Copy published URL'}
+            {copyState === 'copied' ? t('common.copied') : t('context.publishedUrl.copyAria')}
           </TooltipContent>
         </Tooltip>
         <Tooltip>
@@ -122,7 +124,7 @@ export function PublishedUrlSection({ path }: PublishedUrlSectionProps): ReactEl
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Update published gist"
+                aria-label={t('context.publishedUrl.updateAria')}
                 onClick={updateGist}
                 disabled={isUpdating}
                 className={cn(
@@ -135,7 +137,9 @@ export function PublishedUrlSection({ path }: PublishedUrlSectionProps): ReactEl
             }
           />
           <TooltipContent>
-            {row?.gistStale === true ? 'Update gist with latest note' : 'Update published gist'}
+            {row?.gistStale === true
+              ? t('context.publishedUrl.updateStale')
+              : t('context.publishedUrl.updateAria')}
           </TooltipContent>
         </Tooltip>
       </div>

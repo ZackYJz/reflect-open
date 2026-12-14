@@ -1,5 +1,10 @@
 import type { ReactElement } from 'react'
-import { TRANSCRIPTION_PROVIDERS, type AiProviderInfo } from '@reflect/core'
+import {
+  localizedAiProviderLabel,
+  TRANSCRIPTION_PROVIDERS,
+  type AiProviderInfo,
+} from '@reflect/core'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 import { PRIVACY_POLICY_URL } from '@/mobile/legal-urls.ts'
 
@@ -22,13 +27,16 @@ export function AiProviderConsent({
   consented,
   onConsentedChange,
 }: AiProviderConsentProps): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const { opener } = useAppServices()
+  const providerLabel = localizedAiProviderLabel(provider, locale)
   const sendsAudio = TRANSCRIBING_PROVIDER_IDS.includes(provider.id)
-  const audioUse = sendsAudio ? ', and audio memos send the recording audio for transcription' : ''
+  const audioUse = sendsAudio ? t('mobile.settings.ai.consentAudioSuffix') : ''
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-text-muted">
-        {`When you use AI features, Reflect sends data directly to ${provider.label} using this key: AI chat sends your messages and the notes the assistant reads${audioUse}. Nothing passes through a Reflect server, and notes you mark as private are never sent. `}
+        {t('mobile.settings.ai.consentDesc', { provider: providerLabel, audio: audioUse })}
         <button
           type="button"
           className="underline"
@@ -36,7 +44,7 @@ export function AiProviderConsent({
             opener.openUrlSync(PRIVACY_POLICY_URL)
           }}
         >
-          Privacy policy
+          {t('mobile.settings.privacyPolicy')}
         </button>
       </p>
       <label className="flex items-center gap-2 py-1">
@@ -47,7 +55,7 @@ export function AiProviderConsent({
           onChange={(event) => onConsentedChange(event.target.checked)}
         />
         <span className="text-sm text-text">
-          I understand this data will be sent to {provider.label}
+          {t('mobile.settings.ai.consentCheckbox', { provider: providerLabel })}
         </span>
       </label>
     </div>

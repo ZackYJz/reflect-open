@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { GithubAuthStep } from '@/components/settings/github-auth-step.tsx'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface GithubSignInDrawerProps {
   open: boolean
@@ -14,12 +15,13 @@ interface GithubSignInDrawerProps {
  * dismissed device flow stops polling.
  */
 export function GithubSignInDrawer({ open, onOpenChange }: GithubSignInDrawerProps): ReactElement {
+  const t = useT()
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Sign in to GitHub">
+      <DrawerContent aria-label={t('settings.accounts.github.signInTitle')}>
         {open ? (
           <>
-            <DrawerTitle>Sign in to GitHub</DrawerTitle>
+            <DrawerTitle>{t('settings.accounts.github.signInTitle')}</DrawerTitle>
             <DrawerBody>
               <GithubAuthStep onAuthed={() => onOpenChange(false)} />
             </DrawerBody>

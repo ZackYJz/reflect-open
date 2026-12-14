@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/dialog.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { useConnectGithubWizard } from '@/hooks/use-connect-github-wizard.ts'
+import type { WebMessageKey } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useMaybeGraphServices } from '@/services/services-provider.tsx'
 import type { ConnectGithubWizardDeps, ConnectWizardStep } from '@reflect/app'
 
@@ -27,11 +29,11 @@ interface ConnectGithubDialogProps {
   pollIntervalMs?: number
 }
 
-const STEP_DESCRIPTIONS: Record<ConnectWizardStep, string> = {
-  repo: 'Sync this graph through a private GitHub repository.',
-  auth: 'Sign in so Reflect can sync with it.',
-  finish: 'Connecting your repository…',
-  connected: 'Connected.',
+const STEP_DESCRIPTION_KEYS: Record<ConnectWizardStep, WebMessageKey> = {
+  repo: 'settings.sync.github.step.repo',
+  auth: 'settings.sync.github.step.auth',
+  finish: 'settings.sync.github.step.finish',
+  connected: 'settings.sync.github.step.connected',
 }
 
 /**
@@ -54,6 +56,7 @@ function ConnectGithubDialogContent({
 }: ConnectGithubDialogProps & {
   connector: ConnectGithubWizardDeps['connector']
 }): ReactElement {
+  const t = useT()
   const { state, wizard } = useConnectGithubWizard({
     connector,
     suggestedRepoName,
@@ -72,8 +75,8 @@ function ConnectGithubDialogContent({
     >
       <DialogContent showCloseButton={false} className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Connect GitHub</DialogTitle>
-          <DialogDescription>{STEP_DESCRIPTIONS[state.step]}</DialogDescription>
+          <DialogTitle>{t('settings.sync.github.title')}</DialogTitle>
+          <DialogDescription>{t(STEP_DESCRIPTION_KEYS[state.step])}</DialogDescription>
         </DialogHeader>
 
         {state.step === 'repo' ? (
@@ -86,7 +89,7 @@ function ConnectGithubDialogContent({
                   checked={state.mode === 'create'}
                   onChange={() => wizard.setMode('create')}
                 />
-                Create a new private repository
+                {t('settings.sync.github.createNew')}
               </label>
               {state.mode === 'create' ? (
                 <Input
@@ -94,7 +97,7 @@ function ConnectGithubDialogContent({
                   value={state.repoName}
                   onChange={(event) => wizard.setRepoName(event.target.value)}
                   className="ml-6 w-auto"
-                  aria-label="New repository name"
+                  aria-label={t('settings.sync.github.newNameAria')}
                 />
               ) : null}
               <label className="flex items-center gap-2 text-sm text-text">
@@ -104,7 +107,7 @@ function ConnectGithubDialogContent({
                   checked={state.mode === 'existing'}
                   onChange={() => wizard.setMode('existing')}
                 />
-                Use an existing repository
+                {t('settings.sync.github.useExisting')}
               </label>
               {state.mode === 'existing' ? (
                 <Input
@@ -113,12 +116,12 @@ function ConnectGithubDialogContent({
                   onChange={(event) => wizard.setExistingRepo(event.target.value)}
                   placeholder="owner/name"
                   className="ml-6 w-auto"
-                  aria-label="Existing repository"
+                  aria-label={t('settings.sync.github.existingAria')}
                 />
               ) : null}
             </div>
             <Button onClick={wizard.continueFromRepo} size="sm">
-              Continue
+              {t('common.continue')}
             </Button>
           </div>
         ) : null}

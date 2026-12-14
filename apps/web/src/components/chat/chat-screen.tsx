@@ -3,6 +3,7 @@ import { MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
 import { imageFilesFrom } from '@/lib/chat-attachments.ts'
 import { useChatActions, useChatProviders, useSyncChatRoute } from '@/providers/chat-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 import { ChatInput } from './chat-input.tsx'
 import { ChatTurnList } from './chat-turn-list.tsx'
@@ -18,6 +19,7 @@ import { ChatTurnList } from './chat-turn-list.tsx'
  * shouldn't be required, and queues them as the next message's attachments.
  */
 export function ChatScreen(): ReactElement {
+  const t = useT()
   const providers = useChatProviders()
   useSyncChatRoute()
   const { attachImages } = useChatActions()
@@ -28,13 +30,10 @@ export function ChatScreen(): ReactElement {
       <div className="flex h-full items-center justify-center px-6" data-testid="chat-screen">
         <div className="flex max-w-sm flex-col items-center text-center">
           <MessageSquare aria-hidden strokeWidth={1.5} className="size-8 text-text-muted" />
-          <h2 className="mt-4 text-lg font-semibold text-text">Chat with your notes</h2>
-          <p className="mt-2 text-sm text-text-muted">
-            Add an AI provider to start chatting. Reflect calls the provider directly with your own
-            key — it stays in the system keychain, and private notes are never sent.
-          </p>
+          <h2 className="mt-4 text-lg font-semibold text-text">{t('chat.emptyTitle')}</h2>
+          <p className="mt-2 text-sm text-text-muted">{t('chat.emptyBody')}</p>
           <Button className="mt-5" onClick={() => navigate({ kind: 'settings', page: 'main' })}>
-            Add an AI provider
+            {t('chat.emptyCta')}
           </Button>
         </div>
       </div>

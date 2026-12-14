@@ -25,6 +25,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from '@/mobile/scroll-drawer.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import './whats-new-drawer.css'
 
@@ -32,12 +33,27 @@ const ICON_CLASS = 'size-5 text-accent dark:text-accent-hover'
 
 const FEEDBACK_CHANNELS: readonly {
   channel: FeedbackChannel
-  label: string
+  labelKey: 'mobile.whatsNew.email' | null
+  staticLabel?: string
   icon: ReactElement
 }[] = [
-  { channel: 'discord', label: 'Discord', icon: <SiDiscord aria-hidden className={ICON_CLASS} /> },
-  { channel: 'github', label: 'GitHub', icon: <SiGithub aria-hidden className={ICON_CLASS} /> },
-  { channel: 'email', label: 'Email', icon: <Mail className={ICON_CLASS} strokeWidth={1.75} /> },
+  {
+    channel: 'discord',
+    labelKey: null,
+    staticLabel: 'Discord',
+    icon: <SiDiscord aria-hidden className={ICON_CLASS} />,
+  },
+  {
+    channel: 'github',
+    labelKey: null,
+    staticLabel: 'GitHub',
+    icon: <SiGithub aria-hidden className={ICON_CLASS} />,
+  },
+  {
+    channel: 'email',
+    labelKey: 'mobile.whatsNew.email',
+    icon: <Mail className={ICON_CLASS} strokeWidth={1.75} />,
+  },
 ]
 
 const PRIMARY_CLASS = 'h-12 w-full rounded-xl text-base font-semibold'
@@ -100,6 +116,7 @@ function WhatsNewPages({
   items: readonly WhatsNewItem[]
   onClose: () => void
 }): ReactElement {
+  const t = useT()
   const { review } = useAppServices()
   const { platform } = useCoreServices()
   const [page, setPage] = useState<'whatsNew' | 'review'>('whatsNew')
@@ -137,14 +154,16 @@ function WhatsNewPages({
             <div className={headerRise.className} style={headerRise.style}>
               <HeaderCard>
                 <p className="text-sm font-semibold text-accent dark:text-accent-hover">
-                  New in Reflect
+                  {t('mobile.whatsNew.newInReflect')}
                 </p>
                 <DrawerTitle className="mt-1.5 px-0 pt-0 text-2xl leading-tight font-semibold tracking-tight text-text">
-                  What’s new
+                  {t('mobile.whatsNew.title')}
                 </DrawerTitle>
                 <DrawerDescription className="mt-4">
                   <Badge variant="secondary" className="h-6 px-2.5 tabular-nums">
-                    Version {marketingVersion(platform.appVersion)}
+                    {t('mobile.whatsNew.version', {
+                      version: marketingVersion(platform.appVersion),
+                    })}
                   </Badge>
                 </DrawerDescription>
               </HeaderCard>
@@ -156,7 +175,7 @@ function WhatsNewPages({
               style={continueRise.style}
               onClick={() => void next()}
             >
-              Continue
+              {t('common.continue')}
             </Button>
           </DrawerBody>
         ) : (
@@ -168,11 +187,10 @@ function WhatsNewPages({
                 ))}
               </div>
               <DrawerTitle className="mt-3 px-0 pt-0 text-2xl leading-tight font-semibold tracking-tight text-text">
-                Enjoying Reflect?
+                {t('mobile.whatsNew.reviewTitle')}
               </DrawerTitle>
               <DrawerDescription className="mt-2 max-w-68 text-base/relaxed text-text-secondary">
-                We’re a small, independent team. Every App Store rating helps new people find
-                Reflect.
+                {t('mobile.whatsNew.reviewDesc')}
               </DrawerDescription>
             </HeaderCard>
             <Button
@@ -188,15 +206,17 @@ function WhatsNewPages({
               }}
             >
               <Star />
-              <span>{rated ? 'Write a review' : 'Rate Reflect'}</span>
+              <span>
+                {rated ? t('mobile.whatsNew.writeReview') : t('mobile.whatsNew.rateReflect')}
+              </span>
             </Button>
             <p className="mt-5 flex items-center gap-3 text-sm text-text-secondary">
               <span aria-hidden className="h-px flex-1 bg-border" />
-              Or tell us directly
+              {t('mobile.whatsNew.tellUsDirectly')}
               <span aria-hidden className="h-px flex-1 bg-border" />
             </p>
             <div className="mt-2.5 grid grid-cols-3 gap-2">
-              {FEEDBACK_CHANNELS.map(({ channel, label, icon }) => (
+              {FEEDBACK_CHANNELS.map(({ channel, labelKey, staticLabel, icon }) => (
                 <Button
                   key={channel}
                   variant="outline"
@@ -204,7 +224,7 @@ function WhatsNewPages({
                   onClick={() => review.sendFeedback(channel)}
                 >
                   {icon}
-                  {label}
+                  <span>{labelKey !== null ? t(labelKey) : staticLabel}</span>
                 </Button>
               ))}
             </div>
@@ -213,7 +233,7 @@ function WhatsNewPages({
               className="mt-3 h-11 self-center px-5 text-base text-text-secondary"
               onClick={onClose}
             >
-              Not now
+              {t('mobile.whatsNew.notNow')}
             </Button>
           </DrawerBody>
         )}

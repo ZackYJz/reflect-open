@@ -13,7 +13,8 @@ import {
 } from '@/components/ui/dropdown-menu.tsx'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx'
 import { useGraphColors } from '@/hooks/use-graph-colors.ts'
-import { DEFAULT_GRAPH_COLOR, GRAPH_COLOR_OPTIONS } from '@/lib/graph-colors.ts'
+import { DEFAULT_GRAPH_COLOR, localizedGraphColorOptions } from '@/lib/graph-colors.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface GraphMenuItemProps {
   graph: RecentGraph
@@ -31,24 +32,26 @@ export function GraphMenuItem({
   binding,
   onSelect,
 }: GraphMenuItemProps): ReactElement {
+  const t = useT()
   const { colorFor, setColor } = useGraphColors()
   const color = colorFor(graph.root) ?? DEFAULT_GRAPH_COLOR
+  const colorOptions = localizedGraphColorOptions(t)
 
   return (
     <div className="flex h-8 items-stretch">
       <DropdownMenuSub>
         <DropdownMenuSubTrigger
-          aria-label={`Change color for ${graph.name}`}
-          label={`Change color for ${graph.name}`}
+          aria-label={t('sidebar.changeColorAria', { name: graph.name })}
+          label={t('sidebar.changeColorAria', { name: graph.name })}
           openOnHover={false}
           showChevron={false}
           className="shrink-0 justify-center px-2 py-0"
         >
           <GraphSwatch color={color} className="size-3.5 rounded" />
         </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent aria-label={`Color for ${graph.name}`}>
+        <DropdownMenuSubContent aria-label={t('sidebar.colorForAria', { name: graph.name })}>
           <DropdownMenuRadioGroup value={color}>
-            {GRAPH_COLOR_OPTIONS.map((option) => (
+            {colorOptions.map((option) => (
               <DropdownMenuRadioItem
                 key={option.id}
                 value={option.id}

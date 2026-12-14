@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 import { scrollToSettingsSection } from './section-scrolling.ts'
 import type { SettingsSectionId } from './sections.ts'
@@ -28,6 +29,7 @@ interface SettingsNavigatorProps {
  * gains a size.
  */
 export function SettingsNavigator({ className }: SettingsNavigatorProps): ReactElement {
+  const t = useT()
   const { systemPreferences } = useAppServices()
   const navRef = useRef<HTMLElement | null>(null)
   const itemsRef = useRef(new Map<SettingsSectionId, HTMLButtonElement>())
@@ -59,7 +61,11 @@ export function SettingsNavigator({ className }: SettingsNavigatorProps): ReactE
   }, [measure])
 
   return (
-    <nav ref={navRef} aria-label="Settings sections" className={cn('text-[13px]', className)}>
+    <nav
+      ref={navRef}
+      aria-label={t('settings.sectionsAria')}
+      className={cn('text-[13px]', className)}
+    >
       <div className="relative flex flex-col border-l border-border">
         {marker !== null && (
           <span
@@ -97,7 +103,7 @@ export function SettingsNavigator({ className }: SettingsNavigatorProps): ReactE
                 isActive ? 'text-text' : 'text-text-secondary hover:text-text',
               )}
             >
-              {section.title}
+              {t(section.titleKey)}
             </button>
           )
         })}

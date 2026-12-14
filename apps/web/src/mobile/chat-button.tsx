@@ -1,4 +1,5 @@
 import { useHasChatTurns } from '@/providers/chat-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import type { ChromeButton } from '@/mobile/chrome/screen-chrome.ts'
 import { useRouterActions } from '@/routing/router.tsx'
 
@@ -8,10 +9,15 @@ import { useRouterActions } from '@/routing/router.tsx'
  * provider, Chat shows its setup call-to-action instead.
  */
 export function useChatButton(): { button: ChromeButton; open: () => void } {
+  const t = useT()
   const hasTurns = useHasChatTurns()
   const { navigate } = useRouterActions()
   return {
-    button: { id: 'chat', title: 'Chat', icon: hasTurns ? 'chat-active' : 'chat' },
+    button: {
+      id: 'chat',
+      title: t('mobile.chat.title'),
+      icon: hasTurns ? 'chat-active' : 'chat',
+    },
     open: () => navigate({ kind: 'chat', conversationId: null }, { focusEditor: !hasTurns }),
   }
 }

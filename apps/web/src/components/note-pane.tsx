@@ -9,6 +9,7 @@ import type { NoteEditorHandle } from '@/editor/note-editor.tsx'
 import { useNoteSession } from '@/editor/use-note-session.ts'
 import { useXPostPreload } from '@/editor/use-x-post-preload.ts'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface NotePaneProps {
   path: string
@@ -101,6 +102,7 @@ export function NotePaneComponent({
   registerHandle,
   onExitBoundary,
 }: NotePaneProps): ReactElement {
+  const t = useT()
   const dailyNote = isDaily(path)
   const [session, snapshot] = useNoteSession(path)
 
@@ -136,7 +138,7 @@ export function NotePaneComponent({
   }
 
   return (
-    <div className={cn('relative', className)} aria-label={`Editing ${path}`}>
+    <div className={cn('relative', className)} aria-label={t('note.editingAria', { path })}>
       <SessionEditorView
         // Keyed on the session, not the path: a rename moves the session
         // to a new filename, and remounting the editor

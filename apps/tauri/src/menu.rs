@@ -94,8 +94,14 @@ fn install_paste_and_match_style() {
         return;
     }
 
+    let paste_title = if edit.title().to_string() == "编辑" {
+        ns_string!("粘贴并匹配样式")
+    } else {
+        ns_string!("Paste and Match Style")
+    };
+
     let item = NSMenuItem::new(mtm);
-    item.setTitle(ns_string!("Paste and Match Style"));
+    item.setTitle(paste_title);
     item.setKeyEquivalent(ns_string!("v"));
     item.setKeyEquivalentModifierMask(NSEventModifierFlags::Command | NSEventModifierFlags::Shift);
     // SAFETY: `pasteAsPlainText:` is a valid AppKit selector. The target
@@ -117,14 +123,16 @@ fn index_of_action(menu: &NSMenu, action: Sel) -> Option<isize> {
         .find(|&index| menu.itemAtIndex(index).and_then(|item| item.action()) == Some(action))
 }
 
-/// The Edit submenu has no stable identifier, so find it by its title.
+/// The Edit submenu has no stable identifier, so find it by its title or standard `paste:` item.
 #[cfg(target_os = "macos")]
 fn find_edit_menu(main_menu: &NSMenu) -> Option<Retained<NSMenu>> {
     for index in 0..main_menu.numberOfItems() {
         let Some(submenu) = main_menu.itemAtIndex(index).and_then(|item| item.submenu()) else {
             continue;
         };
-        if submenu.title().to_string() == "Edit" {
+        let title = submenu.title().to_string();
+        if title == "Edit" || title == "编辑" || index_of_action(&submenu, sel!(paste:)).is_some()
+        {
             return Some(submenu);
         }
     }

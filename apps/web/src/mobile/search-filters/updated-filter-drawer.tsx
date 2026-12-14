@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button.tsx'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { useFrozen } from '@/lib/use-frozen.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
-import { UPDATED_PRESETS, type UpdatedFilter } from '@reflect/core'
+import { UPDATED_PRESETS, updatedPresetLabel, type UpdatedFilter } from '@reflect/core'
 import { updatedRangeFilter } from '@reflect/app'
 
 interface UpdatedFilterDrawerProps {
@@ -26,6 +27,8 @@ export function UpdatedFilterDrawer({
   current,
   onApply,
 }: UpdatedFilterDrawerProps): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const dateFormat = useDateFormat()
   const { paletteSearch } = useAppServices()
   const [fromIso, setFromIso] = useState('')
@@ -49,49 +52,52 @@ export function UpdatedFilterDrawer({
     setOpen(false)
   }
 
-  const range = updatedRangeFilter(shownFromIso, shownToIso, dateFormat)
+  const range = updatedRangeFilter(shownFromIso, shownToIso, dateFormat, locale)
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerContent>
-        <DrawerTitle>Updated</DrawerTitle>
+        <DrawerTitle>{t('mobile.all.filter.updated')}</DrawerTitle>
         <DrawerBody className="px-4">
           <div className="flex flex-col">
-            {UPDATED_PRESETS.map(({ preset, label }) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => apply(paletteSearch.updatedPresetFilter(preset))}
-                className="flex h-12 w-full items-center border-b border-border text-left text-base"
-              >
-                <span className="min-w-0 flex-1">{label}</span>
-                {shownCurrent?.label === label && <Check className="size-4 text-primary" />}
-              </button>
-            ))}
+            {UPDATED_PRESETS.map(({ preset }) => {
+              const label = updatedPresetLabel(preset, locale)
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => apply(paletteSearch.updatedPresetFilter(preset, locale))}
+                  className="flex h-12 w-full items-center border-b border-border text-left text-base"
+                >
+                  <span className="min-w-0 flex-1">{label}</span>
+                  {shownCurrent?.label === label && <Check className="size-4 text-primary" />}
+                </button>
+              )
+            })}
           </div>
           <div className="flex items-center gap-2">
             <Input
               type="date"
-              aria-label="Updated from"
+              aria-label={t('mobile.all.filter.updatedFrom')}
               value={shownFromIso}
               onChange={(event) => setFromIso(event.target.value)}
               className="text-base"
             />
-            <span className="text-xs text-text-muted">to</span>
+            <span className="text-xs text-text-muted">{t('mobile.all.filter.to')}</span>
             <Input
               type="date"
-              aria-label="Updated to"
+              aria-label={t('mobile.all.filter.updatedTo')}
               value={shownToIso}
               onChange={(event) => setToIso(event.target.value)}
               className="text-base"
             />
           </div>
           <Button disabled={range === null} onClick={() => apply(range)}>
-            Apply range
+            {t('mobile.all.filter.applyRange')}
           </Button>
           {shownCurrent !== null && (
             <Button variant="ghost" onClick={() => apply(null)}>
-              Clear filter
+              {t('mobile.all.filter.clearFilter')}
             </Button>
           )}
         </DrawerBody>

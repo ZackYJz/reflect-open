@@ -6,7 +6,7 @@ import {
   getIsoToday,
   isIsoDate,
 } from '@reflect/utils'
-import { getUserWeekStart, type WeekStartDay } from '@reflect/core'
+import { getUserWeekStart, type AppLocale, type WeekStartDay } from '@reflect/core'
 
 /**
  * Month-grid math. Months are `YYYY-MM` strings and days are ISO `YYYY-MM-DD`
@@ -72,23 +72,27 @@ export function buildMonthGrid(yearMonth: string, weekStartDay: WeekStartDay): M
 /**
  * E.g. `June 2026`.
  */
-export function formatMonthLabel(yearMonth: string): string {
-  return formatDate(getMonthStart(yearMonth), 'MMMM yyyy')
+export function formatMonthLabel(yearMonth: string, locale: AppLocale = 'en'): string {
+  return formatDate(
+    getMonthStart(yearMonth),
+    locale === 'zh-CN' ? 'yyyy年M月' : 'MMMM yyyy',
+    locale,
+  )
 }
 
 /**
  * E.g. `Jun`.
  */
-export function formatShortMonthLabel(yearMonth: string): string {
-  return formatDate(getMonthStart(yearMonth), 'MMM')
+export function formatShortMonthLabel(yearMonth: string, locale: AppLocale = 'en'): string {
+  return formatDate(getMonthStart(yearMonth), locale === 'zh-CN' ? 'M月' : 'MMM', locale)
 }
 
 /**
  * Two-letter weekday labels, e.g. `Mo`.
  */
-export function getWeekdayLabels(weekStartDay: WeekStartDay): string[] {
+export function getWeekdayLabels(weekStartDay: WeekStartDay, locale: AppLocale = 'en'): string[] {
   const weekStart = getUserWeekStart(getIsoToday(), weekStartDay)
   return Array.from({ length: 7 }, (_, index) => {
-    return formatDate(addDaysToIsoDate(weekStart, index), 'EEEEEE')
+    return formatDate(addDaysToIsoDate(weekStart, index), 'EEEEEE', locale)
   })
 }

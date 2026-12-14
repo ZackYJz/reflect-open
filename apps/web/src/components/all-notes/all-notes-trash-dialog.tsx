@@ -1,6 +1,7 @@
 import { useCallback, type ReactElement } from 'react'
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog.tsx'
 import { useNoteTrash } from '@/lib/notes/use-note-trash.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface AllNotesTrashDialogProps {
   open: boolean
@@ -32,6 +33,7 @@ export function AllNotesTrashDialog({
   paths,
   onTrashed,
 }: AllNotesTrashDialogProps): ReactElement | null {
+  const t = useT()
   const { trash } = useNoteTrash()
   const count = paths.length
 
@@ -50,10 +52,14 @@ export function AllNotesTrashDialog({
 
   return (
     <ConfirmActionDialog
-      title={`Trash ${count} ${count === 1 ? 'note' : 'notes'}?`}
-      description={`${count === 1 ? 'It moves' : 'They move'} to your system Trash, where you can restore ${count === 1 ? 'it' : 'them'}.`}
-      confirmLabel="Trash"
-      pendingLabel="Trashing…"
+      title={
+        count === 1
+          ? t('allNotes.trashTitleOne')
+          : t('allNotes.trashTitleMany', { count: String(count) })
+      }
+      description={count === 1 ? t('allNotes.trashDescOne') : t('allNotes.trashDescMany')}
+      confirmLabel={t('allNotes.trash')}
+      pendingLabel={t('allNotes.trashing')}
       variant="destructive"
       focusConfirm
       onConfirm={confirm}

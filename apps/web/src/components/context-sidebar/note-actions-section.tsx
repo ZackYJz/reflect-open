@@ -4,6 +4,7 @@ import { Lock } from 'lucide-react'
 import { PinIcon } from '@/components/icons/pin-icon.tsx'
 import { useNoteRow } from '@/hooks/use-note-row.ts'
 import { usePinnedNotes } from '@/hooks/use-pinned-notes.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { NoteActionButton } from './note-action-button.tsx'
 import { NoteGistAction } from './note-gist-action.tsx'
@@ -36,6 +37,7 @@ export function NoteActionsSection({
   path,
   showTrash = false,
 }: NoteActionsSectionProps): ReactElement {
+  const t = useT()
   const isPinned = usePinnedNotes().some((note) => note.path === path)
   const noteRow = useNoteRow(path)
   const isPrivate = noteRow?.isPrivate ?? false
@@ -49,12 +51,12 @@ export function NoteActionsSection({
   }
 
   return (
-    <SidebarSection storageKey="note-actions" title="Note actions">
+    <SidebarSection storageKey="note-actions" title={t('context.actions.title')}>
       <NoteActionButton
         isActive={isPinned}
         onClick={togglePin}
         icon={<PinIcon width={20} height={20} />}
-        labels={{ active: 'Un-pin this note', inactive: 'Pin this note' }}
+        labels={{ active: t('context.actions.unpin'), inactive: t('context.actions.pin') }}
         keybinding={PIN_KEYBINDING}
       />
       <NoteActionButton
@@ -62,10 +64,10 @@ export function NoteActionsSection({
         onClick={togglePrivate}
         icon={<Lock size={14} aria-hidden />}
         labels={{
-          active: 'Unlock note',
-          inactive: 'Lock note',
+          active: t('context.actions.unlock'),
+          inactive: t('context.actions.lock'),
         }}
-        tooltip="Locks this note out of AI. Backup and sync still include it."
+        tooltip={t('context.actions.lockTooltip')}
       />
       <NoteGistAction path={path} />
       {showTrash ? <NoteTrashAction path={path} /> : null}

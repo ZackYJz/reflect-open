@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { useStore } from '@/lib/use-store.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 /**
@@ -23,6 +24,7 @@ const MIN_WORKED = 100
  * per-tick updates re-render this pill alone.
  */
 export function IndexProgressPill(): ReactElement | null {
+  const t = useT()
   const { indexLifecycle } = useCoreServices()
   const progress = useStore(indexLifecycle.fileProgress)
 
@@ -36,7 +38,10 @@ export function IndexProgressPill(): ReactElement | null {
       className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium tabular-nums shadow-sm"
     >
       <span aria-hidden className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
-      Preparing notes… {progress.done.toLocaleString()} of {progress.total.toLocaleString()}
+      {t('mobile.index.preparingNotes', {
+        done: progress.done.toLocaleString(),
+        total: progress.total.toLocaleString(),
+      })}
     </div>
   )
 }

@@ -5,6 +5,7 @@ import type { TaskFilters } from '@reflect/core'
 import { cn } from '@/lib/utils.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface TaskFiltersDrawerProps {
   open: boolean
@@ -13,13 +14,21 @@ interface TaskFiltersDrawerProps {
   toggle: (key: keyof TaskFilters) => void
 }
 
-const BUCKETS: ReadonlyArray<{ key: keyof TaskFilters; label: string }> = [
-  { key: 'pinned', label: 'Pinned notes' },
-  { key: 'current', label: 'Current' },
-  { key: 'overdue', label: 'Overdue' },
-  { key: 'upcoming', label: 'Upcoming' },
-  { key: 'other', label: 'Other notes' },
-]
+const BUCKETS = [
+  { key: 'pinned', labelKey: 'mobile.tasks.filter.pinned' },
+  { key: 'current', labelKey: 'mobile.tasks.filter.current' },
+  { key: 'overdue', labelKey: 'mobile.tasks.filter.overdue' },
+  { key: 'upcoming', labelKey: 'mobile.tasks.filter.upcoming' },
+  { key: 'other', labelKey: 'mobile.tasks.filter.other' },
+] as const satisfies ReadonlyArray<{
+  key: keyof TaskFilters
+  labelKey:
+    | 'mobile.tasks.filter.pinned'
+    | 'mobile.tasks.filter.current'
+    | 'mobile.tasks.filter.overdue'
+    | 'mobile.tasks.filter.upcoming'
+    | 'mobile.tasks.filter.other'
+}>
 
 /**
  * The Tasks tab's filter sheet. "Show archived" reveals the whole completed
@@ -31,23 +40,24 @@ export function TaskFiltersDrawer({
   filters,
   toggle,
 }: TaskFiltersDrawerProps): ReactElement {
+  const t = useT()
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Task filters">
-        <DrawerTitle>Task filters</DrawerTitle>
+      <DrawerContent aria-label={t('mobile.tasks.filtersTitle')}>
+        <DrawerTitle>{t('mobile.tasks.filtersTitle')}</DrawerTitle>
         <DrawerBody className="px-4">
           <div className="flex flex-col">
-            {BUCKETS.map(({ key, label }) => (
+            {BUCKETS.map(({ key, labelKey }) => (
               <FilterRow
                 key={key}
-                label={label}
+                label={t(labelKey)}
                 checked={filters[key]}
                 onToggle={() => toggle(key)}
               />
             ))}
             <div className="my-1 border-t border-border" />
             <FilterRow
-              label="Show archived"
+              label={t('mobile.tasks.filter.showArchived')}
               checked={filters.archived}
               onToggle={() => toggle('archived')}
             />

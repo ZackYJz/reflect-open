@@ -21,6 +21,7 @@ import {
   useCalendars,
 } from '@/lib/use-calendar.ts'
 import { useCalendarEnabled, useCalendarIds } from '@/providers/settings-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 import { SettingsSwitchField } from './switch-field.tsx'
 
@@ -37,6 +38,7 @@ const ACTION_BUTTON_CLASS =
  * elsewhere.
  */
 export function CalendarIntegrationField(): ReactElement | null {
+  const t = useT()
   const calendarEnabled = useCalendarEnabled()
   const calendarIds = useCalendarIds()
   const queryClient = useQueryClient()
@@ -76,13 +78,13 @@ export function CalendarIntegrationField(): ReactElement | null {
       <div>
         <InlineAlert tone="error">
           {status === 'notDetermined'
-            ? 'Reflect needs permission to read your calendars.'
-            : 'Reflect can’t read your calendars. Allow it under Privacy & Security → Calendars.'}
+            ? t('settings.integrations.calendar.notDetermined')
+            : t('settings.integrations.calendar.denied')}
         </InlineAlert>
         <div className="mt-2">
           {status === 'notDetermined' ? (
             <button type="button" onClick={requestAccess} className={ACTION_BUTTON_CLASS}>
-              Grant access
+              {t('settings.integrations.calendar.grant')}
             </button>
           ) : (
             <button
@@ -92,7 +94,7 @@ export function CalendarIntegrationField(): ReactElement | null {
               }}
               className={ACTION_BUTTON_CLASS}
             >
-              Open System Settings
+              {t('settings.integrations.calendar.openSettings')}
             </button>
           )}
         </div>
@@ -102,27 +104,28 @@ export function CalendarIntegrationField(): ReactElement | null {
     const enabledCount = countSelectedCalendars(calendars, calendarIds)
     detail =
       groups.length === 0 ? (
-        <p className="text-xs text-text-muted">
-          No calendars found. Add accounts in System Settings → Internet Accounts.
-        </p>
+        <p className="text-xs text-text-muted">{t('settings.integrations.calendar.noneFound')}</p>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-text-muted">
-            {enabledCount}/{calendars.length} calendars selected
+            {t('settings.integrations.calendar.selectedCount', {
+              enabled: String(enabledCount),
+              total: String(calendars.length),
+            })}
           </p>
           <Dialog>
             <DialogTrigger
               render={
                 <Button type="button" variant="outline" size="sm">
-                  Choose calendars…
+                  {t('settings.integrations.calendar.chooseButton')}
                 </Button>
               }
             />
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>Choose calendars</DialogTitle>
+                <DialogTitle>{t('settings.integrations.calendar.chooseTitle')}</DialogTitle>
                 <DialogDescription>
-                  Select the calendars Reflect shows beside your daily note.
+                  {t('settings.integrations.calendar.chooseDesc')}
                 </DialogDescription>
               </DialogHeader>
               <div className="max-h-[min(28rem,70vh)] overflow-y-auto pr-1">
@@ -167,8 +170,8 @@ export function CalendarIntegrationField(): ReactElement | null {
   return (
     <div>
       <SettingsSwitchField
-        legend="Calendar events"
-        description="Show the day's meetings from Apple Calendar beside the daily note."
+        legend={t('settings.integrations.calendar.legend')}
+        description={t('settings.integrations.calendar.description')}
         checked={calendarEnabled}
         onCheckedChange={handleToggle}
       />

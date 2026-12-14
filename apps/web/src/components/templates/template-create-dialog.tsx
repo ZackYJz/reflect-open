@@ -5,6 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useNoteTemplates } from '@/providers/note-templates-provider.tsx'
 import { lazy, Suspense, type ReactElement } from 'react'
 
@@ -21,6 +22,7 @@ const TemplateCreateForm = lazy(async () => {
 })
 
 export function TemplateCreateDialog(): ReactElement {
+  const t = useT()
   const { createOpen, closeTemplateCreate } = useNoteTemplates()
   return (
     <Dialog
@@ -34,9 +36,11 @@ export function TemplateCreateDialog(): ReactElement {
       <Suspense>
         <DialogContent showCloseButton={false} className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>New template</DialogTitle>
+            <DialogTitle>{t('templates.createTitle')}</DialogTitle>
             <DialogDescription>
-              A markdown file in your graph's <code>templates/</code> folder.
+              {t('templates.createDescPrefix')}
+              <code>templates/</code>
+              {t('templates.createDescSuffix')}
             </DialogDescription>
           </DialogHeader>
 

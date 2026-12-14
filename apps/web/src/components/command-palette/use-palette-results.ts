@@ -6,11 +6,13 @@ import { useEmbedStatus } from '@/lib/use-embed-status.ts'
 import { useFrozen } from '@/lib/use-frozen.ts'
 import { useToday } from '@/lib/use-today.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useLocale } from '@/providers/language-provider.tsx'
 import {
   useDateFormat,
   useSemanticSearchEnabled,
   useWeekStartDay,
 } from '@/providers/settings-provider.tsx'
+import { localizedAppCommand } from '@reflect/app'
 import { useRouterState } from '@/routing/router.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 import type { PaletteSections } from './entries.ts'
@@ -37,6 +39,7 @@ export interface PaletteResults {
 }
 
 export function usePaletteResults(open: boolean, query: string): PaletteResults {
+  const locale = useLocale()
   const graph = useGraphInfo()
   const { paletteSearch } = useAppServices()
   // Hybrid needs both halves of the opt-in: the setting on *and* the model
@@ -127,14 +130,27 @@ export function usePaletteResults(open: boolean, query: string): PaletteResults 
     if (!open) {
       return CLOSED_SECTIONS
     }
-    return paletteSearch.sections({
+    const raw = paletteSearch.sections({
       query,
       dataQuery: shownDataQuery,
       suggestions: shownSuggestions ?? [],
       hits: shownHits ?? [],
       filtered: shownFiltered,
     })
-  }, [open, paletteSearch, query, shownDataQuery, shownSuggestions, shownHits, shownFiltered])
+    return {
+      ...raw,
+      commands: raw.commands.map((command) => localizedAppCommand(command, locale)),
+    }
+  }, [
+    open,
+    paletteSearch,
+    query,
+    shownDataQuery,
+    shownSuggestions,
+    shownHits,
+    shownFiltered,
+    locale,
+  ])
 
   return { sections, resultsSettled, searchFailed }
 }

@@ -1,20 +1,14 @@
 import type { ConfirmOptions } from '@reflect/app'
 import type { EmbeddingProgress, EmbedStatus } from '@reflect/core'
+import { defaultEnTranslator, type WebTranslator } from '@/i18n/messages.ts'
 import { useEmbedStatus } from '@/lib/use-embed-status.ts'
 import { useStore } from '@/lib/use-store.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useSemanticSearchEnabled, useSettingsService } from '@/providers/settings-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 export const SEMANTIC_SEARCH_DESCRIPTION =
   'Find notes by meaning, not just keywords. A 330 MB model will be downloaded to this device.'
-
-const DOWNLOAD_CONSENT: ConfirmOptions = {
-  title: 'Download over cellular?',
-  message: 'Semantic search downloads a 330 MB model',
-  confirm: 'Download',
-  cancel: 'Not Now',
-  destructive: false,
-}
 
 /**
  * Where semantic search is.
@@ -78,20 +72,28 @@ function phaseOf(
   }
 }
 
-export function semanticSearchStatusLabel(phase: SemanticSearchPhase): string {
+export function semanticSearchStatusLabel(
+  phase: SemanticSearchPhase,
+  t: WebTranslator = defaultEnTranslator,
+): string {
   switch (phase.kind) {
     case 'waiting':
-      return 'Waiting for Wi-Fi'
+      return t('settings.search.semantic.waiting')
     case 'downloading':
-      return `Downloading ${Math.floor(phase.fraction * 100)}%`
+      return t('settings.search.semantic.downloading', {
+        percent: String(Math.floor(phase.fraction * 100)),
+      })
     case 'indexing':
-      return `Indexing ${phase.done} of ${phase.total} notes`
+      return t('settings.search.semantic.indexing', {
+        done: String(phase.done),
+        total: String(phase.total),
+      })
     case 'ready':
-      return 'Ready'
+      return t('settings.search.semantic.ready')
     case 'failed':
-      return 'Failed'
+      return t('settings.search.semantic.failed')
     default:
-      return 'Preparing'
+      return t('settings.search.semantic.preparing')
   }
 }
 
@@ -100,6 +102,7 @@ export function semanticSearchStatusLabel(phase: SemanticSearchPhase): string {
  * indexing pass, as one phase with its actions.
  */
 export function useSemanticSearchControls(): SemanticSearchControls {
+  const t = useT()
   const enabled = useSemanticSearchEnabled()
   const settingsService = useSettingsService()
   const status = useEmbedStatus()
@@ -118,7 +121,14 @@ export function useSemanticSearchControls(): SemanticSearchControls {
   const askFirst = async (load: () => void): Promise<void> => {
     const needsConsent = await semanticSearch.needsDownloadConsent()
     if (needsConsent) {
-      const confirmed = await dialog.confirm(DOWNLOAD_CONSENT)
+      const consent: ConfirmOptions = {
+        title: t('settings.search.semantic.cellularTitle'),
+        message: t('settings.search.semantic.cellularMessage'),
+        confirm: t('common.download'),
+        cancel: t('common.notNow'),
+        destructive: false,
+      }
+      const confirmed = await dialog.confirm(consent)
       if (!confirmed) {
         return
       }

@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactElement } from 'react'
 import { Check } from 'lucide-react'
-import type { WhatsNewItem } from '@reflect/app'
+import { localizedWhatsNewItem, type WhatsNewItem } from '@reflect/app'
 import { cn } from '@/lib/utils.ts'
+import { useLocale } from '@/providers/language-provider.tsx'
 
 /**
  * The class and style that rise a line in after `index` earlier lines.
@@ -27,18 +28,24 @@ interface WhatsNewItemsProps {
  * The What's New items as a checked list with hairline dividers.
  */
 export function WhatsNewItems({ items, riseFrom, className }: WhatsNewItemsProps): ReactElement {
+  const locale = useLocale()
   return (
     <ul className={cn('flex flex-col divide-y divide-border', className)}>
       {items.map((item, index) => {
+        const localized = localizedWhatsNewItem(item, locale)
         const rise = riseFrom === undefined ? undefined : riseIn(riseFrom + index)
         return (
-          <li key={item.id} className={cn('flex gap-3 py-3', rise?.className)} style={rise?.style}>
+          <li
+            key={localized.id}
+            className={cn('flex gap-3 py-3', rise?.className)}
+            style={rise?.style}
+          >
             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/10 text-accent dark:bg-accent/20 dark:text-accent-hover">
               <Check className="size-3.5" strokeWidth={2.75} />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="leading-6 font-medium text-text">{item.title}</p>
-              <p className="leading-snug text-text-secondary">{item.body}</p>
+              <p className="leading-6 font-medium text-text">{localized.title}</p>
+              <p className="leading-snug text-text-secondary">{localized.body}</p>
             </div>
           </li>
         )

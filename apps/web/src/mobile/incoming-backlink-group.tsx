@@ -5,6 +5,7 @@ import { BacklinkSnippet } from '@/components/backlink-snippet.tsx'
 import type { BacklinkSource } from '@/lib/group-backlinks.ts'
 import { cn } from '@/lib/utils.ts'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface IncomingBacklinkGroupProps {
   source: BacklinkSource
@@ -39,6 +40,7 @@ export function IncomingBacklinkGroup({
   onOpen,
   onWikilinkClick,
 }: IncomingBacklinkGroupProps): ReactElement {
+  const t = useT()
   const label = useNoteLabel()(source)
   const [expanded, setExpanded] = useState(expandedOverride)
 
@@ -69,7 +71,10 @@ export function IncomingBacklinkGroup({
           <button
             type="button"
             aria-expanded={expanded}
-            aria-label={`${expanded ? 'Collapse' : 'Expand'} references from ${label}`}
+            aria-label={t('mobile.backlinks.toggleGroupAria', {
+              action: expanded ? t('mobile.backlinks.collapse') : t('mobile.backlinks.expand'),
+              label,
+            })}
             onClick={() => setExpanded(!expanded)}
             className="flex size-11 shrink-0 items-center justify-center text-text-muted"
           >

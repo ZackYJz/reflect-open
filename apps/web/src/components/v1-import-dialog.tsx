@@ -9,7 +9,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
 import { Progress } from '@/components/ui/progress.tsx'
+import { defaultEnTranslator, type WebTranslator } from '@/i18n/messages.ts'
 import { useFrozen } from '@/lib/use-frozen.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface V1ImportDialogProps {
   state: V1ImportState
@@ -17,42 +19,59 @@ interface V1ImportDialogProps {
   onDismiss: () => void
 }
 
-function count(quantity: number, singular: string, plural: string): string {
-  return `${quantity} ${quantity === 1 ? singular : plural}`
-}
-
-export function summaryText(summary: GraphImportSummary): string {
-  const parts = [`${count(summary.importedFiles, 'file', 'files')} imported`]
+export function summaryText(
+  summary: GraphImportSummary,
+  t: WebTranslator = defaultEnTranslator,
+): string {
+  const parts = [
+    summary.importedFiles === 1
+      ? t('import.summary.filesOne')
+      : t('import.summary.filesMany', { count: String(summary.importedFiles) }),
+  ]
   if (summary.mergedFiles > 0) {
-    parts.push(`${count(summary.mergedFiles, 'daily note', 'daily notes')} merged`)
+    parts.push(
+      summary.mergedFiles === 1
+        ? t('import.summary.mergedOne')
+        : t('import.summary.mergedMany', { count: String(summary.mergedFiles) }),
+    )
   }
   if (summary.renamedFiles > 0) {
-    parts.push(`${summary.renamedFiles} renamed to avoid a name clash`)
+    parts.push(t('import.summary.renamed', { count: String(summary.renamedFiles) }))
   }
   if (summary.skippedFiles > 0) {
-    parts.push(`${summary.skippedFiles} already present`)
+    parts.push(t('import.summary.skipped', { count: String(summary.skippedFiles) }))
   }
   if (summary.downloadedAssets > 0) {
-    parts.push(`${count(summary.downloadedAssets, 'attachment', 'attachments')} downloaded`)
+    parts.push(
+      summary.downloadedAssets === 1
+        ? t('import.summary.downloadedOne')
+        : t('import.summary.downloadedMany', { count: String(summary.downloadedAssets) }),
+    )
   }
-  const text = `${parts.join(', ')}.`
+  const text = `${parts.join(t('import.summary.separator'))}${t('import.summary.period')}`
   if (summary.failedAssetDownloads === 0) {
     return text
   }
   if (summary.failedAssetDownloads === 1) {
-    return `${text} 1 attachment couldn't be downloaded and still links to Reflect Classic.`
+    return `${text}${t('import.summary.failedOne')}`
   }
-  return `${text} ${summary.failedAssetDownloads} attachments couldn't be downloaded and still link to Reflect Classic.`
+  return `${text}${t('import.summary.failedMany', { count: String(summary.failedAssetDownloads) })}`
 }
 
-function stageText(progress: GraphImportProgress | null): string {
+function stageText(progress: GraphImportProgress | null, t: WebTranslator): string {
   if (progress === null) {
-    return 'Reading the export…'
+    return t('import.stage.reading')
   }
   if (progress.stage === 'downloading') {
-    return `Downloading attachments… ${progress.done} of ${progress.total}`
+    return t('import.stage.downloading', {
+      done: String(progress.done),
+      total: String(progress.total),
+    })
   }
-  return `Adding notes… ${progress.done} of ${progress.total}`
+  return t('import.stage.adding', {
+    done: String(progress.done),
+    total: String(progress.total),
+  })
 }
 
 function stagePercent(progress: GraphImportProgress | null): number | undefined {
@@ -70,6 +89,7 @@ function stagePercent(progress: GraphImportProgress | null): number | undefined 
  * outcome and closes on demand.
  */
 export function V1ImportDialog({ state, onCancel, onDismiss }: V1ImportDialogProps): ReactElement {
+  const t = useT()
   const running = state.phase === 'running'
   // The last shown state, so the exit animation keeps its content.
   const shown = useFrozen(state.phase === 'idle', state)
@@ -95,13 +115,13 @@ export function V1ImportDialog({ state, onCancel, onDismiss }: V1ImportDialogPro
       <DialogContent showCloseButton={false}>
         {shown.phase === 'running' ? (
           <>
-            <DialogTitle>Importing from Reflect Classic</DialogTitle>
-            <DialogDescription role="status">{stageText(shown.progress)}</DialogDescription>
+            <DialogTitle>{t('import.runningTitle')}</DialogTitle>
+            <DialogDescription role="status">{stageText(shown.progress, t)}</DialogDescription>
             <Progress value={stagePercent(shown.progress) ?? null} />
             {cancellable ? (
               <DialogFooter>
                 <Button variant="ghost" disabled={shown.cancelling} onClick={onCancel}>
-                  {shown.cancelling ? 'Cancelling…' : 'Cancel'}
+                  {shown.cancelling ? t('import.cancelling') : t('common.cancel')}
                 </Button>
               </DialogFooter>
             ) : null}
@@ -109,20 +129,20 @@ export function V1ImportDialog({ state, onCancel, onDismiss }: V1ImportDialogPro
         ) : null}
         {shown.phase === 'done' ? (
           <>
-            <DialogTitle>Import complete</DialogTitle>
-            <DialogDescription role="status">{summaryText(shown.summary)}</DialogDescription>
+            <DialogTitle>{t('import.doneTitle')}</DialogTitle>
+            <DialogDescription role="status">{summaryText(shown.summary, t)}</DialogDescription>
             <DialogFooter>
-              <Button onClick={onDismiss}>Done</Button>
+              <Button onClick={onDismiss}>{t('common.done')}</Button>
             </DialogFooter>
           </>
         ) : null}
         {shown.phase === 'failed' ? (
           <>
-            <DialogTitle>Import failed</DialogTitle>
+            <DialogTitle>{t('import.failedTitle')}</DialogTitle>
             <DialogDescription role="alert">{shown.message}</DialogDescription>
             <DialogFooter>
               <Button variant="ghost" onClick={onDismiss}>
-                Close
+                {t('common.close')}
               </Button>
             </DialogFooter>
           </>

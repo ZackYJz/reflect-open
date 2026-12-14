@@ -17,6 +17,7 @@ import {
   type UpdatedFilter,
   type UpdatedPreset,
   type WikiSuggestion,
+  type AppLocale,
 } from '@reflect/core'
 import type { AppCommand } from '../commands/app-commands.ts'
 import type { CommandService } from '../commands/command-service.ts'
@@ -80,7 +81,7 @@ export interface PaletteSearchService {
   /**
    * Resolve a relative updated-at preset of the mobile All tab against the clock.
    */
-  updatedPresetFilter(preset: UpdatedPreset): UpdatedFilter
+  updatedPresetFilter(preset: UpdatedPreset, locale?: AppLocale): UpdatedFilter
 }
 
 export interface PaletteSearchServiceDeps {
@@ -188,8 +189,8 @@ class PaletteSearchServiceImpl implements PaletteSearchService {
     return buildPaletteSections({ ...input, commands: handled })
   }
 
-  updatedPresetFilter(preset: UpdatedPreset): UpdatedFilter {
-    return updatedPresetFilter(preset, new Date(this.#deps.clock.now()))
+  updatedPresetFilter(preset: UpdatedPreset, locale: AppLocale = 'en'): UpdatedFilter {
+    return updatedPresetFilter(preset, new Date(this.#deps.clock.now()), locale)
   }
 }
 

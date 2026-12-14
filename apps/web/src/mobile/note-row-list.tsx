@@ -7,12 +7,13 @@ import { useScrollRestoration } from '@/lib/use-scroll-restoration.ts'
 import { useStore } from '@/lib/use-store.ts'
 import { useToastController } from '@/lib/use-toasts.ts'
 import { askMenuConfirm, toastActionError } from '@/mobile/chrome/chrome-action.ts'
-import { NOTE_DELETE_CONFIRM, NOTE_DELETE_FAILED } from '@/mobile/note-actions-menu.tsx'
+import { noteDeleteConfirm } from '@/mobile/note-actions-menu.tsx'
 import {
   NOTE_ROW_HEIGHT,
   SwipeableNoteRow,
   type NoteRowModel,
 } from '@/mobile/swipeable-note-row.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
 interface NoteRowListProps {
@@ -28,6 +29,7 @@ interface NoteRowListProps {
  * All tab return.
  */
 export function NoteRowList({ rows, onOpen }: NoteRowListProps): ReactElement {
+  const t = useT()
   const { noteActions } = useCoreServices()
   const { dialog } = useAppServices()
   const toasts = useToastController()
@@ -71,15 +73,15 @@ export function NoteRowList({ rows, onOpen }: NoteRowListProps): ReactElement {
   const confirmDelete = useCallback(
     async (path: string): Promise<void> => {
       try {
-        const confirmed = await askMenuConfirm(dialog, NOTE_DELETE_CONFIRM)
+        const confirmed = await askMenuConfirm(dialog, noteDeleteConfirm(t), t('common.cancel'))
         if (confirmed) {
           await deleteNote(path)
         }
       } catch (cause) {
-        toastActionError(toasts, new Error(NOTE_DELETE_FAILED, { cause }))
+        toastActionError(toasts, new Error(t('mobile.note.deleteFailed'), { cause }))
       }
     },
-    [dialog, toasts, deleteNote],
+    [dialog, t, toasts, deleteNote],
   )
   const requestDelete = useCallback(
     (row: NoteRowModel): void => {

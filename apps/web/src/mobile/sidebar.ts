@@ -12,6 +12,7 @@ import type { ChromeMenuItem } from '@/mobile/chrome/screen-chrome.ts'
 import { quickOpenVisible } from '@/mobile/quick-open.tsx'
 import { shareNote } from '@/mobile/share.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterActions, useRouterState } from '@/routing/router.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
@@ -91,18 +92,30 @@ export function useGraphMenu(): {
   items: ChromeMenuItem[]
   run: (id: string) => void
 } {
+  const t = useT()
   const graph = useGraphInfo()
   const { navigate } = useRouterActions()
   const { opener } = useAppServices()
-  const title = graph?.name ?? 'Graph'
+  const title = graph?.name ?? t('mobile.sidebar.graphFallback')
   const items: ChromeMenuItem[] = [
     { type: 'action', id: 'graph', title, destructive: false, checked: true, disabled: true },
-    { type: 'action', id: 'graphs', title: 'Switch Graph…', destructive: false },
+    { type: 'action', id: 'graphs', title: t('mobile.sidebar.switchGraph'), destructive: false },
     {
       type: 'section',
       items: [
-        { type: 'action', id: 'settings', title: 'Settings', icon: 'settings', destructive: false },
-        { type: 'action', id: 'academy', title: 'Reflect Academy', destructive: false },
+        {
+          type: 'action',
+          id: 'settings',
+          title: t('mobile.sidebar.settings'),
+          icon: 'settings',
+          destructive: false,
+        },
+        {
+          type: 'action',
+          id: 'academy',
+          title: t('mobile.sidebar.academy'),
+          destructive: false,
+        },
       ],
     },
   ]

@@ -17,6 +17,7 @@ import type {
 import {
   chatModelOptions,
   filterAiPrompts,
+  localizedAiPromptLabel,
   type AiPrompt,
   type AiPromptMode,
   type ChatModelOption,
@@ -26,6 +27,7 @@ import type { NoteEditorHandle } from '@/editor/note-editor.tsx'
 import { useAiPrompts } from '@/hooks/use-ai-prompts.ts'
 import { useAiProviders } from '@/hooks/use-ai-providers.ts'
 import { useRouterActions } from '@/routing/router.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useEditorSelectionAiButton } from '@/providers/settings-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
@@ -101,6 +103,8 @@ export function useEditorAiMenu({
   isPrivate,
   editorRef,
 }: EditorAiMenuOptions): EditorAiMenuValue {
+  const locale = useLocale()
+  const t = useT()
   const toastController = useToastController()
   const { providers } = useAiProviders()
   const editorSelectionAiButton = useEditorSelectionAiButton()
@@ -193,14 +197,14 @@ export function useEditorAiMenu({
         return [
           {
             id: 'configure-provider',
-            label: 'Add an AI Provider in Settings…',
+            label: t('editor.ai.addProvider'),
             onSelect: () => navigate({ kind: 'settings', page: 'main' }),
           },
         ]
       }
-      const items: SelectionMenuItem[] = filterAiPrompts(prompts, query).map((prompt) => ({
+      const items: SelectionMenuItem[] = filterAiPrompts(prompts, query, locale).map((prompt) => ({
         id: prompt.id,
-        label: prompt.label,
+        label: localizedAiPromptLabel(prompt, locale),
         onSelect: (context) => runPrompt(prompt, context),
       }))
       // The typed text itself runs as a one-off prompt, with the selection
@@ -210,7 +214,7 @@ export function useEditorAiMenu({
         items.push({
           id: 'ad-hoc-query',
           label: adHoc,
-          detail: 'Run as a prompt',
+          detail: t('editor.ai.runAdHoc'),
           onSelect: (context) => {
             runPrompt({ id: 'ad-hoc-query', label: adHoc, body: adHoc, mode: 'replace' }, context)
           },
@@ -218,7 +222,7 @@ export function useEditorAiMenu({
       }
       return items
     }
-  }, [isPrivate, providers.length, prompts, navigate, runPrompt])
+  }, [isPrivate, providers.length, prompts, navigate, runPrompt, locale, t])
 
   const retry = useCallback(
     (option: ChatModelOption | null): void => {

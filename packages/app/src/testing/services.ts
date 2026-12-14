@@ -2,6 +2,7 @@ import type { CoreServices, GraphRole } from '@reflect/core'
 import type { TestActivityPort } from '@reflect/core/testing'
 import type { OperationsService } from '../app/operations-service.ts'
 import { createThemeService } from '../settings/theme-service.ts'
+import { createLanguageService } from '../settings/language-service.ts'
 import { createTestDialogService, type TestDialogService } from './dialog.ts'
 import {
   createTestMobileOnboardingService,
@@ -141,6 +142,11 @@ export function createTestAppServices(
   return {
     ...app,
     theme: createThemeService({
+      settings: core.settings,
+      storage: core.storage,
+      systemPreferences,
+    }),
+    language: createLanguageService({
       settings: core.settings,
       storage: core.storage,
       systemPreferences,

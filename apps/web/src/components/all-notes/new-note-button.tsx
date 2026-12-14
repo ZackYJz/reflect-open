@@ -1,5 +1,6 @@
 import { APP_COMMANDS } from '@reflect/app'
 import type { ReactElement } from 'react'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
@@ -10,6 +11,7 @@ const NEW_NOTE_BINDING = APP_COMMANDS['note.new'].keybinding
  * (created lazily on the first keystroke), with the binding taught inline.
  */
 export function NewNoteButton(): ReactElement {
+  const t = useT()
   const { navigate } = useRouterActions()
   const { noteCreation } = useCoreServices()
   const { keymap } = useAppServices()
@@ -19,7 +21,7 @@ export function NewNoteButton(): ReactElement {
       onClick={() => navigate({ kind: 'note', path: noteCreation.untitledNotePath() })}
       className="flex items-center gap-2 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-text-on-brand shadow-sm transition-colors duration-100 hover:bg-accent-hover"
     >
-      New note
+      {t('sidebar.newNote')}
       <span aria-hidden className="rounded bg-white/20 px-1 py-px text-[11px] font-medium">
         {keymap.formatLabel(NEW_NOTE_BINDING)}
       </span>

@@ -21,6 +21,7 @@ export {
   parseDate,
   parseIsoDate,
   startOfDay,
+  type DateLocale,
   type Weekday,
 } from './dates.ts'
 export { createDeferred, type Deferred } from './deferred.ts'

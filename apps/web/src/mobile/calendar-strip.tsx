@@ -11,6 +11,7 @@ import { useWeekStrip } from '@/mobile/use-week-strip.ts'
 import { WeekRow } from '@/mobile/week-row.tsx'
 import { useStore } from '@/lib/use-store.ts'
 import { sidebarVisible, useGraphMenu } from '@/mobile/sidebar.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useWeekStartDay } from '@/providers/settings-provider.tsx'
 import { useRouterActions } from '@/routing/router.tsx'
 
@@ -77,6 +78,7 @@ export function CalendarStrip({
   }
 
   const sidebar = useStore(sidebarVisible)
+  const t = useT()
   const graphMenu = useGraphMenu()
 
   const runAction = (id: string): void => {
@@ -117,9 +119,13 @@ export function CalendarStrip({
     <ChromeTopBar
       // On iPad the sidebar holds Settings, or the graph menu does while the
       // sidebar is hidden.
-      leading={sidebar === null ? [{ id: 'settings', title: 'Settings', icon: 'settings' }] : []}
+      leading={
+        sidebar === null
+          ? [{ id: 'settings', title: t('mobile.sidebar.settings'), icon: 'settings' }]
+          : []
+      }
       trailing={[
-        { id: 'today', title: 'Today', hidden: !showToday },
+        { id: 'today', title: t('mobile.daily.jumpToToday'), hidden: !showToday },
         ...(sidebar === false
           ? [{ id: 'graph', title: graphMenu.title, menu: graphMenu.items }]
           : []),

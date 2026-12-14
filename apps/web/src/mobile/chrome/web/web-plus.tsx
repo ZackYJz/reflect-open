@@ -14,6 +14,7 @@ import { WEB_GLASS, WEB_STAND_IN } from '@/mobile/chrome/web/web-stand-in.ts'
 import { useMobileForm, type MobileForm } from '@/mobile/mobile-form.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
 import { useKeyboardVisible } from '@/mobile/use-keyboard.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 const ACTIONS_ID = 'daily-capture-actions'
 const ACTION_MOTION =
@@ -79,12 +80,17 @@ export function WebPlus({ plus }: { plus: ChromePlus }): ReactElement | null {
  * transforms instead of restarting or jumping.
  */
 function CaptureDial({ plus }: { plus: Extract<ChromePlus, { kind: 'capture' }> }): ReactElement {
+  const t = useT()
   const { haptics } = useMobileServices()
   const [expanded, setExpanded] = useState(false)
   const { audio } = plus
   const recording = audio === 'recording' || audio === 'requesting'
   const audioLabel =
-    audio === 'error' ? 'Show audio memo error' : recording ? 'Stop recording' : 'Record audio memo'
+    audio === 'error'
+      ? t('mobile.daily.audioMemoError')
+      : recording
+        ? t('mobile.daily.stopRecording')
+        : t('mobile.daily.captureAudioMemo')
 
   const run = (action: () => void): void => {
     setExpanded(false)
@@ -95,7 +101,9 @@ function CaptureDial({ plus }: { plus: Extract<ChromePlus, { kind: 'capture' }> 
     <>
       <Button
         size="icon"
-        aria-label={expanded ? 'Hide capture actions' : 'Show capture actions'}
+        aria-label={
+          expanded ? t('mobile.daily.hideCaptureActions') : t('mobile.daily.showCaptureActions')
+        }
         aria-controls={ACTIONS_ID}
         aria-expanded={expanded}
         className={cn('relative z-10 size-full', WEB_STAND_IN, ACTION_BUTTON_MOTION)}
@@ -115,7 +123,12 @@ function CaptureDial({ plus }: { plus: Extract<ChromePlus, { kind: 'capture' }> 
         </span>
       </Button>
 
-      <div id={ACTIONS_ID} role="group" aria-label="Capture actions" aria-hidden={!expanded}>
+      <div
+        id={ACTIONS_ID}
+        role="group"
+        aria-label={t('mobile.daily.captureActionsAria')}
+        aria-hidden={!expanded}
+      >
         <div
           data-slot="new-note-action"
           className={cn(
@@ -128,7 +141,7 @@ function CaptureDial({ plus }: { plus: Extract<ChromePlus, { kind: 'capture' }> 
           <Button
             size="icon"
             variant="ghost"
-            aria-label="New note"
+            aria-label={t('mobile.daily.captureNewNote')}
             tabIndex={expanded ? 0 : -1}
             className={cn('size-full', WEB_STAND_IN, WEB_GLASS, ACTION_BUTTON_MOTION)}
             onClick={() => run(plus.onNote)}
@@ -149,7 +162,7 @@ function CaptureDial({ plus }: { plus: Extract<ChromePlus, { kind: 'capture' }> 
           <Button
             size="icon"
             variant="ghost"
-            aria-label="New task"
+            aria-label={t('mobile.daily.captureNewTask')}
             tabIndex={expanded ? 0 : -1}
             className={cn('size-full', WEB_STAND_IN, WEB_GLASS, ACTION_BUTTON_MOTION)}
             onClick={() => run(plus.onTask)}

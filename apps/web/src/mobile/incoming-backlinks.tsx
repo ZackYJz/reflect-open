@@ -5,6 +5,7 @@ import { useBacklinkNavigation } from '@/hooks/use-backlink-navigation.ts'
 import { useBacklinkSources } from '@/hooks/use-backlink-sources.ts'
 import { useBacklinksExpanded } from '@/hooks/use-backlinks-expanded.ts'
 import { IncomingBacklinkGroup } from '@/mobile/incoming-backlink-group.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { cn } from '@/lib/utils.ts'
 
 interface IncomingBacklinksProps {
@@ -34,6 +35,7 @@ export function IncomingBacklinks({
   path,
   className,
 }: IncomingBacklinksProps): ReactElement | null {
+  const t = useT()
   const {
     groups,
     count,
@@ -48,9 +50,9 @@ export function IncomingBacklinks({
 
   if (isError) {
     return (
-      <section aria-label="Incoming backlinks" className={cn('mt-6', className)}>
+      <section aria-label={t('mobile.backlinks.aria')} className={cn('mt-6', className)}>
         <p role="alert" className="text-sm text-text-muted">
-          Couldn’t load backlinks.
+          {t('mobile.backlinks.error')}
         </p>
       </section>
     )
@@ -61,7 +63,7 @@ export function IncomingBacklinks({
   }
 
   return (
-    <section aria-label="Incoming backlinks" className={cn('mt-6', className)}>
+    <section aria-label={t('mobile.backlinks.aria')} className={cn('mt-6', className)}>
       <h3 className="text-sm font-medium text-text-muted">
         <button
           type="button"

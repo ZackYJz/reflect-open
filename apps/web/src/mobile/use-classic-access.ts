@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import type { ClassicAccess, ClassicSignInResult } from '@reflect/core'
+import { defaultEnTranslator, type WebTranslator } from '@/i18n/messages.ts'
 import { mutationKeys, mutationScopeIds } from '@/lib/query-client.ts'
 import { useCoreServices } from '@/services/services-provider.tsx'
 import { useStore } from '@/lib/use-store.ts'
@@ -66,11 +67,14 @@ export function useClassicSignOut() {
 /**
  * The status line for a stored verification, or `null` for none.
  */
-export function classicAccessMessage(classicAccess: {
-  value: ClassicAccess | null
-  active: boolean
-}): string | null {
+export function classicAccessMessage(
+  classicAccess: {
+    value: ClassicAccess | null
+    active: boolean
+  },
+  t: WebTranslator = defaultEnTranslator,
+): string | null {
   return classicAccess.value !== null && !classicAccess.active
-    ? 'Your Reflect Classic access to Reflect Open has ended.'
+    ? t('mobile.classic.accessEnded')
     : null
 }

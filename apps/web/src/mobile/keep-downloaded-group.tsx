@@ -3,6 +3,7 @@ import { useAsyncAction } from '@/hooks/use-async-action.ts'
 import { useICloudStall } from '@/hooks/use-icloud-stall.ts'
 import { SettingsActionRow, SettingsGroup } from '@/mobile/settings-list.tsx'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useAppServices } from '@/services/services-provider.tsx'
 
 /**
@@ -10,6 +11,7 @@ import { useAppServices } from '@/services/services-provider.tsx'
  * download has stalled.
  */
 export function KeepDownloadedGroup(): ReactElement | null {
+  const t = useT()
   const stall = useICloudStall()
   const graph = useGraphInfo()
   const { opener } = useAppServices()
@@ -19,19 +21,22 @@ export function KeepDownloadedGroup(): ReactElement | null {
   }
   return (
     <SettingsGroup
-      header="iCloud Drive"
+      header={t('mobile.settings.keepDownloadedHeader')}
       footer={
         openFiles.error === null
-          ? `Some notes have been waiting to download from iCloud. To keep every note on this device, open the Files app, touch and hold the ${graph.name} folder, and tap Keep Downloaded.`
-          : 'Reflect could not open the Files app. Open it from the Home Screen, then go to Browse › iCloud Drive › Reflect.'
+          ? t('mobile.settings.keepDownloadedBodyWithGraph', { name: graph.name })
+          : t('mobile.settings.openFilesError')
       }
     >
       <SettingsActionRow
-        label="Open Files"
+        label={t('mobile.settings.openFiles')}
         pending={openFiles.pending}
         onPress={() => void openFiles.run(() => opener.revealInFileManager(graph.root))}
       />
-      <SettingsActionRow label="I’ve Set This Up" onPress={() => stall.confirm()} />
+      <SettingsActionRow
+        label={t('settings.sync.icloud.stallConfirm')}
+        onPress={() => stall.confirm()}
+      />
     </SettingsGroup>
   )
 }

@@ -6,6 +6,7 @@ import { Spinner } from '@/components/ui/spinner.tsx'
 import {
   foldTag,
   parseHighlights,
+  type AppLocale,
   type DateFormat,
   type FilteredSearchHit,
   formatDayLabel,
@@ -28,6 +29,7 @@ import type { Focusable } from '@/mobile/chrome/screen-chrome.ts'
 import { MobileTopBarScrollableRow } from '@/mobile/top-bar.tsx'
 import { useArrivalFocus } from '@/mobile/use-arrival-focus.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 import { useDateFormat, useSemanticSearchEnabled } from '@/providers/settings-provider.tsx'
 import { useNoteRows } from '@/hooks/note-row-overlay.ts'
@@ -36,14 +38,18 @@ import { useRouterActions, useScreenEntry } from '@/routing/router.tsx'
 /**
  * A search hit resolved into the shared row shape.
  */
-export function rowForHit(hit: FilteredSearchHit, dateFormat: DateFormat): NoteRowModel {
+export function rowForHit(
+  hit: FilteredSearchHit,
+  dateFormat: DateFormat,
+  locale: AppLocale = 'en',
+): NoteRowModel {
   return {
     path: hit.path,
     // A daily note reads as its day, which no longer lines up with the match
     // offsets of its ISO title.
     titleSegments:
       hit.dailyDate !== null
-        ? [{ text: formatDayLabel(hit.dailyDate, dateFormat), highlighted: false }]
+        ? [{ text: formatDayLabel(hit.dailyDate, dateFormat, locale), highlighted: false }]
         : parseHighlights(hit.highlightedTitle),
     mtime: hit.mtime,
     isPinned: hit.isPinned,
@@ -119,6 +125,8 @@ export function MobileAllNotes({
   useArrivalFocus(searchInputRef)
   const chat = useChatButton()
 
+  const t = useT()
+  const locale = useLocale()
   const dateFormat = useDateFormat()
   // Defer the query the index sees (desktop's search debounce): fast typing
   // coalesces while the input stays live, and a seeded query (a `search`
@@ -154,8 +162,8 @@ export function MobileAllNotes({
   // The pristine feed lists every note; a held previous result may not.
   const hits = useNoteRows(indexedHits, { complete: pristine && !isPlaceholderData })
   const rows = useMemo(
-    () => (hits ?? []).map((hit) => rowForHit(hit, dateFormat)),
-    [hits, dateFormat],
+    () => (hits ?? []).map((hit) => rowForHit(hit, dateFormat, locale)),
+    [hits, dateFormat, locale],
   )
 
   const clearRouteTag = (): void => navigate({ kind: 'allNotes', tag: null })
@@ -175,13 +183,13 @@ export function MobileAllNotes({
         back={tag === null ? undefined : canBack ? back : clearRouteTag}
         plus={{
           kind: 'action',
-          label: 'New note',
+          label: t('mobile.all.newNote'),
           onTap: () => navigate({ kind: 'note', path: noteCreation.untitledNotePath() }),
         }}
         search={{
           value: query,
-          placeholder: 'Search or ask…',
-          label: 'Search notes',
+          placeholder: t('mobile.all.searchPlaceholder'),
+          label: t('mobile.all.searchLabel'),
           onChange: onQueryChange,
           ref: searchInputRef,
         }}
@@ -217,15 +225,15 @@ export function MobileAllNotes({
         <div
           role="status"
           className="reflect-loading flex flex-1 items-center justify-center px-safe"
-          aria-label="Loading notes"
+          aria-label={t('mobile.all.loading')}
         >
           <Spinner className="size-5 text-text-muted" />
         </div>
       ) : (hits ?? []).length === 0 ? (
         pristine ? (
-          <Empty icon={<FileText className="size-6" />} message="No notes yet" />
+          <Empty icon={<FileText className="size-6" />} message={t('mobile.all.empty')} />
         ) : (
-          <Empty icon={<SearchX className="size-6" />} message="No matches" />
+          <Empty icon={<SearchX className="size-6" />} message={t('mobile.all.noMatches')} />
         )
       ) : (
         <NoteRowList rows={rows} onOpen={openNote} />
@@ -244,11 +252,16 @@ function TagSuggestions({
   facets: TagFacet[]
   onPick: (facet: TagFacet) => void
 }): ReactElement {
+  const t = useT()
   if (facets.length === 0) {
-    return <p className="pb-1 text-xs text-text-muted">No matching tags</p>
+    return <p className="pb-1 text-xs text-text-muted">{t('mobile.all.noMatchingTags')}</p>
   }
   return (
-    <div className="flex gap-1.5 w-max pb-2" role="listbox" aria-label="Matching tags">
+    <div
+      className="flex gap-1.5 w-max pb-2"
+      role="listbox"
+      aria-label={t('mobile.all.matchingTagsAria')}
+    >
       {facets.map((facet) => (
         <button
           key={facet.tag}

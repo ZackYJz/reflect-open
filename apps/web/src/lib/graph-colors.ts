@@ -1,4 +1,5 @@
 import { GRAPH_COLOR_IDS, type GraphColor } from '@reflect/core'
+import { defaultEnTranslator, type WebMessageKey, type WebTranslator } from '@/i18n/messages.ts'
 
 /**
  * Presentation for the graph identity colors (`graphColors` in settings).
@@ -26,16 +27,16 @@ const GRAPH_COLOR_CSS: Record<GraphColor, string> = {
   purple: '#a855f7',
 }
 
-const GRAPH_COLOR_LABELS: Record<GraphColor, string> = {
-  indigo: 'Indigo',
-  blue: 'Blue',
-  teal: 'Teal',
-  green: 'Green',
-  amber: 'Amber',
-  orange: 'Orange',
-  red: 'Red',
-  pink: 'Pink',
-  purple: 'Purple',
+const GRAPH_COLOR_LABEL_KEYS: Record<GraphColor, WebMessageKey> = {
+  indigo: 'color.indigo',
+  blue: 'color.blue',
+  teal: 'color.teal',
+  green: 'color.green',
+  amber: 'color.amber',
+  orange: 'color.orange',
+  red: 'color.red',
+  pink: 'color.pink',
+  purple: 'color.purple',
 }
 
 /**
@@ -50,11 +51,15 @@ export interface GraphColorOption {
 /**
  * Every graph color as a picker option, in display order.
  */
-export const GRAPH_COLOR_OPTIONS: GraphColorOption[] = GRAPH_COLOR_IDS.map((id) => ({
-  id,
-  label: GRAPH_COLOR_LABELS[id],
-  css: GRAPH_COLOR_CSS[id],
-}))
+export function localizedGraphColorOptions(
+  t: WebTranslator = defaultEnTranslator,
+): GraphColorOption[] {
+  return GRAPH_COLOR_IDS.map((id) => ({
+    id,
+    label: t(GRAPH_COLOR_LABEL_KEYS[id]),
+    css: GRAPH_COLOR_CSS[id],
+  }))
+}
 
 /**
  * The CSS color for a graph color id; `undefined` means the default.

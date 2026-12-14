@@ -12,6 +12,7 @@ import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-
 import { Input } from '@/components/ui/input.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
 import { useFrozen } from '@/lib/use-frozen.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface NewGraphDrawerProps {
   open: boolean
@@ -43,6 +44,7 @@ export function NewGraphDrawer({
   existingRoots,
   onCreate,
 }: NewGraphDrawerProps): ReactElement {
+  const t = useT()
   const nameId = useId()
   // The usual first graph name pre-fills only a fresh container: next to an
   // existing list it would likely collide and paint the sheet invalid.
@@ -82,17 +84,19 @@ export function NewGraphDrawer({
 
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
-      <DrawerContent aria-label="New iCloud graph">
-        <DrawerTitle>New iCloud graph</DrawerTitle>
+      <DrawerContent aria-label={t('mobile.graphs.newIcloudGraph')}>
+        <DrawerTitle>{t('mobile.graphs.newIcloudGraph')}</DrawerTitle>
         <DrawerBody>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={nameId} className="text-xs font-medium text-text-secondary">
-              Name
+              {t('mobile.graphs.nameLabel')}
             </label>
             <Input
               id={nameId}
               value={name}
-              placeholder={existingRoots.length > 0 ? 'New name' : undefined}
+              placeholder={
+                existingRoots.length > 0 ? t('mobile.graphs.namePlaceholder') : undefined
+              }
               enterKeyHint="go"
               onChange={(event) => setTypedName(event.target.value)}
               onKeyDown={(event) => {
@@ -108,12 +112,12 @@ export function NewGraphDrawer({
             />
           </div>
           {nameTaken ? (
-            <p className="text-xs text-destructive">That name already exists in iCloud Drive.</p>
+            <p className="text-xs text-destructive">{t('mobile.onboarding.nameTaken')}</p>
           ) : null}
           {shownError !== null ? <p className="text-xs text-destructive">{shownError}</p> : null}
           <Button type="button" disabled={!canCreate} onClick={create}>
             {busy ? <Spinner /> : null}
-            <span>{busy ? 'Setting up…' : 'Create'}</span>
+            <span>{busy ? t('mobile.onboarding.settingUp') : t('common.create')}</span>
           </Button>
         </DrawerBody>
       </DrawerContent>

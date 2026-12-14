@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button.tsx'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { useConnectGithubWizard } from '@/hooks/use-connect-github-wizard.ts'
+import type { WebMessageKey } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import { useMaybeGraphServices } from '@/services/services-provider.tsx'
 import type { ConnectGithubWizardDeps, ConnectWizardStep } from '@reflect/app'
 
@@ -19,11 +21,11 @@ interface ConnectGithubDrawerProps {
   pollIntervalMs?: number
 }
 
-const STEP_DESCRIPTIONS: Record<ConnectWizardStep, string> = {
-  repo: 'Sync this graph with Reflect on your other devices through a private GitHub repository.',
-  auth: 'Sign in so Reflect can sync with it.',
-  finish: 'Connecting your repository…',
-  connected: 'Connected.',
+const STEP_DESCRIPTION_KEYS: Record<ConnectWizardStep, WebMessageKey> = {
+  repo: 'mobile.settings.github.repoStepDesc',
+  auth: 'settings.sync.github.step.auth',
+  finish: 'settings.sync.github.step.finish',
+  connected: 'settings.sync.github.step.connected',
 }
 
 const FIELD_LABEL_CLASS = 'text-xs font-medium text-text-secondary'
@@ -44,11 +46,12 @@ export function ConnectGithubDrawer({
   onOpenChange,
   pollIntervalMs,
 }: ConnectGithubDrawerProps): ReactElement {
+  const t = useT()
   // Connect is offered only while the graph runs git sync, which has a connector.
   const connector = useMaybeGraphServices()?.githubConnector ?? null
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-label="Connect GitHub">
+      <DrawerContent aria-label={t('settings.sync.github.title')}>
         {open && connector !== null ? (
           <ConnectWizardSheet
             connector={connector}
@@ -73,6 +76,7 @@ function ConnectWizardSheet({
   onClose: () => void
   pollIntervalMs?: number | undefined
 }): ReactElement {
+  const t = useT()
   // Never derived from the graph name: the local graph's display name is the
   // sandbox folder's basename, literally "Documents".
   const { state, wizard } = useConnectGithubWizard({
@@ -86,9 +90,9 @@ function ConnectWizardSheet({
 
   return (
     <>
-      <DrawerTitle>Connect GitHub</DrawerTitle>
+      <DrawerTitle>{t('settings.sync.github.title')}</DrawerTitle>
       <DrawerBody>
-        <p className="text-xs text-text-muted">{STEP_DESCRIPTIONS[state.step]}</p>
+        <p className="text-xs text-text-muted">{t(STEP_DESCRIPTION_KEYS[state.step])}</p>
 
         {state.step === 'repo' ? (
           <>
@@ -100,12 +104,12 @@ function ConnectWizardSheet({
                   checked={state.mode === 'create'}
                   onChange={() => wizard.setMode('create')}
                 />
-                Create a new private repository
+                {t('settings.sync.github.createNew')}
               </label>
               {state.mode === 'create' ? (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={createNameId} className={FIELD_LABEL_CLASS}>
-                    Repository name
+                    {t('mobile.settings.github.repoNameLabel')}
                   </label>
                   <Input
                     id={createNameId}
@@ -130,12 +134,12 @@ function ConnectWizardSheet({
                   checked={state.mode === 'existing'}
                   onChange={() => wizard.setMode('existing')}
                 />
-                Use an existing repository
+                {t('settings.sync.github.useExisting')}
               </label>
               {state.mode === 'existing' ? (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={existingRepoId} className={FIELD_LABEL_CLASS}>
-                    Repository
+                    {t('mobile.settings.github.repoLabel')}
                   </label>
                   <Input
                     id={existingRepoId}
@@ -157,7 +161,7 @@ function ConnectWizardSheet({
                 </div>
               ) : null}
             </div>
-            <Button onClick={wizard.continueFromRepo}>Continue</Button>
+            <Button onClick={wizard.continueFromRepo}>{t('common.continue')}</Button>
           </>
         ) : null}
 

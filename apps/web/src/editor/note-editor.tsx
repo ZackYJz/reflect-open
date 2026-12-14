@@ -7,6 +7,7 @@ import { useXPostResolver, X_MEDIA_URL_PROTOCOLS } from '@/editor/use-x-post-res
 import { lightboxItemFromXPostMedia } from '@/editor/x-post-media-lightbox-item.ts'
 import { useYouTubeVideoResolver } from '@/editor/youtube-video-resolver.ts'
 import { useCoreServices } from '@/services/services-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { cn } from '@/lib/utils.ts'
 import type {
   AcceptPendingReplacementOptions,
@@ -307,6 +308,7 @@ export function NoteEditor({
   onSearchChange,
   handleRef,
 }: NoteEditorProps): ReactElement {
+  const t = useT()
   const { platform, logger } = useCoreServices()
   const touchEditor = platform.surface.touchEditor
   const menuBoundary = use(MenuBoundaryContext)
@@ -450,7 +452,7 @@ export function NoteEditor({
         {
           type: 'frame',
           src: `${YOUTUBE_RELAY_URL}#v=${videoId}`,
-          title: video.title || 'YouTube video',
+          title: video.title || t('editor.youtubeFallbackTitle'),
           poster: video.thumbnail_url,
           width: short ? 9 : 16,
           height: short ? 16 : 9,
@@ -458,7 +460,7 @@ export function NoteEditor({
         element,
       )
     },
-    [openLightbox],
+    [openLightbox, t],
   )
 
   return (

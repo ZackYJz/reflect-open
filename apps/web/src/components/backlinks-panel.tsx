@@ -5,6 +5,7 @@ import { BacklinkSourceGroup } from '@/components/backlink-source-group.tsx'
 import { useBacklinkNavigation } from '@/hooks/use-backlink-navigation.ts'
 import { useBacklinkSources } from '@/hooks/use-backlink-sources.ts'
 import { useBacklinksExpanded } from '@/hooks/use-backlinks-expanded.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface BacklinksPanelProps {
   /**
@@ -28,6 +29,7 @@ interface BacklinksPanelProps {
  * mobile surfaces render `IncomingBacklinks` over the same data layer.
  */
 export function BacklinksPanel({ path }: BacklinksPanelProps): ReactElement | null {
+  const t = useT()
   const {
     groups,
     count,
@@ -42,9 +44,9 @@ export function BacklinksPanel({ path }: BacklinksPanelProps): ReactElement | nu
 
   if (isError) {
     return (
-      <section aria-label="Incoming backlinks" className="mt-8">
+      <section aria-label={t('note.backlinks.aria')} className="mt-8">
         <p role="alert" className="text-xs text-text-muted">
-          Couldn’t load backlinks.
+          {t('note.backlinks.error')}
         </p>
       </section>
     )
@@ -59,7 +61,7 @@ export function BacklinksPanel({ path }: BacklinksPanelProps): ReactElement | nu
   }
 
   return (
-    <section aria-label="Incoming backlinks" className="mt-8">
+    <section aria-label={t('note.backlinks.aria')} className="mt-8">
       <h3 className="text-xs font-medium text-text-muted">
         <button
           type="button"
@@ -73,7 +75,11 @@ export function BacklinksPanel({ path }: BacklinksPanelProps): ReactElement | nu
               expanded ? 'rotate-90' : ''
             }`}
           />
-          <span>{`Incoming backlink${count === 1 ? '' : 's'} (${count})`}</span>
+          <span>
+            {count === 1
+              ? t('note.backlinks.headerOne', { count: String(count) })
+              : t('note.backlinks.headerMany', { count: String(count) })}
+          </span>
         </button>
       </h3>
 

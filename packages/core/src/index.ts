@@ -121,6 +121,7 @@ export {
 export {
   UPDATED_PRESETS,
   updatedPresetFilter,
+  updatedPresetLabel,
   type UpdatedFilter,
   type UpdatedPreset,
 } from './search/all-notes-filters.ts'
@@ -283,6 +284,8 @@ export {
   type EditorTextSize,
   type SidebarWidthRange,
   type ThemePreference,
+  type LanguagePreference,
+  languagePreferenceSchema,
   type TimeFormat,
   type DateFormat,
   type WeekStartDay,
@@ -296,6 +299,19 @@ export {
   type AiPromptMode,
 } from './settings/schema.ts'
 export { type SettingsLoadOutcome, type SettingsService } from './settings/settings-service.ts'
+export {
+  APP_LOCALES,
+  LANGUAGE_PREFERENCES,
+  normalizeSystemLocale,
+  resolveLocale,
+  type AppLocale,
+} from './i18n/types.ts'
+export {
+  createTranslator,
+  formatMessage,
+  type TranslationParams,
+  type Translator,
+} from './i18n/format.ts'
 export {
   formatDayLabel,
   formatFullDate,
@@ -360,6 +376,7 @@ export {
   API_KEY_AI_PROVIDERS,
   aiProvider,
   aiModelLabel,
+  localizedAiProviderLabel,
   providerModels,
   aiProviderRequiresApiKey,
   type AiProviderInfo,
@@ -387,7 +404,7 @@ export {
   type ChatStatus,
 } from './ai/chat/chat-session-service.ts'
 export { readChatAttachment } from './ai/chat/chat-attachments.ts'
-export { filterAiPrompts } from './ai/selection-prompts.ts'
+export { filterAiPrompts, localizedAiPromptLabel } from './ai/selection-prompts.ts'
 export {
   isToolPending,
   type AssistantPart,

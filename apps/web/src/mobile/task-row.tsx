@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
 import { SwipeRow } from '@/mobile/swipe-row.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 
 /**
@@ -54,10 +55,11 @@ export function MobileTaskRow({
   onOpenNote,
   onDelete,
 }: MobileTaskRowProps): ReactElement {
+  const t = useT()
   const { haptics } = useMobileServices()
   const dateFormat = useDateFormat()
   const key = task.taskId
-  const label = task.text || 'Empty task'
+  const label = task.text || t('mobile.tasks.emptyTask')
   const edit = (): void => onEdit(task)
   const remove = (): void => {
     hapticImpactLight(haptics)
@@ -77,9 +79,9 @@ export function MobileTaskRow({
         actions={[
           {
             icon: NOTE_ICON,
-            label: 'Note',
+            label: t('mobile.tasks.swipeNote'),
             destructive: false,
-            ariaLabel: `Open note: ${label}`,
+            ariaLabel: t('mobile.tasks.openNoteAria', { label }),
             onSelect: () => {
               hapticImpactLight(haptics)
               onOpenNote(task.notePath)
@@ -87,8 +89,8 @@ export function MobileTaskRow({
           },
           {
             icon: DELETE_ICON,
-            label: 'Delete',
-            ariaLabel: `Delete: ${label}`,
+            label: t('mobile.tasks.swipeDelete'),
+            ariaLabel: t('mobile.tasks.deleteAria', { label }),
             destructive: true,
             onSelect: remove,
           },
@@ -97,7 +99,11 @@ export function MobileTaskRow({
         <div className="flex items-start">
           <button
             type="button"
-            aria-label={task.checked ? `Reopen: ${label}` : `Complete: ${label}`}
+            aria-label={
+              task.checked
+                ? t('mobile.tasks.reopenAria', { label })
+                : t('mobile.tasks.completeAria', { label })
+            }
             onClick={() => {
               hapticImpactLight(haptics)
               onToggle(task)

@@ -15,6 +15,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { noteEditorHandleFor } from '@/editor/editor-handle-registry.ts'
 import { createTemplatesQueryOptions } from '@/lib/query-options.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useNoteTemplates } from '@/providers/note-templates-provider.tsx'
 import { useFocusedNotePath } from '@/routing/use-focused-note-path.ts'
 import { useCoreServices } from '@/services/services-provider.tsx'
@@ -28,6 +29,7 @@ import { useCoreServices } from '@/services/services-provider.tsx'
  */
 
 export function TemplatePicker(): ReactElement {
+  const t = useT()
   const { indexQuery, templates: templateService } = useCoreServices()
   const notePath = useFocusedNotePath()
   const { pickerOpen, closeTemplatePicker, openTemplateCreate } = useNoteTemplates()
@@ -61,8 +63,8 @@ export function TemplatePicker(): ReactElement {
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>Insert template</DialogTitle>
-          <DialogDescription>Choose a template to insert at the cursor</DialogDescription>
+          <DialogTitle>{t('templates.insertTitle')}</DialogTitle>
+          <DialogDescription>{t('templates.insertDesc')}</DialogDescription>
         </DialogHeader>
         <TemplateList templates={templates ?? []} onInsert={insert} onCreate={openTemplateCreate} />
       </DialogContent>
@@ -86,6 +88,7 @@ interface TemplateListProps {
  * whenever the dialog closes.
  */
 function TemplateList({ templates, onInsert, onCreate }: TemplateListProps): ReactElement {
+  const t = useT()
   const [query, setQuery] = useState('')
   const { contains } = Autocomplete.useFilter()
   const matches = templates.filter((template) => contains(template.title, query))
@@ -106,8 +109,8 @@ function TemplateList({ templates, onInsert, onCreate }: TemplateListProps): Rea
         <div className="p-1 pb-0">
           <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!">
             <Autocomplete.Input
-              aria-label="Insert template"
-              placeholder="Insert template…"
+              aria-label={t('templates.insertTitle')}
+              placeholder={t('templates.insertPlaceholder')}
               render={<InputGroupInput />}
             />
             <InputGroupAddon>
@@ -115,7 +118,9 @@ function TemplateList({ templates, onInsert, onCreate }: TemplateListProps): Rea
             </InputGroupAddon>
           </InputGroup>
         </div>
-        {matches.length === 0 ? <div className="py-6 text-center text-sm">No templates</div> : null}
+        {matches.length === 0 ? (
+          <div className="py-6 text-center text-sm">{t('templates.noTemplates')}</div>
+        ) : null}
         <Autocomplete.List className="max-h-72 scroll-py-1 overflow-y-auto p-1 scrollbar-none">
           {(item: TemplateEntry | typeof NEW_TEMPLATE) => {
             return item === NEW_TEMPLATE ? (
@@ -126,7 +131,7 @@ function TemplateList({ templates, onInsert, onCreate }: TemplateListProps): Rea
                 className={ITEM_CLASS_NAME}
               >
                 <FilePlus2 aria-hidden strokeWidth={1.75} className="text-text-muted" />
-                New Template
+                {t('templates.newTemplateItem')}
               </Autocomplete.Item>
             ) : (
               <Autocomplete.Item

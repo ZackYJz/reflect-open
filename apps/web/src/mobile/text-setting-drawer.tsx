@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle } from '@/mobile/scroll-drawer.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface TextSettingDrawerProps {
   title: string
@@ -55,6 +56,7 @@ function TextSettingSheet({
   onSave,
   onClose,
 }: Omit<TextSettingDrawerProps, 'open' | 'onOpenChange'> & { onClose: () => void }): ReactElement {
+  const t = useT()
   const [draft, setDraft] = useState(value)
   const [dirty, setDirty] = useState(false)
   const warningId = useId()
@@ -99,8 +101,10 @@ function TextSettingSheet({
         )}
         {overBy > 0 ? (
           <p id={warningId} role="alert" className="text-xs text-destructive">
-            {overBy.toLocaleString()} characters over the {maxLength.toLocaleString()}-character
-            limit. The extra text is dropped when saved.
+            {t('settings.textarea.overLimit', {
+              overBy: overBy.toLocaleString(),
+              maxLength: maxLength.toLocaleString(),
+            })}
           </p>
         ) : null}
         <div className="flex justify-end gap-2">
@@ -113,10 +117,10 @@ function TextSettingSheet({
               onClose()
             }}
           >
-            Clear
+            {t('common.clear')}
           </Button>
           <Button type="button" onClick={save}>
-            Save
+            {t('common.save')}
           </Button>
         </div>
       </DrawerBody>

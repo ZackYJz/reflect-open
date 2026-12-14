@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ShortcutKeys } from '@/components/shortcut-keys.tsx'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useRouterState, useRouterActions } from '@/routing/router.tsx'
 
 const BACK_BINDING = APP_COMMANDS['history.back'].keybinding
@@ -18,6 +19,7 @@ const BUTTON_CLASS =
  * router's history stack, disabled at either end of it.
  */
 export function NavigateArrows(): ReactElement {
+  const t = useT()
   const { canBack, canForward } = useRouterState()
   const { back, forward } = useRouterActions()
 
@@ -35,7 +37,7 @@ export function NavigateArrows(): ReactElement {
             <span>
               <button
                 type="button"
-                aria-label="Go back"
+                aria-label={t('sidebar.goBack')}
                 disabled={!canBack}
                 onClick={back}
                 className={BUTTON_CLASS}
@@ -46,7 +48,7 @@ export function NavigateArrows(): ReactElement {
           }
         />
         <TooltipContent>
-          Go back <ShortcutKeys binding={BACK_BINDING} />
+          {t('sidebar.goBack')} <ShortcutKeys binding={BACK_BINDING} />
         </TooltipContent>
       </Tooltip>
       <Tooltip>
@@ -55,7 +57,7 @@ export function NavigateArrows(): ReactElement {
             <span>
               <button
                 type="button"
-                aria-label="Go forward"
+                aria-label={t('sidebar.goForward')}
                 disabled={!canForward}
                 onClick={forward}
                 className={BUTTON_CLASS}
@@ -66,7 +68,7 @@ export function NavigateArrows(): ReactElement {
           }
         />
         <TooltipContent>
-          Go forward <ShortcutKeys binding={FORWARD_BINDING} />
+          {t('sidebar.goForward')} <ShortcutKeys binding={FORWARD_BINDING} />
         </TooltipContent>
       </Tooltip>
     </div>

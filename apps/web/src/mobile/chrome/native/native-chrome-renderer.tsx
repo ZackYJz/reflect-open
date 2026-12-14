@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { isDeepEqual, returnNull } from '@ocavue/utils'
 import type { NativeChromeService } from '@reflect/app'
-import { deriveStore, WritableStore, type Unlisten } from '@reflect/core'
+import { deriveStore, WritableStore, type AppLocale, type Unlisten } from '@reflect/core'
 import { useFormattingToolbar } from '@/editor/formatting-toolbar-store.ts'
 import { useFrozen } from '@/lib/use-frozen.ts'
 import { useStore } from '@/lib/use-store.ts'
@@ -99,7 +99,11 @@ class NativeChromeRenderer implements ChromeRenderer {
     this.#nativeChrome = nativeChrome
   }
 
-  registerScreen(entryId: number, chrome: { readonly current: ScreenChrome }): Unlisten {
+  registerScreen(
+    entryId: number,
+    chrome: { readonly current: ScreenChrome },
+    locale: AppLocale = 'en',
+  ): Unlisten {
     this.#screens.set(entryId, chrome)
     const { back, hidesTabBar, leading, trailing, plus, title, search } = chrome.current
     // A copy, so an in-place change of the screen's buttons is a change.
@@ -109,7 +113,7 @@ class NativeChromeRenderer implements ChromeRenderer {
       leading: leading ?? [],
       trailing: trailing ?? [],
       plus: plus === undefined ? null : toWirePlus(plus),
-      title: title === undefined ? null : toWireTitle(title),
+      title: title === undefined ? null : toWireTitle(title, locale),
       search: this.#wireSearch(entryId, search),
     })
     this.#updateBars((bars) => {

@@ -7,6 +7,7 @@ import { SettingsSection } from '@/components/settings/section.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { mutationKeys, mutationScopeIds, queryKeys } from '@/lib/query-client.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { useCoreServices } from '@/services/services-provider.tsx'
 
 interface AgentSkillAction {
@@ -26,6 +27,7 @@ interface AgentSkillAction {
  * hides the entry through the same gate (see use-visible-settings-sections).
  */
 export function AgentsSection(): ReactElement | null {
+  const t = useT()
   const graph = useGraphInfo()
   const { agentSkill, platform, graphSession } = useCoreServices()
   const queryClient = useQueryClient()
@@ -40,7 +42,7 @@ export function AgentsSection(): ReactElement | null {
     scope: { id: mutationScopeIds.agentSkillWrite(graph?.root) },
     mutationFn: async (variables: AgentSkillAction): Promise<AgentSkillStatus> => {
       if (graphSession.get().session?.generation !== variables.generation) {
-        throw new Error('The graph changed before the agent skill write ran')
+        throw new Error(t('settings.agents.graphChanged'))
       }
       return variables.action === 'uninstall'
         ? await agentSkill.uninstall()
@@ -66,8 +68,8 @@ export function AgentsSection(): ReactElement | null {
   return (
     <SettingsSection id="agents">
       <SettingsField
-        legend="Agent skill"
-        description={`Teach Claude Code and other agents to read “${graph.name}” with the reflect CLI.`}
+        legend={t('settings.agents.legend')}
+        description={t('settings.agents.description', { name: graph.name })}
       >
         {status !== undefined ? (
           <div className="mt-2 flex flex-col gap-2">
@@ -75,19 +77,19 @@ export function AgentsSection(): ReactElement | null {
               {status.skillPath}
             </p>
             {status.installState === 'conflict' ? (
-              <p className="text-xs text-destructive">
-                A file Reflect doesn’t manage already exists there. Move it aside to install.
-              </p>
+              <p className="text-xs text-destructive">{t('settings.agents.conflict')}</p>
             ) : (
               <div className="flex items-center gap-2">
                 {installed ? (
                   <span className="inline-flex items-center gap-1 text-xs text-text-secondary">
                     <Check aria-hidden className="size-3.5" />
-                    Installed
+                    {t('settings.agents.installed')}
                   </span>
                 ) : (
                   <Button size="xs" disabled={actionPending} onClick={() => mutate('install')}>
-                    {status.installState === 'stale' ? 'Update skill' : 'Install skill'}
+                    {status.installState === 'stale'
+                      ? t('settings.agents.updateSkill')
+                      : t('settings.agents.installSkill')}
                   </Button>
                 )}
                 {status.installState !== 'missing' ? (
@@ -97,7 +99,7 @@ export function AgentsSection(): ReactElement | null {
                     disabled={actionPending}
                     onClick={() => mutate('uninstall')}
                   >
-                    Remove
+                    {t('common.remove')}
                   </Button>
                 ) : null}
               </div>

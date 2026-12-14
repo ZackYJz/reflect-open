@@ -28,6 +28,7 @@ import {
   useClassicSignIn,
 } from '@/mobile/use-classic-access.ts'
 import { useIapRestoreRedeem } from '@/mobile/use-iap-restore-redeem.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { useDateFormat } from '@/providers/settings-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
 
@@ -85,6 +86,7 @@ function PaywallContent({
   mode: PaywallMode
   onLater: () => void
 }): ReactElement {
+  const t = useT()
   const { paywall } = useMobileServices()
   const { opener } = useAppServices()
   const [selectedPlan, setSelectedPlan] = useState<PurchasePlan>('yearly')
@@ -161,28 +163,32 @@ function PaywallContent({
 
       {productsFailed ? (
         <p className="text-sm text-text-muted">
-          Could not load subscription options. Check your connection, then{' '}
+          {t('mobile.paywall.loadFailedPrefix')}
           <button type="button" className="underline" onClick={() => void products.refetch()}>
-            try again
+            {t('mobile.paywall.loadFailedAction')}
           </button>
-          .
+          {t('mobile.paywall.loadFailedSuffix')}
         </p>
       ) : null}
 
       {yearly !== null && monthly !== null ? (
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="Subscription plan">
+          <div
+            className="flex flex-col gap-2.5"
+            role="radiogroup"
+            aria-label={t('mobile.paywall.planGroupAria')}
+          >
             <PlanCard
-              title="Yearly"
-              price={`${yearly.formattedPrice ?? ''} / year`}
-              badge="Best value"
+              title={t('mobile.paywall.yearly')}
+              price={t('mobile.paywall.yearlyUnit', { price: yearly.formattedPrice ?? '' })}
+              badge={t('mobile.paywall.bestValue')}
               selected={selectedPlan === 'yearly'}
               disabled={actionPending}
               onSelect={() => setSelectedPlan('yearly')}
             />
             <PlanCard
-              title="Monthly"
-              price={`${monthly.formattedPrice ?? ''} / month`}
+              title={t('mobile.paywall.monthly')}
+              price={t('mobile.paywall.monthlyUnit', { price: monthly.formattedPrice ?? '' })}
               selected={selectedPlan === 'monthly'}
               disabled={actionPending}
               onSelect={() => setSelectedPlan('monthly')}
@@ -195,10 +201,10 @@ function PaywallContent({
               onClick={subscribe}
             >
               {purchasingPlan !== null ? <Spinner className="size-4" /> : null}
-              <span>Subscribe</span>
+              <span>{t('mobile.paywall.subscribe')}</span>
             </Button>
             <p className="text-center text-xs leading-5 text-text-muted">
-              Renews automatically until canceled. Cancel anytime in the App Store.
+              {t('mobile.paywall.autoRenewNote')}
             </p>
           </div>
         </div>
@@ -212,8 +218,8 @@ function PaywallContent({
           onClick={() => setClassicDrawerOpen(true)}
         >
           {classicSignIn.mutation.isPending
-            ? 'Signing in…'
-            : 'Already a Reflect member? Get your first year free'}
+            ? t('mobile.paywall.signingIn')
+            : t('mobile.paywall.classicPrompt')}
         </button>
         {classicMessage !== null ? (
           <p className="text-center text-sm text-text-muted">{classicMessage}</p>
@@ -224,7 +230,7 @@ function PaywallContent({
           disabled={actionPending}
           onClick={redeem}
         >
-          {redeemMutation.isPending ? 'Opening…' : 'Redeem a code'}
+          {redeemMutation.isPending ? t('mobile.paywall.opening') : t('mobile.paywall.redeemCode')}
         </button>
         {redeemFeedback !== null ? (
           <p className="text-center text-sm text-text-muted">{redeemFeedback}</p>
@@ -235,7 +241,9 @@ function PaywallContent({
           disabled={actionPending}
           onClick={restore}
         >
-          {restoreMutation.isPending ? 'Restoring…' : 'Restore Purchases'}
+          {restoreMutation.isPending
+            ? t('mobile.paywall.restoring')
+            : t('mobile.paywall.restorePurchases')}
         </button>
         {restoreFeedback !== null ? (
           <p className="text-center text-sm text-text-muted">{restoreFeedback}</p>
@@ -248,14 +256,14 @@ function PaywallContent({
           className="underline"
           onClick={() => opener.openUrlSync(TERMS_OF_USE_URL)}
         >
-          Terms of Use
+          {t('mobile.paywall.termsOfUse')}
         </button>
         <button
           type="button"
           className="underline"
           onClick={() => opener.openUrlSync(PRIVACY_POLICY_URL)}
         >
-          Privacy Policy
+          {t('mobile.paywall.privacyPolicy')}
         </button>
       </footer>
       <ClassicMemberDrawer
@@ -279,6 +287,8 @@ function AppIcon(): ReactElement {
 const TITLE_CLASS = 'px-0 pt-0 text-2xl leading-tight font-semibold tracking-tight'
 
 function SkippableHeader({ onLater }: { onLater: () => void }): ReactElement {
+  const t = useT()
+  const locale = useLocale()
   const { installClock } = useMobileServices()
   const { clock } = useCoreServices()
   const dateFormat = useDateFormat()
@@ -294,25 +304,25 @@ function SkippableHeader({ onLater }: { onLater: () => void }): ReactElement {
           <span />
         ) : (
           <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
-            {daysLeft === 1 ? '1 free day left' : `${daysLeft} free days left`}
+            {daysLeft === 1
+              ? t('mobile.paywall.freeDayOne')
+              : t('mobile.paywall.freeDaysMany', { days: daysLeft })}
           </span>
         )}
         <button type="button" className="text-base font-medium text-primary" onClick={onLater}>
-          Later
+          {t('mobile.paywall.later')}
         </button>
       </div>
       <div className="flex items-center gap-4">
         <AppIcon />
-        <DrawerTitle className={TITLE_CLASS}>Enjoying Reflect?</DrawerTitle>
+        <DrawerTitle className={TITLE_CLASS}>{t('mobile.paywall.enjoyingTitle')}</DrawerTitle>
       </div>
-      <p className="text-sm leading-6 text-text-secondary">
-        Subscribe to keep your notes, tasks, search, and AI on iPhone and iPad.
-      </p>
+      <p className="text-sm leading-6 text-text-secondary">{t('mobile.paywall.enjoyingDesc')}</p>
       {firstLaunchAt !== null && daysLeft > 0 ? (
         <div className="flex flex-col gap-2">
           <div
             role="progressbar"
-            aria-label="Free days used"
+            aria-label={t('mobile.paywall.freeDaysAria')}
             aria-valuemin={0}
             aria-valuemax={FREE_DAYS}
             aria-valuenow={FREE_DAYS - daysLeft}
@@ -325,10 +335,19 @@ function SkippableHeader({ onLater }: { onLater: () => void }): ReactElement {
           </div>
           <div className="flex justify-between gap-4 text-xs text-text-muted">
             <span>
-              Day {Math.min(FREE_DAYS, FREE_DAYS - daysLeft + 1)} of {FREE_DAYS}
+              {t('mobile.paywall.dayOf', {
+                day: Math.min(FREE_DAYS, FREE_DAYS - daysLeft + 1),
+                total: FREE_DAYS,
+              })}
             </span>
             <span>
-              Free until {formatFullDate(new Date(getPaywallRequiredAt(firstLaunchAt)), dateFormat)}
+              {t('mobile.paywall.freeUntil', {
+                date: formatFullDate(
+                  new Date(getPaywallRequiredAt(firstLaunchAt)),
+                  dateFormat,
+                  locale,
+                ),
+              })}
             </span>
           </div>
         </div>
@@ -339,36 +358,35 @@ function SkippableHeader({ onLater }: { onLater: () => void }): ReactElement {
 
 const REASSURANCES = [
   {
-    title: 'Cancel in two taps.',
-    detail: 'Any time in Settings › Apple ID › Subscriptions.',
+    titleKey: 'mobile.paywall.cancelTitle',
+    detailKey: 'mobile.paywall.cancelDetail',
   },
   {
-    title: 'Your notes stay yours.',
-    detail: 'They are Markdown files you can open in Files, subscribed or not.',
+    titleKey: 'mobile.paywall.yoursTitle',
+    detailKey: 'mobile.paywall.yoursDetail',
   },
   {
-    title: 'Private by default.',
-    detail: 'Notes stay on your devices. Sync with iCloud or your own Git server.',
+    titleKey: 'mobile.paywall.privateTitle',
+    detailKey: 'mobile.paywall.privateDetail',
   },
   {
-    title: 'Works with your ChatGPT plan for AI features.',
-    detail: 'ChatGPT usage counts toward your ChatGPT plan, separate from Reflect Pro.',
+    titleKey: 'mobile.paywall.chatgptTitle',
+    detailKey: 'mobile.paywall.chatgptDetail',
   },
-]
+] as const
 
 function RequiredHeader(): ReactElement {
+  const t = useT()
   return (
     <header className="flex flex-col gap-4 pt-4">
       <div className="flex items-center gap-4">
         <AppIcon />
-        <DrawerTitle className={TITLE_CLASS}>Unlock Reflect Pro</DrawerTitle>
+        <DrawerTitle className={TITLE_CLASS}>{t('mobile.paywall.unlockTitle')}</DrawerTitle>
       </div>
-      <p className="text-sm leading-6 text-text-secondary">
-        Your free period has ended. Subscribe to keep using Reflect on iPhone and iPad.
-      </p>
+      <p className="text-sm leading-6 text-text-secondary">{t('mobile.paywall.unlockDesc')}</p>
       <ul className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4">
         {REASSURANCES.map((item) => (
-          <li key={item.title} className="flex items-start gap-3 text-sm leading-5">
+          <li key={item.titleKey} className="flex items-start gap-3 text-sm leading-5">
             <span
               aria-hidden
               className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
@@ -376,8 +394,8 @@ function RequiredHeader(): ReactElement {
               <Check className="size-3" strokeWidth={3} />
             </span>
             <span className="flex flex-col">
-              <span className="font-medium">{item.title}</span>
-              <span className="text-text-secondary">{item.detail}</span>
+              <span className="font-medium">{t(item.titleKey)}</span>
+              <span className="text-text-secondary">{t(item.detailKey)}</span>
             </span>
           </li>
         ))}

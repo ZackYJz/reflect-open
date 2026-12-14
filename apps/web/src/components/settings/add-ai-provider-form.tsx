@@ -7,6 +7,7 @@ import {
   aiProviderRequiresApiKey,
   isHttpBaseUrl,
   isPlainHttpRemoteBaseUrl,
+  localizedAiProviderLabel,
   type ApiKeyAiProviderId,
   type NewAiProvider,
 } from '@reflect/core'
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui/select.tsx'
 import { InlineAlert } from '@/components/inline-alert.tsx'
 import { useAddAiProviderSubmit } from '@/hooks/use-add-ai-provider-submit.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import { ModelCombobox } from './model-combobox.tsx'
 
 interface AddAiProviderFormProps {
@@ -48,6 +50,8 @@ const FIELD_LABEL_CLASS = 'text-xs font-medium text-text-secondary'
  * {@link useAddAiProviderSubmit}, shared with the mobile sheet.
  */
 export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const { register, control, handleSubmit, setValue, formState } = useForm<AddAiProviderValues>({
     defaultValues: {
       provider: API_KEY_AI_PROVIDERS[0].id,
@@ -66,6 +70,7 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
   const selectedModel = useWatch({ control, name: 'model' })
   const baseUrlValue = useWatch({ control, name: 'baseUrl' })
   const provider = aiProvider(providerId)
+  const providerLabel = localizedAiProviderLabel(provider, locale)
   const isOpenAICompatible = provider.id === 'openai-compatible'
   const apiKeyRequired = aiProviderRequiresApiKey(provider.id)
 
@@ -81,12 +86,12 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
       }}
     >
       <div className="flex flex-col gap-1">
-        <span className={FIELD_LABEL_CLASS}>Provider</span>
+        <span className={FIELD_LABEL_CLASS}>{t('settings.ai.providerLabel')}</span>
         <Select
           value={provider.id}
           items={API_KEY_AI_PROVIDERS.map((candidate) => ({
             value: candidate.id,
-            label: candidate.label,
+            label: localizedAiProviderLabel(candidate, locale),
           }))}
           onValueChange={(value) => {
             const next = API_KEY_AI_PROVIDERS.find((candidate) => candidate.id === value)
@@ -102,14 +107,14 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
             resetUnverified()
           }}
         >
-          <SelectTrigger aria-label="Provider" className="w-full">
+          <SelectTrigger aria-label={t('settings.ai.providerLabel')} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
               {API_KEY_AI_PROVIDERS.map((candidate) => (
                 <SelectItem key={candidate.id} value={candidate.id}>
-                  {candidate.label}
+                  {localizedAiProviderLabel(candidate, locale)}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -118,14 +123,14 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className={FIELD_LABEL_CLASS}>Default model</span>
+        <span className={FIELD_LABEL_CLASS}>{t('settings.ai.defaultModelLabel')}</span>
         {isOpenAICompatible ? (
           <Input
-            aria-label="Default model"
+            aria-label={t('settings.ai.defaultModelLabel')}
             autoComplete="off"
             spellCheck={false}
             {...register('model', {
-              validate: (value) => value.trim().length > 0 || 'Enter a model id.',
+              validate: (value) => value.trim().length > 0 || t('settings.ai.enterModelId'),
               onChange: () => {
                 resetUnverified()
               },
@@ -150,14 +155,14 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
 
       {isOpenAICompatible ? (
         <label className="flex flex-col gap-1">
-          <span className={FIELD_LABEL_CLASS}>Endpoint base URL</span>
+          <span className={FIELD_LABEL_CLASS}>{t('settings.ai.endpointBaseUrl')}</span>
           <Input
             type="url"
             placeholder={DEFAULT_OPENAI_COMPATIBLE_BASE_URL}
             autoComplete="off"
             spellCheck={false}
             {...register('baseUrl', {
-              validate: (value) => isHttpBaseUrl(value) || 'Enter an http(s) endpoint URL.',
+              validate: (value) => isHttpBaseUrl(value) || t('settings.ai.enterBaseUrl'),
               onChange: () => {
                 resetUnverified()
               },
@@ -169,17 +174,14 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
             </span>
           ) : null}
           {isPlainHttpRemoteBaseUrl(baseUrlValue) ? (
-            <InlineAlert tone="warning">
-              This endpoint uses plain http, so the API key and note content are visible to the
-              network in transit.
-            </InlineAlert>
+            <InlineAlert tone="warning">{t('settings.ai.plainHttpWarning')}</InlineAlert>
           ) : null}
         </label>
       ) : null}
 
       <label className="flex flex-col gap-1">
         <span className={FIELD_LABEL_CLASS}>
-          {apiKeyRequired ? 'API key' : 'API key (optional)'}
+          {apiKeyRequired ? t('settings.ai.apiKey') : t('settings.ai.apiKeyOptional')}
         </span>
         <Input
           type="password"
@@ -187,7 +189,9 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
           autoComplete="off"
           spellCheck={false}
           {...register('apiKey', {
-            validate: (value) => !apiKeyRequired || value.trim().length > 0 || 'Enter an API key.',
+            validate: (value) => {
+              return !apiKeyRequired || value.trim().length > 0 || t('settings.ai.enterApiKey')
+            },
             onChange: () => {
               resetUnverified()
             },
@@ -202,22 +206,22 @@ export function AddAiProviderForm({ onAdd, onClose }: AddAiProviderFormProps): R
 
       <label className="flex items-center gap-2">
         <input type="checkbox" className="accent-accent" {...register('isDefault')} />
-        <span className="text-sm text-text">Use as the default provider</span>
+        <span className="text-sm text-text">{t('settings.ai.useAsDefault')}</span>
       </label>
 
       {submitError !== null ? <InlineAlert tone="error">{submitError}</InlineAlert> : null}
       {unverified ? (
         <InlineAlert tone="warning">
-          Couldn't reach {provider.label} to verify the key. Submit again to save it unverified.
+          {t('settings.ai.unverifiedWarning', { provider: providerLabel })}
         </InlineAlert>
       ) : null}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button type="submit" size="sm" disabled={formState.isSubmitting}>
-          {unverified ? 'Save anyway' : 'Add provider'}
+          {unverified ? t('settings.ai.saveAnyway') : t('settings.ai.addProvider')}
         </Button>
       </div>
     </form>

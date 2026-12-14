@@ -5,6 +5,7 @@ import { IncomingBacklinks } from '@/mobile/incoming-backlinks.tsx'
 import { MOBILE_CONTENT_GUTTER } from '@/mobile/mobile-content-gutter.ts'
 import { ChromeTopBar } from '@/mobile/chrome/chrome-top-bar.tsx'
 import { useNoteActions } from '@/mobile/note-actions-menu.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 import { cn } from '@/lib/utils.ts'
 import { useScreenEntry, useRouterActions } from '@/routing/router.tsx'
 
@@ -74,15 +75,21 @@ function MobileNoteHeader({
   untitled: boolean
   close: () => void
 }): ReactElement {
+  const t = useT()
   const actions = useNoteActions(path, close)
   return (
     <ChromeTopBar
       back={close}
       trailing={[
-        { id: 'note-actions', title: 'Note actions', icon: 'ellipsis', menu: actions.items },
+        {
+          id: 'note-actions',
+          title: t('mobile.note.actionsAria'),
+          icon: 'ellipsis',
+          menu: actions.items,
+        },
       ]}
       onAction={actions.runAction}
-      title={untitled ? 'New note' : 'Edit note'}
+      title={untitled ? t('mobile.note.newTitle') : t('mobile.note.editTitle')}
     />
   )
 }

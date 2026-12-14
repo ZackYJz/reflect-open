@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, type ReactElement, type ReactNode } from 'react'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 const MonthPickerDrawer = lazy(async () => {
   const { MonthPickerDrawer } = await import('@/mobile/month-picker-drawer.tsx')
@@ -47,12 +48,13 @@ export function MonthPicker(props: MonthPickerProps): ReactElement {
 }
 
 function NativeMonthPicker({ selected, onPick, children }: MonthPickerProps): ReactElement {
+  const t = useT()
   return (
     <label className="relative flex min-w-0 items-center gap-1">
       {children}
       <input
         type="month"
-        aria-label="Change month"
+        aria-label={t('mobile.daily.pickMonth')}
         value={selected}
         // iOS opens the picker on focus; desktop Chrome only from its icon.
         onClick={(event) => event.currentTarget.showPicker()}
@@ -76,6 +78,7 @@ function SheetMonthPicker({
   onPick,
   children,
 }: MonthPickerProps): ReactElement {
+  const t = useT()
   const { haptics } = useMobileServices()
   const [open, setOpen] = useState(false)
 
@@ -83,7 +86,7 @@ function SheetMonthPicker({
     <>
       <button
         type="button"
-        aria-label="Change month"
+        aria-label={t('mobile.daily.pickMonth')}
         className="flex min-w-0 items-center gap-1"
         onClick={() => {
           hapticImpactLight(haptics)

@@ -11,14 +11,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx'
 import type { TaskFiltersControl } from '@/lib/tasks/task-filters.ts'
+import type { WebMessageKey } from '@/i18n/messages.ts'
+import { useT } from '@/providers/language-provider.tsx'
 import type { TaskFilters } from '@reflect/core'
 
-const BUCKET_FILTERS: ReadonlyArray<{ key: keyof TaskFilters; label: string }> = [
-  { key: 'pinned', label: 'Pinned Tasks' },
-  { key: 'current', label: 'Current Tasks' },
-  { key: 'overdue', label: 'Overdue Tasks' },
-  { key: 'upcoming', label: 'Upcoming Tasks' },
-  { key: 'other', label: 'Other Tasks' },
+const BUCKET_FILTERS: ReadonlyArray<{ key: keyof TaskFilters; labelKey: WebMessageKey }> = [
+  { key: 'pinned', labelKey: 'tasks.filters.pinned' },
+  { key: 'current', labelKey: 'tasks.filters.current' },
+  { key: 'overdue', labelKey: 'tasks.filters.overdue' },
+  { key: 'upcoming', labelKey: 'tasks.filters.upcoming' },
+  { key: 'other', labelKey: 'tasks.filters.other' },
 ]
 
 interface TaskFiltersMenuProps extends TaskFiltersControl {
@@ -41,6 +43,7 @@ export function TaskFiltersMenu({
   open,
   onOpenChange,
 }: TaskFiltersMenuProps): ReactElement {
+  const t = useT()
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
@@ -50,20 +53,20 @@ export function TaskFiltersMenu({
             className="window-drag-control text-xs font-normal text-text-muted"
           >
             <ListFilter aria-hidden className="size-3.5" />
-            Task filters
+            {t('tasks.filters.button')}
           </Button>
         }
       />
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Tasks</DropdownMenuLabel>
-          {BUCKET_FILTERS.map(({ key, label }) => (
+          <DropdownMenuLabel>{t('tasks.filters.groupLabel')}</DropdownMenuLabel>
+          {BUCKET_FILTERS.map(({ key, labelKey }) => (
             <DropdownMenuCheckboxItem
               key={key}
               checked={filters[key]}
               onCheckedChange={() => toggle(key)}
             >
-              {label}
+              {t(labelKey)}
             </DropdownMenuCheckboxItem>
           ))}
         </DropdownMenuGroup>
@@ -72,7 +75,7 @@ export function TaskFiltersMenu({
           checked={filters.archived}
           onCheckedChange={() => toggle('archived')}
         >
-          Show Archived Tasks
+          {t('tasks.filters.showArchived')}
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>

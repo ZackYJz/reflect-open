@@ -1,3 +1,6 @@
+import type { AppLocale } from '@reflect/core'
+import { ZH_APP_COMMANDS, type CommandCopy } from '../i18n/app-messages.ts'
+
 export type AppCommandId =
   | 'graph.switch1'
   | 'graph.switch2'
@@ -367,3 +370,24 @@ export const APP_COMMANDS = {
     keybinding: 'Mod-Shift-i',
   },
 } as const satisfies { readonly [Id in AppCommandId]: AppCommand & { readonly id: Id } }
+
+const ZH_COMMANDS_BY_ID: Record<AppCommandId, CommandCopy> = ZH_APP_COMMANDS
+
+export function localizedAppCommandTitle(id: AppCommandId, locale: AppLocale = 'en'): string {
+  if (locale === 'zh-CN') {
+    return ZH_COMMANDS_BY_ID[id].title
+  }
+  return APP_COMMANDS[id].title
+}
+
+export function localizedAppCommand<T extends AppCommand>(command: T, locale: AppLocale = 'en'): T {
+  if (locale !== 'zh-CN') {
+    return command
+  }
+  const zh = ZH_COMMANDS_BY_ID[command.id]
+  return {
+    ...command,
+    title: zh.title,
+    keywords: [...(command.keywords ?? []), ...(zh.keywords ?? [])],
+  }
+}

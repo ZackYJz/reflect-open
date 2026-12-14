@@ -11,6 +11,7 @@ import {
   ComboboxTrigger,
 } from '@/components/ui/combobox.tsx'
 import { cn } from '@/lib/utils.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface CustomFilterMenuProps {
   /**
@@ -36,6 +37,7 @@ export function CustomFilterMenu({
   activeTag,
   onSelect,
 }: CustomFilterMenuProps): ReactElement {
+  const t = useT()
   const [query, setQuery] = useState('')
 
   // Accept "#book" as readily as "book", the UI renders tags hash-prefixed,
@@ -45,12 +47,12 @@ export function CustomFilterMenu({
   const offerTyped = typed !== '' && !counts.has(foldTag(typed)) && isTagName(typed)
   const tags = facets.map((facet) => facet.tag)
 
-  const triggerLabel = activeTag !== null ? `#${activeTag}` : 'Custom'
-  let emptyMessage = 'No matching tags.'
+  const triggerLabel = activeTag !== null ? `#${activeTag}` : t('allNotes.customTab')
+  let emptyMessage = t('allNotes.customEmptyMatch')
   if (typed === '') {
-    emptyMessage = 'Type a tag to filter by.'
+    emptyMessage = t('allNotes.customEmptyPrompt')
   } else if (!isTagName(typed)) {
-    emptyMessage = 'Not a valid tag name.'
+    emptyMessage = t('allNotes.customEmptyInvalid')
   }
 
   return (
@@ -80,8 +82,8 @@ export function CustomFilterMenu({
       >
         {triggerLabel}
       </ComboboxTrigger>
-      <ComboboxContent align="end" className="w-56" aria-label="Filter by another tag">
-        <ComboboxInput showTrigger={false} placeholder="Filter by any tag…" />
+      <ComboboxContent align="end" className="w-56" aria-label={t('allNotes.customAria')}>
+        <ComboboxInput showTrigger={false} placeholder={t('allNotes.customPlaceholder')} />
         <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
         <ComboboxList>
           {(tag: string) => {
@@ -89,7 +91,9 @@ export function CustomFilterMenu({
             return (
               <ComboboxItem key={foldTag(tag)} value={tag}>
                 {count === undefined ? (
-                  <span className="min-w-0 flex-1 truncate">Filter by #{tag}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {t('allNotes.customFilterBy', { tag })}
+                  </span>
                 ) : (
                   <>
                     <span className="min-w-0 flex-1 truncate">#{tag}</span>

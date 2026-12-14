@@ -1,4 +1,5 @@
-import type { AppCommandId } from './app-commands.ts'
+import type { AppLocale } from '@reflect/core'
+import { localizedAppCommandTitle, type AppCommandId } from './app-commands.ts'
 import type {
   AppMenuEntry,
   AppMenuService,
@@ -24,103 +25,118 @@ function separator(): AppMenuEntry {
   return predefined('Separator')
 }
 
+export function getAppMenuLayout(locale: AppLocale = 'en'): readonly AppSubmenuLayout[] {
+  const zh = locale === 'zh-CN'
+  const cmd = (id: AppCommandId, overrideEn?: string, overrideZh?: string) => {
+    if (zh) {
+      return command(id, overrideZh ?? localizedAppCommandTitle(id, 'zh-CN'))
+    }
+    return command(id, overrideEn)
+  }
+
+  return [
+    {
+      text: 'Reflect',
+      entries: [
+        predefined({ About: null }, zh ? '关于 Reflect' : 'About Reflect'),
+        cmd('whatsNew.show'),
+        cmd('update.check'),
+        separator(),
+        cmd('settings.open', 'Settings…', '设置…'),
+        separator(),
+        predefined('Services', zh ? '服务' : undefined),
+        separator(),
+        predefined('Hide', zh ? '隐藏 Reflect' : 'Hide Reflect'),
+        predefined('HideOthers', zh ? '隐藏其他' : undefined),
+        predefined('ShowAll', zh ? '全部显示' : undefined),
+        separator(),
+        predefined('Quit', zh ? '退出 Reflect' : 'Quit Reflect'),
+      ],
+    },
+    {
+      text: zh ? '文件' : 'File',
+      entries: [
+        cmd('note.new'),
+        cmd('note.attachFile'),
+        separator(),
+        cmd('note.copyPath'),
+        cmd('note.copyDeepLink'),
+        separator(),
+        cmd('note.print'),
+        separator(),
+        predefined('CloseWindow', zh ? '关闭窗口' : undefined),
+      ],
+    },
+    {
+      text: zh ? '编辑' : 'Edit',
+      entries: [
+        predefined('Undo', zh ? '撤销' : undefined),
+        predefined('Redo', zh ? '重做' : undefined),
+        separator(),
+        predefined('Cut', zh ? '剪切' : undefined),
+        predefined('Copy', zh ? '拷贝' : undefined),
+        predefined('Paste', zh ? '粘贴' : undefined),
+        predefined('SelectAll', zh ? '全选' : undefined),
+        separator(),
+        cmd('note.find'),
+        cmd('note.findNext'),
+        cmd('note.findPrevious'),
+      ],
+    },
+    {
+      text: zh ? '视图' : 'View',
+      entries: [
+        cmd('palette.open'),
+        cmd('nav.today'),
+        cmd('nav.allNotes'),
+        cmd('nav.tasks'),
+        cmd('chat.open'),
+        separator(),
+        cmd('history.back'),
+        cmd('history.forward'),
+        separator(),
+        cmd('sidebar.toggle'),
+        separator(),
+        cmd('dev.toggleDevtools'),
+      ],
+    },
+    {
+      text: zh ? '窗口' : 'Window',
+      nsAppRole: 'windows',
+      entries: [
+        cmd('note.openInNewWindow'),
+        separator(),
+        predefined('Minimize', zh ? '最小化' : undefined),
+        predefined('Maximize', zh ? '缩放' : 'Zoom'),
+        separator(),
+        predefined('BringAllToFront', zh ? '前置全部窗口' : undefined),
+      ],
+    },
+    {
+      text: zh ? '帮助' : 'Help',
+      nsAppRole: 'help',
+      entries: [cmd('shortcuts.show')],
+    },
+  ]
+}
+
 /**
  * The native menu structure. macOS replaces the first submenu's title with the
  * app name.
  */
-export const APP_MENU_LAYOUT: readonly AppSubmenuLayout[] = [
-  {
-    text: 'Reflect',
-    entries: [
-      predefined({ About: null }, 'About Reflect'),
-      command('whatsNew.show'),
-      command('update.check'),
-      separator(),
-      command('settings.open', 'Settings…'),
-      separator(),
-      predefined('Services'),
-      separator(),
-      predefined('Hide', 'Hide Reflect'),
-      predefined('HideOthers'),
-      predefined('ShowAll'),
-      separator(),
-      predefined('Quit', 'Quit Reflect'),
-    ],
-  },
-  {
-    text: 'File',
-    entries: [
-      command('note.new'),
-      command('note.attachFile'),
-      separator(),
-      command('note.copyPath'),
-      command('note.copyDeepLink'),
-      separator(),
-      command('note.print'),
-      separator(),
-      predefined('CloseWindow'),
-    ],
-  },
-  {
-    text: 'Edit',
-    entries: [
-      predefined('Undo'),
-      predefined('Redo'),
-      separator(),
-      predefined('Cut'),
-      predefined('Copy'),
-      predefined('Paste'),
-      predefined('SelectAll'),
-      separator(),
-      command('note.find'),
-      command('note.findNext'),
-      command('note.findPrevious'),
-    ],
-  },
-  {
-    text: 'View',
-    entries: [
-      command('palette.open'),
-      command('nav.today'),
-      command('nav.allNotes'),
-      command('nav.tasks'),
-      command('chat.open'),
-      separator(),
-      command('history.back'),
-      command('history.forward'),
-      separator(),
-      command('sidebar.toggle'),
-      separator(),
-      command('dev.toggleDevtools'),
-    ],
-  },
-  {
-    text: 'Window',
-    nsAppRole: 'windows',
-    entries: [
-      command('note.openInNewWindow'),
-      separator(),
-      predefined('Minimize'),
-      predefined('Maximize', 'Zoom'),
-      separator(),
-      predefined('BringAllToFront'),
-    ],
-  },
-  {
-    text: 'Help',
-    nsAppRole: 'help',
-    entries: [command('shortcuts.show')],
-  },
-]
+export const APP_MENU_LAYOUT: readonly AppSubmenuLayout[] = getAppMenuLayout('en')
 
 /**
- * Call once at startup, before React mounts.
+ * Call once at startup, and again if the display language changes.
  *
  * macOS-only: other desktop platforms would render an in-window menubar, and
  * every shortcut already works there through the keydown path. `useCommandKeys`
  * prevents the default for most keys, so a focused webview never double-fires
  * a command. It exempts the sidebar toggle, so the menu owns that key.
  */
-export async function installAppMenu(appMenu: AppMenuService): Promise<void> {
-  await appMenu.install(APP_MENU_LAYOUT)
+export async function installAppMenu(
+  appMenu: AppMenuService,
+  locale: AppLocale = 'en',
+): Promise<void> {
+  await appMenu.install(getAppMenuLayout(locale))
 }

@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
 import { useGithubConnected } from '@/hooks/use-github-connected.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 /**
  * GitHub, through the account, or any other Git host, by address.
@@ -33,6 +34,7 @@ export function ConnectRepositoryDialog({
   onChoose,
   onClose,
 }: ConnectRepositoryDialogProps): ReactElement {
+  const t = useT()
   const githubConnected = useGithubConnected()
   const { register, handleSubmit } = useForm<{ host: RepositoryHost }>({
     defaultValues: { host: 'github' },
@@ -43,15 +45,15 @@ export function ConnectRepositoryDialog({
   const options: { value: RepositoryHost; label: string; detail: string }[] = [
     {
       value: 'github',
-      label: 'GitHub',
+      label: t('settings.sync.repo.github'),
       detail: githubConnected
-        ? 'Create a repository or pick one of yours.'
-        : 'Sign in, then create a repository or pick one of yours.',
+        ? t('settings.sync.repo.githubConnectedDesc')
+        : t('settings.sync.repo.githubDisconnectedDesc'),
     },
     {
       value: 'other',
-      label: 'Other host',
-      detail: 'Any HTTPS Git repository.',
+      label: t('settings.sync.repo.other'),
+      detail: t('settings.sync.repo.otherDesc'),
     },
   ]
 
@@ -66,8 +68,8 @@ export function ConnectRepositoryDialog({
     >
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Connect a repository</DialogTitle>
-          <DialogDescription>Where is the repository?</DialogDescription>
+          <DialogTitle>{t('settings.sync.repo.title')}</DialogTitle>
+          <DialogDescription>{t('settings.sync.repo.question')}</DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-4"
@@ -76,7 +78,7 @@ export function ConnectRepositoryDialog({
           }}
         >
           <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">Where is the repository?</legend>
+            <legend className="sr-only">{t('settings.sync.repo.question')}</legend>
             {options.map((option) => (
               <label
                 key={option.value}
@@ -99,12 +101,12 @@ export function ConnectRepositoryDialog({
             <DialogClose
               render={
                 <Button type="button" variant="ghost" size="sm">
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
               }
             />
             <Button type="submit" size="sm">
-              Continue
+              {t('common.continue')}
             </Button>
           </DialogFooter>
         </form>

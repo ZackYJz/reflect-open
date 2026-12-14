@@ -1,3 +1,4 @@
+import type { AppLocale } from '../i18n/types.ts'
 import type { AiPrompt } from '../settings/schema.ts'
 
 /**
@@ -189,15 +190,46 @@ ${selectedText}
 """`
 }
 
+const ZH_BUILT_IN_PROMPT_LABELS: Readonly<Record<string, string>> = {
+  'built-in:fix-grammar': '纠正拼写和语法',
+  'built-in:copy-editor': '润色与校对',
+  'built-in:rephrase': '改写这段文字',
+  'built-in:simplify': '精简并浓缩内容',
+  'built-in:format-paragraphs': '整理段落格式',
+  'built-in:short-summary': '生成简短摘要',
+  'built-in:takeaways': '提炼要点',
+  'built-in:action-items': '提取待办事项',
+  'built-in:points-to-document': '将要点扩展成文章',
+  'built-in:continuation': '续写下一段',
+  'built-in:backlinks': '自动添加双向链接',
+}
+
+export function localizedAiPromptLabel(
+  prompt: Pick<AiPrompt, 'id' | 'label'>,
+  locale: AppLocale = 'en',
+): string {
+  if (locale === 'zh-CN') {
+    return ZH_BUILT_IN_PROMPT_LABELS[prompt.id] ?? prompt.label
+  }
+  return prompt.label
+}
+
 /**
  * The prompts for a filter query: the user's saved prompts first (old
  * Reflect's order), then the built-ins, case-insensitively filtered on the
  * label. An empty query returns everything. The returned order is the display
  * order.
  */
-export function filterAiPrompts(prompts: readonly AiPrompt[], query: string): AiPrompt[] {
+export function filterAiPrompts(
+  prompts: readonly AiPrompt[],
+  query: string,
+  locale: AppLocale = 'en',
+): AiPrompt[] {
   const all = [...prompts, ...BUILT_IN_AI_PROMPTS]
   const needle = query.trim().toLowerCase()
   if (!needle) return all
-  return all.filter((prompt) => prompt.label.toLowerCase().includes(needle))
+  return all.filter((prompt) => {
+    const localized = localizedAiPromptLabel(prompt, locale).toLowerCase()
+    return prompt.label.toLowerCase().includes(needle) || localized.includes(needle)
+  })
 }

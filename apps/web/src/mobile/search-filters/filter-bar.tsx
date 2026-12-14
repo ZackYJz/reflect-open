@@ -13,6 +13,7 @@ import { NotePickerDrawer } from './note-picker-drawer.tsx'
 import { TagFilterDrawer } from './tag-filter-drawer.tsx'
 import { UpdatedFilterDrawer } from './updated-filter-drawer.tsx'
 import { useNoteLabel } from '@/hooks/use-note-label.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 type OpenDrawer = 'tags' | 'linkedTo' | 'linkedBy' | 'updated' | null
 
@@ -30,9 +31,9 @@ interface FilterBarProps {
 /**
  * The first selected tag's display casing, plus the count.
  */
-function tagsLabel(selected: string[], facets: TagFacet[]): string {
+function tagsLabel(selected: string[], facets: TagFacet[], defaultLabel: string): string {
   if (selected.length === 0) {
-    return 'Tags'
+    return defaultLabel
   }
   const first = facets.find((facet) => foldTag(facet.tag) === selected[0])?.tag ?? selected[0]!
   return selected.length === 1 ? `#${first}` : `#${first} +${selected.length - 1}`
@@ -49,12 +50,15 @@ export function FilterBar({
   routeTag,
   onClearRouteTag,
 }: FilterBarProps): ReactElement {
+  const t = useT()
   const [openDrawer, setOpenDrawer] = useState<OpenDrawer>(null)
   const active = hasActiveFilters(filters) || routeTag !== null
   const noteLabel = useNoteLabel()
 
   const linkLabel = (word: string, note: NoteFilterRef | null): string => {
-    return note === null ? word : `${word}: ${noteLabel(note)}`
+    return note === null
+      ? word
+      : t('mobile.all.filter.linkedNote', { direction: word, note: noteLabel(note) })
   }
 
   const patch = (changes: Partial<AllNotesFilters>): void => {
@@ -70,11 +74,15 @@ export function FilterBar({
 
   return (
     <>
-      <div className="flex gap-1.5 w-max pb-2" role="toolbar" aria-label="Filters">
+      <div
+        className="flex gap-1.5 w-max pb-2"
+        role="toolbar"
+        aria-label={t('mobile.all.filter.filtersAria')}
+      >
         {active && (
           <FilterChip onClick={reset}>
             <X className="-ml-1 size-3.5" />
-            Reset
+            {t('mobile.all.filter.reset')}
           </FilterChip>
         )}
         {routeTag !== null && (
@@ -83,34 +91,38 @@ export function FilterBar({
           </FilterChip>
         )}
         <FilterChip active={filters.pinned} onClick={() => patch({ pinned: !filters.pinned })}>
-          Pinned
+          {t('mobile.all.filter.pinned')}
         </FilterChip>
         <FilterChip active={filters.tags.length > 0} hasMenu onClick={() => setOpenDrawer('tags')}>
-          {tagsLabel(filters.tags, facets)}
+          {tagsLabel(filters.tags, facets, t('mobile.all.filter.tags'))}
         </FilterChip>
         <FilterChip
           active={filters.linkedTo !== null}
           hasMenu
           onClick={() => setOpenDrawer('linkedTo')}
         >
-          <span className="max-w-40 truncate">{linkLabel('Linked to', filters.linkedTo)}</span>
+          <span className="max-w-40 truncate">
+            {linkLabel(t('mobile.all.filter.linkedTo'), filters.linkedTo)}
+          </span>
         </FilterChip>
         <FilterChip
           active={filters.linkedBy !== null}
           hasMenu
           onClick={() => setOpenDrawer('linkedBy')}
         >
-          <span className="max-w-40 truncate">{linkLabel('Linked by', filters.linkedBy)}</span>
+          <span className="max-w-40 truncate">
+            {linkLabel(t('mobile.all.filter.linkedBy'), filters.linkedBy)}
+          </span>
         </FilterChip>
         <FilterChip
           active={filters.updated !== null}
           hasMenu
           onClick={() => setOpenDrawer('updated')}
         >
-          {filters.updated?.label ?? 'Updated'}
+          {filters.updated?.label ?? t('mobile.all.filter.updated')}
         </FilterChip>
         <FilterChip active={filters.daily} onClick={() => patch({ daily: !filters.daily })}>
-          Daily notes
+          {t('mobile.all.filter.dailyNotes')}
         </FilterChip>
       </div>
 
@@ -130,14 +142,14 @@ export function FilterBar({
       <NotePickerDrawer
         open={openDrawer === 'linkedTo'}
         onOpenChange={(open) => setOpenDrawer(open ? 'linkedTo' : null)}
-        title="Linked to"
+        title={t('mobile.all.filter.linkedTo')}
         current={filters.linkedTo}
         onPick={(note) => patch({ linkedTo: note })}
       />
       <NotePickerDrawer
         open={openDrawer === 'linkedBy'}
         onOpenChange={(open) => setOpenDrawer(open ? 'linkedBy' : null)}
-        title="Linked by"
+        title={t('mobile.all.filter.linkedBy')}
         current={filters.linkedBy}
         onPick={(note) => patch({ linkedBy: note })}
       />

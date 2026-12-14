@@ -7,10 +7,11 @@ import {
   type ComponentType,
   type CSSProperties,
 } from 'react'
-import type { Unlisten } from '@reflect/core'
+import type { AppLocale, Unlisten } from '@reflect/core'
 import type { ChromePlus, ScreenChrome } from '@/mobile/chrome/screen-chrome.ts'
 import type { MobileForm } from '@/mobile/mobile-form.ts'
 import type { MobileTab } from '@/mobile/mobile-tab-bar.tsx'
+import { useLocale } from '@/providers/language-provider.tsx'
 import { useScreenEntry, useIsFocused } from '@/routing/router.tsx'
 
 export interface TopBarRowProps {
@@ -67,7 +68,11 @@ export interface ChromeRenderer {
    * snapshot of its corners; returns the unregister, which keeps a
    * registration that a later screen made.
    */
-  registerScreen(entryId: number, chrome: { readonly current: ScreenChrome }): Unlisten
+  registerScreen(
+    entryId: number,
+    chrome: { readonly current: ScreenChrome },
+    locale?: AppLocale,
+  ): Unlisten
   /**
    * Count one open drawer; returns the release.
    */
@@ -100,6 +105,7 @@ export function useChromeRenderer(): ChromeRenderer {
  */
 export function useScreenChrome(chrome: ScreenChrome): void {
   const renderer = useChromeRenderer()
+  const locale = useLocale()
   const { entryId } = useScreenEntry()
   const onTop = useIsFocused()
   const chromeRef = useRef(chrome)
@@ -116,6 +122,7 @@ export function useScreenChrome(chrome: ScreenChrome): void {
     chrome.hidesTabBar,
     chrome.plus,
     title,
+    locale,
     search === undefined
       ? null
       : { value: search.value, placeholder: search.placeholder, label: search.label },
@@ -125,9 +132,9 @@ export function useScreenChrome(chrome: ScreenChrome): void {
   // of the same commit run. A change of `key` registers a new snapshot.
   useLayoutEffect(() => {
     if (onTop) {
-      return renderer.registerScreen(entryId, chromeRef)
+      return renderer.registerScreen(entryId, chromeRef, locale)
     }
-  }, [renderer, onTop, entryId, key])
+  }, [renderer, onTop, entryId, key, locale])
 }
 
 /**

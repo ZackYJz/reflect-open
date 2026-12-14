@@ -16,6 +16,7 @@ import { useFormattingToolbar } from '@/editor/formatting-toolbar-store.ts'
 import { pickFiles } from '@/lib/pick-files.ts'
 import { hapticImpactLight } from '@/mobile/haptics.ts'
 import { useMobileServices } from '@/mobile/mobile-services.ts'
+import { useT } from '@/providers/language-provider.tsx'
 
 /**
  * The webview-drawn formatting toolbar (Plan 19, decision 8: Reflect Classic's
@@ -31,6 +32,7 @@ import { useMobileServices } from '@/mobile/mobile-services.ts'
  * stays visible when the formatting buttons overflow.
  */
 export function MobileFormattingToolbar(): ReactElement | null {
+  const t = useT()
   const toolbar = useFormattingToolbar()
   if (toolbar === null) {
     return null
@@ -39,62 +41,62 @@ export function MobileFormattingToolbar(): ReactElement | null {
   return (
     <div
       role="toolbar"
-      aria-label="Formatting"
+      aria-label={t('editor.toolbar.aria')}
       className="flex shrink-0 items-center border-t border-border px-safe"
     >
       <div className="flex min-w-0 flex-1 items-center overflow-x-auto px-1">
         <ToolbarButton
-          label="Slash command"
+          label={t('editor.toolbar.slashCommand')}
           icon={<Slash className="size-5" />}
           onPress={() => commands.insertTrigger('/')}
         />
         <ToolbarButton
-          label="Cycle list style"
+          label={t('editor.toolbar.bulletsOrNumbers')}
           icon={<List className="size-5" />}
           onPress={commands.cycleBulletOrderedList}
         />
         <ToolbarButton
-          label="Cycle checklist and task"
+          label={t('editor.toolbar.checklist')}
           icon={<ListTodo className="size-5" />}
           onPress={commands.cycleCheckableList}
         />
         <ToolbarButton
-          label="Link note"
+          label={t('editor.toolbar.insertLink')}
           icon={<Brackets className="size-5" />}
           onPress={() => commands.insertTrigger('[[')}
         />
         <ToolbarButton
-          label="Tag"
+          label={t('editor.toolbar.insertTag')}
           icon={<Hash className="size-5" />}
           onPress={() => commands.insertTrigger('#')}
         />
         <ToolbarButton
-          label="Outdent"
+          label={t('editor.toolbar.outdent')}
           icon={<IndentDecrease className="size-5" />}
           disabled={!capabilities.canDedent}
           onPress={commands.dedent}
         />
         <ToolbarButton
-          label="Indent"
+          label={t('editor.toolbar.indent')}
           icon={<IndentIncrease className="size-5" />}
           disabled={!capabilities.canIndent}
           onPress={commands.indent}
         />
         <ToolbarButton
-          label="Move up"
+          label={t('editor.toolbar.moveUp')}
           icon={<ArrowUp className="size-5" />}
           disabled={!capabilities.canMoveUp}
           onPress={commands.moveUp}
         />
         <ToolbarButton
-          label="Move down"
+          label={t('editor.toolbar.moveDown')}
           icon={<ArrowDown className="size-5" />}
           disabled={!capabilities.canMoveDown}
           onPress={commands.moveDown}
         />
         {capabilities.canAttachFiles ? (
           <ToolbarButton
-            label="Insert image"
+            label={t('editor.toolbar.attachFile')}
             icon={<ImageIcon className="size-5" />}
             // `commands` is read here, not after the picker returns: the
             // sheet takes focus from the editor, which clears the published
@@ -107,7 +109,7 @@ export function MobileFormattingToolbar(): ReactElement | null {
       </div>
       <div className="shrink-0 border-l border-border px-1">
         <ToolbarButton
-          label="Hide keyboard"
+          label={t('editor.toolbar.dismissKeyboard')}
           icon={<ChevronDown className="size-5" />}
           onPress={commands.dismissKeyboard}
         />

@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
+import { useT } from '@/providers/language-provider.tsx'
 
 interface AiPromptDialogProps {
   /**
@@ -29,6 +30,7 @@ const AiPromptForm = lazy(async () => {
  * or is inserted below it.
  */
 export function AiPromptDialog({ prompt, onSave, onClose }: AiPromptDialogProps): ReactElement {
+  const t = useT()
   return (
     <Dialog
       open
@@ -42,11 +44,11 @@ export function AiPromptDialog({ prompt, onSave, onClose }: AiPromptDialogProps)
           className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
         >
           <DialogHeader>
-            <DialogTitle>{prompt === null ? 'Add prompt' : 'Edit prompt'}</DialogTitle>
+            <DialogTitle>
+              {prompt === null ? t('settings.prompts.add') : t('settings.prompts.editTitle')}
+            </DialogTitle>
             <DialogDescription>
-              The prompt runs on the text you select in a note. Use{' '}
-              <code className="font-mono text-xs">{'{{selectedText}}'}</code> where the selection
-              should appear.
+              {t('settings.prompts.dialogDesc', { placeholder: '{{selectedText}}' })}
             </DialogDescription>
           </DialogHeader>
 

@@ -1,4 +1,5 @@
-import type { BuildPlatform } from '@reflect/core'
+import type { AppLocale, BuildPlatform } from '@reflect/core'
+import { ZH_WHATS_NEW } from '../i18n/app-messages.ts'
 
 /**
  * One user-facing change.
@@ -25,6 +26,12 @@ const MENUS_BODY =
  */
 export const WHATS_NEW: Readonly<Record<string, readonly WhatsNewItem[]>> = {
   '0.23.0': [
+    {
+      id: 'chinese-language',
+      title: 'Chinese language support',
+      body: 'Reflect now supports Simplified Chinese, with a language switcher in Settings.',
+      platforms: ALL_PLATFORMS,
+    },
     {
       id: 'gpt-6-3-astra',
       title: 'New AI models',
@@ -306,4 +313,12 @@ export const WHATS_NEW: Readonly<Record<string, readonly WhatsNewItem[]>> = {
       platforms: ['darwin'],
     },
   ],
+}
+
+export function localizedWhatsNewItem(item: WhatsNewItem, locale: AppLocale = 'en'): WhatsNewItem {
+  if (locale !== 'zh-CN') {
+    return item
+  }
+  const zh = ZH_WHATS_NEW[item.id]
+  return zh ? { ...item, title: zh.title, body: zh.body } : item
 }

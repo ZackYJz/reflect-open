@@ -48,6 +48,7 @@ import {
   aiProvider,
   aiProviderRequiresApiKey,
   errorMessage,
+  localizedAiProviderLabel,
   marketingVersion,
   CHAT_SYSTEM_PROMPT_MAX_LENGTH,
   TEXT_CAPTURE_PARENT_MAX_LENGTH,
@@ -58,6 +59,7 @@ import {
   type AiPrompt,
   type AiProviderConfig,
   type EditorTextSize,
+  type LanguagePreference,
   type PaywallPhase,
   type ThemePreference,
   type TimeFormat,
@@ -66,6 +68,8 @@ import {
   formatFullDate,
 } from '@reflect/core'
 import { getMobileSyncStatus, remoteLabel, type MobileSyncDetail } from '@reflect/app'
+import type { WebTranslator } from '@/i18n/messages.ts'
+import { useLocale, useT } from '@/providers/language-provider.tsx'
 import {
   useChatSystemPrompt,
   useDateFormat,
@@ -74,6 +78,7 @@ import {
   useEditorSelectionAiButton,
   useEditorSmoothCaretAnimation,
   useEditorTextSize,
+  useLanguagePreference,
   useQuickNoteParent,
   useSettingsService,
   useThemeSetting,
@@ -88,22 +93,13 @@ import { useScreenEntry, useRouterActions } from '@/routing/router.tsx'
 import { FailedTranscriptionsGroup } from '@/mobile/failed-transcriptions-group.tsx'
 import { SemanticSearchGroup } from '@/mobile/semantic-search-group.tsx'
 
-const PAYWALL_PHASE_OPTIONS: readonly SettingsMenuOption<PaywallPhase | 'off'>[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'hidden', label: 'Hidden' },
-  { value: 'skippable', label: 'Skippable' },
-  { value: 'required', label: 'Required' },
-]
-
-/**
- * Shows What's New again in this session.
- */
 function WhatsNewRow(): ReactElement {
+  const t = useT()
   const { whatsNew } = useAppServices()
   const override = useStore(whatsNew.override)
   return (
     <SettingsSwitchRow
-      label="Simulate What’s New"
+      label={t('mobile.settings.simulateWhatsNew')}
       checked={override}
       onCheckedChange={whatsNew.setOverride}
     />
@@ -114,34 +110,35 @@ function WhatsNewRow(): ReactElement {
  * Shows the review page after What's New in this session.
  */
 function ReviewRow(): ReactElement {
+  const t = useT()
   const { review } = useAppServices()
   const override = useStore(review.override)
   return (
     <SettingsSwitchRow
-      label="Simulate review page"
+      label={t('mobile.settings.simulateReview')}
       checked={override}
       onCheckedChange={review.setOverride}
     />
   )
 }
 
-const MOBILE_LAYOUT_OPTIONS: readonly SettingsMenuOption<MobileFormOverride>[] = [
-  { value: 'auto', label: 'Automatic' },
-  { value: 'bar', label: 'iPhone' },
-  { value: 'rail', label: 'iPhone Duo' },
-  { value: 'pad', label: 'iPad' },
-]
-
 /**
  * Pins the form of the web chrome until the page reloads. A web page cannot
  * tell an iPhone Duo from an iPhone, so its layout shows only when pinned.
  */
 function MobileLayoutRow(): ReactElement {
+  const t = useT()
+  const options: readonly SettingsMenuOption<MobileFormOverride>[] = [
+    { value: 'auto', label: t('mobile.settings.layout.auto') },
+    { value: 'bar', label: t('mobile.settings.layout.iphone') },
+    { value: 'rail', label: t('mobile.settings.layout.iphoneDuo') },
+    { value: 'pad', label: t('mobile.settings.layout.ipad') },
+  ]
   return (
     <SettingsMenuRow
-      label="Mobile layout"
+      label={t('mobile.settings.mobileLayout')}
       value={useMobileFormOverride()}
-      options={MOBILE_LAYOUT_OPTIONS}
+      options={options}
       onChange={setMobileFormOverride}
     />
   )
@@ -152,58 +149,50 @@ function MobileLayoutRow(): ReactElement {
  * through every phase.
  */
 function PaywallPhaseRow(): ReactElement {
+  const t = useT()
   const { paywall } = useMobileServices()
   const override = useStore(paywall.phaseOverride)
+  const options: readonly SettingsMenuOption<PaywallPhase | 'off'>[] = [
+    { value: 'off', label: t('mobile.settings.paywall.off') },
+    { value: 'hidden', label: t('mobile.settings.paywall.hidden') },
+    { value: 'skippable', label: t('mobile.settings.paywall.skippable') },
+    { value: 'required', label: t('mobile.settings.paywall.required') },
+  ]
   return (
     <SettingsMenuRow
-      label="Paywall"
+      label={t('mobile.settings.paywall')}
       value={override ?? 'off'}
-      options={PAYWALL_PHASE_OPTIONS}
+      options={options}
       onChange={(next) => paywall.setPhaseOverride(next === 'off' ? null : next)}
     />
   )
 }
 
-const THEME_OPTIONS: readonly SettingsMenuOption<ThemePreference>[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-]
-
-function aiProviderValue(provider: AiProviderConfig, defaultProviderId: string | null): string {
+function aiProviderValue(
+  provider: AiProviderConfig,
+  defaultProviderId: string | null,
+  t: WebTranslator,
+): string {
   const credential =
     provider.provider === 'chatgpt'
       ? provider.accountLabel
       : aiProviderRequiresApiKey(provider.provider) || provider.keyHint !== ''
         ? `·····${provider.keyHint}`
-        : 'No API key'
-  return provider.id === defaultProviderId ? `${credential} · Default` : credential
+        : t('settings.ai.noApiKey')
+  return provider.id === defaultProviderId
+    ? `${credential}${t('mobile.settings.defaultSuffix')}`
+    : credential
 }
 
-const TEXT_SIZE_OPTIONS: readonly SettingsMenuOption<EditorTextSize>[] = [
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
-]
-
-const WEEK_START_OPTIONS: readonly SettingsMenuOption<WeekStartDay>[] = [
-  { value: 'sunday', label: 'Sunday' },
-  { value: 'monday', label: 'Monday' },
-  { value: 'saturday', label: 'Saturday' },
-]
-
-const TIME_FORMAT_OPTIONS: readonly SettingsMenuOption<TimeFormat>[] = [
-  { value: '12h', label: '12-hour' },
-  { value: '24h', label: '24-hour' },
-]
-
 function SyncDetail({ detail }: { detail: MobileSyncDetail }): ReactNode {
+  const t = useT()
   if (detail.kind === 'message') {
     return detail.text
   }
   return (
     <>
-      Syncs in <CountdownText until={detail.until} />
+      {t('settings.sync.git.syncsInPrefix')}
+      <CountdownText until={detail.until} />
     </>
   )
 }
@@ -217,6 +206,8 @@ function SyncDetail({ detail }: { detail: MobileSyncDetail }): ReactNode {
  * the graph.
  */
 export function MobileSettings(): ReactElement {
+  const locale = useLocale()
+  const t = useT()
   const { canBack } = useScreenEntry()
   const { back, navigate } = useRouterActions()
   const graph = useGraphInfo()
@@ -227,6 +218,7 @@ export function MobileSettings(): ReactElement {
   const { opener, review } = useAppServices()
   const { githubAuth, platform: platformService, noteList, logger, diagnostics } = useCoreServices()
   const theme = useThemeSetting()
+  const languagePreference = useLanguagePreference()
   const editorTextSize = useEditorTextSize()
   const selectedDateFormat = useDateFormat()
   const weekStartDay = useWeekStartDay()
@@ -298,7 +290,7 @@ export function MobileSettings(): ReactElement {
     enabled: graph !== null,
   })
 
-  const status = getMobileSyncStatus(gitSync)
+  const status = getMobileSyncStatus(gitSync, locale)
   // A graph with a remote, connected or waiting for its sign-in.
   const remote =
     gitSync.phase === 'connected' || gitSync.phase === 'needsCredential' ? gitSync : null
@@ -346,16 +338,41 @@ export function MobileSettings(): ReactElement {
 
   const storageLabel =
     mobileStorageKind === 'icloud'
-      ? 'Stored in iCloud Drive'
+      ? t('mobile.settings.storedIcloud')
       : mobileStorageKind === 'local'
-        ? 'Stored on this device'
+        ? t('mobile.settings.storedLocal')
         : undefined
+
+  const themeOptions: readonly SettingsMenuOption<ThemePreference>[] = [
+    { value: 'system', label: t('settings.theme.system') },
+    { value: 'light', label: t('settings.theme.light') },
+    { value: 'dark', label: t('settings.theme.dark') },
+  ]
+  const languageOptions: readonly SettingsMenuOption<LanguagePreference>[] = [
+    { value: 'system', label: t('settings.language.system') },
+    { value: 'en', label: t('settings.language.en') },
+    { value: 'zh-CN', label: t('settings.language.zhCN') },
+  ]
+  const textSizeOptions: readonly SettingsMenuOption<EditorTextSize>[] = [
+    { value: 'small', label: t('settings.editor.textSize.small') },
+    { value: 'medium', label: t('settings.editor.textSize.medium') },
+    { value: 'large', label: t('settings.editor.textSize.large') },
+  ]
+  const weekStartOptions: readonly SettingsMenuOption<WeekStartDay>[] = [
+    { value: 'sunday', label: t('settings.dateTime.weekStart.sunday') },
+    { value: 'monday', label: t('settings.dateTime.weekStart.monday') },
+    { value: 'saturday', label: t('settings.dateTime.weekStart.saturday') },
+  ]
+  const timeFormatOptions: readonly SettingsMenuOption<TimeFormat>[] = [
+    { value: '12h', label: t('settings.dateTime.timeFormat.12h') },
+    { value: '24h', label: t('settings.dateTime.timeFormat.24h') },
+  ]
 
   return (
     <div className="flex h-full w-full flex-col pt-safe">
       <ChromeTopBar
         back={() => (canBack ? back() : navigate({ kind: 'today' }))}
-        title="Settings"
+        title={t('settings.title')}
         hidesTabBar
       />
       <main className="min-h-0 flex-1 overflow-y-auto bg-surface-app px-safe pb-safe">
@@ -371,74 +388,80 @@ export function MobileSettings(): ReactElement {
 
           <KeepDownloadedGroup />
 
-          <SettingsGroup header="Appearance">
+          <SettingsGroup header={t('settings.section.appearance')}>
             <SettingsMenuRow
-              label="Theme"
+              label={t('settings.theme.legend')}
               value={theme}
-              options={THEME_OPTIONS}
+              options={themeOptions}
               onChange={(theme) => settingsService.update({ theme })}
             />
             <SettingsMenuRow
-              label="Text size"
+              label={t('settings.language.legend')}
+              value={languagePreference}
+              options={languageOptions}
+              onChange={(language) => settingsService.update({ language })}
+            />
+            <SettingsMenuRow
+              label={t('settings.editor.textSize.legend')}
               value={editorTextSize}
-              options={TEXT_SIZE_OPTIONS}
+              options={textSizeOptions}
               onChange={(editorTextSize) => settingsService.update({ editorTextSize })}
             />
           </SettingsGroup>
 
           <SettingsGroup
-            header="Date format"
-            footer="The style for dates shown throughout Reflect, including daily note titles."
+            header={t('settings.dateTime.dateFormat.legend')}
+            footer={t('settings.dateTime.dateFormat.description')}
           >
             {DATE_FORMATS.map((dateFormat) => (
               <SettingsSelectRow
                 key={dateFormat}
-                label={formatFullDate(today, dateFormat)}
+                label={formatFullDate(today, dateFormat, locale)}
                 selected={selectedDateFormat === dateFormat}
                 onPress={() => settingsService.update({ dateFormat })}
               />
             ))}
           </SettingsGroup>
 
-          <SettingsGroup header="Week and time">
+          <SettingsGroup header={t('mobile.settings.weekAndTime')}>
             <SettingsMenuRow
-              label="Week start"
+              label={t('mobile.settings.weekStart')}
               value={weekStartDay}
-              options={WEEK_START_OPTIONS}
+              options={weekStartOptions}
               onChange={(weekStartDay) => settingsService.update({ weekStartDay })}
             />
             <SettingsMenuRow
-              label="Time format"
+              label={t('settings.dateTime.timeFormat.legend')}
               value={timeFormat}
-              options={TIME_FORMAT_OPTIONS}
+              options={timeFormatOptions}
               onChange={(timeFormat) => settingsService.update({ timeFormat })}
             />
           </SettingsGroup>
 
-          <SettingsGroup header="Editor">
+          <SettingsGroup header={t('settings.section.editor')}>
             <SettingsSwitchRow
-              label="Smooth caret animation"
+              label={t('settings.editor.smoothCaret.legend')}
               checked={editorSmoothCaretAnimation}
               onCheckedChange={(editorSmoothCaretAnimation) => {
                 settingsService.update({ editorSmoothCaretAnimation })
               }}
             />
             <SettingsSwitchRow
-              label="Start with a bullet"
+              label={t('settings.editor.defaultBullet.legend')}
               checked={editorDefaultBullet}
               onCheckedChange={(editorDefaultBullet) => {
                 return settingsService.update({ editorDefaultBullet })
               }}
             />
             <SettingsSwitchRow
-              label="Bullet after a heading"
+              label={t('settings.editor.bulletAfterHeading.legend')}
               checked={editorBulletAfterHeading}
               onCheckedChange={(editorBulletAfterHeading) => {
                 settingsService.update({ editorBulletAfterHeading })
               }}
             />
             <SettingsSwitchRow
-              label="AI button on selection"
+              label={t('settings.editor.selectionAiButton.legend')}
               checked={editorSelectionAiButton}
               onCheckedChange={(editorSelectionAiButton) => {
                 settingsService.update({ editorSelectionAiButton })
@@ -450,46 +473,53 @@ export function MobileSettings(): ReactElement {
 
           {isIos ? (
             <SettingsGroup
-              header="Quick notes"
-              footer="Where Siri and Shortcuts notes go in today’s note."
+              header={t('mobile.settings.quickNotesHeader')}
+              footer={t('mobile.settings.quickNotesFooter')}
             >
               <SettingsNavRow
-                label="Add under"
-                value={quickNoteParent === '' ? 'End of note' : quickNoteParent}
+                label={t('mobile.settings.addUnder')}
+                value={quickNoteParent === '' ? t('mobile.settings.endOfNote') : quickNoteParent}
                 onPress={() => setQuickNoteParentOpen(true)}
               />
             </SettingsGroup>
           ) : null}
 
           <SettingsGroup
-            header="AI"
-            footer="Keys and ChatGPT sign-ins stay in this device’s keychain and are never synced."
+            header={t('mobile.settings.aiHeader')}
+            footer={t('mobile.settings.aiFooter')}
           >
             {providers.map((provider) => (
               <SettingsNavRow
                 key={provider.id}
-                label={aiProvider(provider.provider).label}
-                value={aiProviderValue(provider, defaultProvider?.id ?? null)}
+                label={localizedAiProviderLabel(aiProvider(provider.provider), locale)}
+                value={aiProviderValue(provider, defaultProvider?.id ?? null, t)}
                 onPress={() => setManagedProvider(provider)}
               />
             ))}
             {isIos && !providers.some((provider) => provider.provider === 'chatgpt') ? (
               <SettingsActionRow
-                label="Use your ChatGPT plan"
+                label={t('settings.ai.chatgpt.title')}
                 onPress={() => setChatGptTarget({ configId: null, forceConsent: false })}
               />
             ) : null}
-            <SettingsActionRow label="Add AI provider" onPress={() => setAddProviderOpen(true)} />
+            <SettingsActionRow
+              label={t('settings.ai.addDialogTitle')}
+              onPress={() => setAddProviderOpen(true)}
+            />
             <SettingsNavRow
-              label="System prompt"
-              value={normalizeChatSystemPrompt(chatSystemPrompt) === '' ? 'Default' : 'Custom'}
+              label={t('settings.chat.systemPrompt.legend')}
+              value={
+                normalizeChatSystemPrompt(chatSystemPrompt) === ''
+                  ? t('common.default')
+                  : t('mobile.settings.custom')
+              }
               onPress={() => setSystemPromptOpen(true)}
             />
           </SettingsGroup>
 
           <SettingsGroup
-            header="AI prompts"
-            footer="Prompts run on text you select in a note, after the built-in set. They stay on this device and aren’t synced."
+            header={t('settings.section.aiPrompts')}
+            footer={t('mobile.settings.promptsFooter')}
           >
             {prompts.map((prompt) => (
               <SettingsNavRow
@@ -498,16 +528,19 @@ export function MobileSettings(): ReactElement {
                 onPress={() => setEditingPrompt(prompt)}
               />
             ))}
-            <SettingsActionRow label="Add prompt" onPress={() => setEditingPrompt('new')} />
+            <SettingsActionRow
+              label={t('settings.prompts.add')}
+              onPress={() => setEditingPrompt('new')}
+            />
           </SettingsGroup>
 
           <SettingsGroup
-            header="Audio memos"
-            footer="Uses AI to add punctuation, paragraphs, and light Markdown. Helper text is sent to your transcription provider with every memo."
+            header={t('settings.section.audioMemos')}
+            footer={t('mobile.settings.audioFooter')}
             footerId={audioMemoDescriptionId}
           >
             <SettingsSwitchRow
-              label="Transcription auto-format"
+              label={t('settings.audio.format.legend')}
               checked={transcriptionFormat}
               descriptionId={audioMemoDescriptionId}
               onCheckedChange={(transcriptionFormat) => {
@@ -515,8 +548,12 @@ export function MobileSettings(): ReactElement {
               }}
             />
             <SettingsNavRow
-              label="Helper text"
-              value={normalizeTranscriptionPrompt(transcriptionPrompt) === '' ? 'None' : 'Custom'}
+              label={t('mobile.settings.helperText')}
+              value={
+                normalizeTranscriptionPrompt(transcriptionPrompt) === ''
+                  ? t('common.none')
+                  : t('mobile.settings.custom')
+              }
               onPress={() => setTranscriptionPromptOpen(true)}
             />
           </SettingsGroup>
@@ -525,10 +562,10 @@ export function MobileSettings(): ReactElement {
 
           {remote !== null || canConnect ? (
             <SettingsGroup
-              header="Git repository"
+              header={t('mobile.settings.gitHeader')}
               footer={
                 canConnect ? (
-                  'Sync notes with Reflect on your other devices.'
+                  t('mobile.settings.gitDisconnectedFooter')
                 ) : status === null || status.detail === null ? null : (
                   <SyncDetail detail={status.detail} />
                 )
@@ -536,32 +573,34 @@ export function MobileSettings(): ReactElement {
             >
               {remote !== null ? (
                 <SettingsValueRow
-                  label="Remote"
-                  value={remoteLabel(remote.remote, remote.remoteUrl)}
+                  label={t('mobile.settings.remote')}
+                  value={remoteLabel(remote.remote, remote.remoteUrl, locale)}
                 />
               ) : null}
-              {status !== null ? <SettingsValueRow label="Status" value={status.label} /> : null}
+              {status !== null ? (
+                <SettingsValueRow label={t('mobile.settings.status')} value={status.label} />
+              ) : null}
               {canAddSignIn ? (
                 <SettingsActionRow
-                  label="Add sign-in"
+                  label={t('mobile.settings.addSignIn')}
                   onPress={() => setSheet({ kind: 'host', remoteUrl: remote.remoteUrl })}
                 />
               ) : null}
               {canUpdateSignIn ? (
                 <SettingsActionRow
-                  label="Update sign-in"
+                  label={t('mobile.settings.updateSignIn')}
                   onPress={() => setSheet({ kind: 'host', remoteUrl: remote.remoteUrl })}
                 />
               ) : null}
               {canConnect ? (
                 <SettingsActionRow
-                  label="Connect a repository"
+                  label={t('mobile.settings.connectRepo')}
                   onPress={() => setSheet({ kind: 'choose' })}
                 />
               ) : null}
               {remote !== null ? (
                 <SettingsActionRow
-                  label="Stop syncing"
+                  label={t('settings.sync.git.stopSyncing')}
                   tone="destructive"
                   pending={disconnectAction.pending}
                   onPress={() => void disconnect()}
@@ -571,43 +610,52 @@ export function MobileSettings(): ReactElement {
           ) : null}
 
           <SettingsGroup
-            header="Accounts"
-            footer={
-              signOutAction.error ??
-              'GitHub is used for GitHub repositories and for sharing notes as gists.'
-            }
+            header={t('settings.section.accounts')}
+            footer={signOutAction.error ?? t('mobile.settings.accountsFooter')}
           >
             {githubConnected ? (
               <SettingsActionRow
-                label="Sign out of GitHub"
+                label={t('mobile.settings.signOutGithub')}
                 tone="destructive"
                 pending={signOutAction.pending}
                 onPress={() => void signOut()}
               />
             ) : (
-              <SettingsActionRow label="Sign in to GitHub" onPress={() => setSignInOpen(true)} />
+              <SettingsActionRow
+                label={t('mobile.settings.signInGithub')}
+                onPress={() => setSignInOpen(true)}
+              />
             )}
           </SettingsGroup>
 
           {isIos ? (
-            <SettingsGroup header="Subscription" footer={subscriptionControls.message}>
-              <SettingsValueRow label="Plan" value={subscriptionControls.planLabel} />
+            <SettingsGroup
+              header={t('mobile.settings.subscription')}
+              footer={subscriptionControls.message}
+            >
+              <SettingsValueRow
+                label={t('mobile.settings.plan')}
+                value={subscriptionControls.planLabel}
+              />
               {subscriptionControls.canSubscribe ? (
-                <SettingsActionRow label="Subscribe" onPress={subscriptionControls.subscribe} />
+                <SettingsActionRow
+                  label={t('mobile.settings.subscribe')}
+                  onPress={subscriptionControls.subscribe}
+                />
               ) : subscriptionControls.canManage ? (
                 <SettingsActionRow
-                  label="Manage Subscription"
+                  label={t('mobile.settings.manageSubscription')}
                   onPress={subscriptionControls.manage}
                 />
               ) : null}
               {subscriptionControls.classicAccount !== null ? (
                 <>
                   <SettingsValueRow
-                    label="Verified Account"
+                    label={t('mobile.settings.verifiedAccount')}
                     value={subscriptionControls.classicAccount}
                   />
                   <SettingsActionRow
-                    label="Remove Reflect Classic Verification"
+                    label={t('mobile.settings.removeClassicVerification')}
                     tone="destructive"
                     pending={subscriptionControls.removeClassicVerificationPending}
                     onPress={subscriptionControls.removeClassicVerification}
@@ -615,51 +663,66 @@ export function MobileSettings(): ReactElement {
                 </>
               ) : null}
               <SettingsActionRow
-                label="Redeem Code"
+                label={t('mobile.settings.redeemCode')}
                 pending={subscriptionControls.redeemPending}
                 onPress={subscriptionControls.redeem}
               />
               <SettingsActionRow
-                label="Restore Purchases"
+                label={t('mobile.settings.restorePurchases')}
                 pending={subscriptionControls.restorePending}
                 onPress={subscriptionControls.restore}
               />
-              <SettingsActionRow label="Terms of Use" onPress={subscriptionControls.openTerms} />
+              <SettingsActionRow
+                label={t('mobile.settings.termsOfUse')}
+                onPress={subscriptionControls.openTerms}
+              />
             </SettingsGroup>
           ) : null}
 
-          <SettingsGroup header="Feedback" footer={shareLogsAction.error}>
-            {isIos ? <SettingsActionRow label="Rate Reflect" onPress={review.writeReview} /> : null}
+          <SettingsGroup header={t('mobile.settings.feedback')} footer={shareLogsAction.error}>
+            {isIos ? (
+              <SettingsActionRow
+                label={t('mobile.settings.rateReflect')}
+                onPress={review.writeReview}
+              />
+            ) : null}
             <SettingsActionRow
-              label="Join the Discord community"
+              label={t('mobile.settings.joinDiscord')}
               onPress={() => review.sendFeedback('discord')}
             />
             <SettingsActionRow
-              label="Report a bug on GitHub"
+              label={t('mobile.settings.reportBug')}
               onPress={() => review.sendFeedback('github')}
             />
-            <SettingsActionRow label="Email support" onPress={() => review.sendFeedback('email')} />
+            <SettingsActionRow
+              label={t('mobile.settings.emailSupport')}
+              onPress={() => review.sendFeedback('email')}
+            />
             {isIos ? (
               <SettingsActionRow
-                label="Share logs"
+                label={t('mobile.settings.shareLogs')}
                 pending={shareLogsAction.pending}
                 onPress={() => void shareLogsAction.run(() => diagnostics.shareLogs())}
               />
             ) : null}
           </SettingsGroup>
 
-          <SettingsGroup header="About">
-            <SettingsValueRow label="Version" value={versionLabel} onPress={versionTap} />
+          <SettingsGroup header={t('settings.section.about')}>
             <SettingsValueRow
-              label="Notes"
+              label={t('mobile.settings.version')}
+              value={versionLabel}
+              onPress={versionTap}
+            />
+            <SettingsValueRow
+              label={t('mobile.settings.notesCount')}
               value={notes === undefined ? '…' : String(notes.length)}
             />
             <SettingsNavRow
-              label="Open Source Licenses"
+              label={t('settings.about.licenses')}
               onPress={() => navigate({ kind: 'settings', page: 'licenses' })}
             />
             <SettingsActionRow
-              label="Privacy Policy"
+              label={t('mobile.settings.privacyPolicy')}
               onPress={() => {
                 opener.openUrlSync(PRIVACY_POLICY_URL)
               }}
@@ -667,11 +730,16 @@ export function MobileSettings(): ReactElement {
           </SettingsGroup>
 
           {debugUnlocked ? (
-            <SettingsGroup header="Debug">
+            <SettingsGroup header={t('settings.about.debug')}>
               {isIos ? (
                 <SettingsValueRow
-                  label="Environment"
-                  value={environment.value ?? (environment.isError ? 'Unknown' : 'Loading…')}
+                  label={t('mobile.settings.environment')}
+                  value={
+                    environment.value ??
+                    (environment.isError
+                      ? t('mobile.settings.unknown')
+                      : t('mobile.settings.loading'))
+                  }
                 />
               ) : null}
               {isIos && (environment.value === 'Sandbox' || environment.value === 'Xcode') ? (
@@ -681,12 +749,12 @@ export function MobileSettings(): ReactElement {
               <ReviewRow />
               {isIos ? null : <MobileLayoutRow />}
               <SettingsSwitchRow
-                label="Performance HUD"
+                label={t('settings.about.perfHud')}
                 checked={perfHudEnabled}
                 onCheckedChange={setPerfHudEnabled}
               />
               <SettingsActionRow
-                label="Trigger test error"
+                label={t('settings.about.triggerError')}
                 tone="destructive"
                 onPress={crashTest}
               />
@@ -754,10 +822,10 @@ export function MobileSettings(): ReactElement {
         }}
       />
       <TextSettingDrawer
-        title="System prompt"
-        description="Additional instructions sent with every AI chat. Reflect’s note-search, citation, and privacy rules still apply."
-        ariaLabel="System prompt instructions"
-        placeholder="Be concise. Challenge my assumptions and ask clarifying questions."
+        title={t('settings.chat.systemPrompt.legend')}
+        description={t('settings.chat.systemPrompt.description')}
+        ariaLabel={t('settings.chat.systemPrompt.legend')}
+        placeholder={t('settings.chat.systemPrompt.placeholder')}
         maxLength={CHAT_SYSTEM_PROMPT_MAX_LENGTH}
         rows={8}
         normalize={normalizeChatSystemPrompt}
@@ -767,10 +835,10 @@ export function MobileSettings(): ReactElement {
         onSave={(chatSystemPrompt) => settingsService.update({ chatSystemPrompt })}
       />
       <TextSettingDrawer
-        title="Transcription helper text"
-        description="Context sent to your transcription provider with every audio memo, such as names it tends to misspell."
-        ariaLabel="Transcription helper text"
-        placeholder="This transcription mentions the following names:"
+        title={t('settings.audio.prompt.legend')}
+        description={t('settings.audio.prompt.description')}
+        ariaLabel={t('settings.audio.prompt.legend')}
+        placeholder={t('settings.audio.prompt.placeholder')}
         maxLength={TRANSCRIPTION_PROMPT_MAX_LENGTH}
         rows={3}
         normalize={normalizeTranscriptionPrompt}
@@ -780,10 +848,10 @@ export function MobileSettings(): ReactElement {
         onSave={(transcriptionPrompt) => settingsService.update({ transcriptionPrompt })}
       />
       <TextSettingDrawer
-        title="Add quick notes under"
-        description="Quick notes go under this bullet. Leave empty to add them at the end."
-        ariaLabel="Parent bullet for quick notes"
-        placeholder="Inbox"
+        title={t('mobile.settings.quickNotesTitle')}
+        description={t('mobile.settings.quickNotesDesc')}
+        ariaLabel={t('mobile.settings.quickNotesAria')}
+        placeholder={t('mobile.settings.quickNotesPlaceholder')}
         maxLength={TEXT_CAPTURE_PARENT_MAX_LENGTH}
         rows={1}
         normalize={normalizeQuickNoteParent}
