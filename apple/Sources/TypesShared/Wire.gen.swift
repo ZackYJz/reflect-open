@@ -3926,6 +3926,34 @@ public struct NoteRow: Codable, Sendable, Equatable {
     }
 }
 
+/// The tags of one note.
+public struct NoteTags: Codable, Sendable, Equatable {
+    public let path: String
+    public let tags: [String]
+
+    private enum CodingKeys: String, CodingKey {
+        case path = "path"
+        case tags = "tags"
+    }
+
+    public init(path: String, tags: [String]) {
+        self.path = path
+        self.tags = tags
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.path = try container.decode(String.self, forKey: .path)
+        self.tags = try container.decode([String].self, forKey: .tags)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(path, forKey: .path)
+        try container.encode(tags, forKey: .tags)
+    }
+}
+
 /// One note with the tasks that a read selected from it.
 public struct NoteTasks: Codable, Sendable, Equatable {
     public let path: String

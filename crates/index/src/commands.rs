@@ -8,8 +8,8 @@ use reflect_types::{
     AppError, AppResult, Backlink, BacklinkPage, BacklinkSourceCursor, ChatConversation,
     ChatMessageRow, ChunkHit, DailyNoteRow, EmbeddableNote, GraphStats, IndexCommit, IndexTouch,
     IndexedNote, MovedNoteAddress, NoteFileFacts, NoteId, NoteListEntry, NotePrivacy, NoteRow,
-    PinnedNoteRow, RecentNoteRow, SearchHitRow, SearchRequest, TagFacet, TaskRead, TemplateEntry,
-    VisitedNote, WikiCandidates, WikiClaimMatch, WikiKeyWinner, WikiTitleCandidate,
+    NoteTags, PinnedNoteRow, RecentNoteRow, SearchHitRow, SearchRequest, TagFacet, TaskRead,
+    TemplateEntry, VisitedNote, WikiCandidates, WikiClaimMatch, WikiKeyWinner, WikiTitleCandidate,
     WikiWinningAlias,
 };
 
@@ -236,6 +236,11 @@ impl<'a> IndexCommands<'a> {
     /// The tag facets over non-daily notes, by tag key.
     fn index_note_tags(&self) -> AppResult<Vec<TagFacet>> {
         self.read(read::lists::note_tags)
+    }
+
+    /// The tags of each note in `paths` that has any.
+    fn index_tags_by_path(&self, paths: Vec<String>) -> AppResult<Vec<NoteTags>> {
+        self.read(|conn| read::lists::tags_by_path(conn, &paths))
     }
 
     /// The tasks of every note but templates: all, or only the open or the

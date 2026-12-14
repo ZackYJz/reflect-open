@@ -245,7 +245,7 @@ describe('PaletteSearchService', () => {
     })
 
     await expect(
-      service.searchAllNotes(parseSearchQuery('rust'), { hybrid: true }),
+      service.searchAllNotes(parseSearchQuery('rust'), { hybrid: true, pinnedFirst: true }),
     ).resolves.toEqual([
       {
         path: 'notes/rust.md',
@@ -275,13 +275,79 @@ describe('PaletteSearchService', () => {
 
   it('keeps the All tab list and filtered queries on the filtered search', async () => {
     const { service, searches, retrieval } = setup()
-    await service.searchAllNotes(parseSearchQuery(''), { hybrid: true })
-    await service.searchAllNotes(parseSearchQuery('rust is:pinned'), { hybrid: true })
+    await service.searchAllNotes(parseSearchQuery(''), { hybrid: true, pinnedFirst: true })
+    await service.searchAllNotes(parseSearchQuery('rust is:pinned'), {
+      hybrid: true,
+      pinnedFirst: true,
+    })
     expect(searches).toMatchObject([
       { text: '', filtered: false },
       { text: 'rust', filtered: true },
     ])
     expect(retrieval.retrieveCalls()).toEqual([])
+  })
+
+  it('lists the desktop All Notes rows with their tags, in the asked order', async () => {
+    const database = createTestDatabaseService()
+    seedNotes(database, [
+      {
+        path: 'notes/pinned.md',
+        markdown: '---\npinned: true\n---\n# Pinned\n#Zeta #alpha\n',
+        mtime: 1,
+      },
+      { path: 'notes/newer.md', markdown: '# Newer\n#alpha\n', mtime: 30 },
+      { path: 'notes/older.md', markdown: '# Older\nbody\n', mtime: 20 },
+      { path: 'daily/2026-01-02.md', markdown: '#alpha\n', mtime: 10 },
+    ])
+    const service = createPaletteSearchService({
+      suggestions: createSuggestionService({ database }),
+      search: createSearchService({
+        database,
+        wikiResolver: createWikiResolverService({ database }),
+      }),
+      retrieval: createTestRetrievalService(),
+      indexQuery: createTestCoreServices({ database }).indexQuery,
+      commands: createCommandService({
+        platform: createTestPlatformService(),
+        logger: createTestLoggerService(),
+      }),
+      clock: createTestClockService(),
+      noteList: { listVisitedNotes: () => Promise.resolve([]) },
+    })
+    const paths = async (
+      tag: string | null,
+      options: { pinnedOnly: boolean; pinnedFirst: boolean },
+    ): Promise<string[]> => (await service.listAllNotes(tag, options)).map((note) => note.path)
+
+    expect(await paths(null, { pinnedOnly: false, pinnedFirst: false })).toEqual([
+      'notes/newer.md',
+      'notes/older.md',
+      'notes/pinned.md',
+    ])
+    expect(await paths(null, { pinnedOnly: false, pinnedFirst: true })).toEqual([
+      'notes/pinned.md',
+      'notes/newer.md',
+      'notes/older.md',
+    ])
+    expect(await paths(null, { pinnedOnly: true, pinnedFirst: false })).toEqual(['notes/pinned.md'])
+    // A tag also lists the daily notes that carry it.
+    expect(await paths('Alpha', { pinnedOnly: false, pinnedFirst: false })).toEqual([
+      'notes/newer.md',
+      'daily/2026-01-02.md',
+      'notes/pinned.md',
+    ])
+    expect(
+      await service.listAllNotes(null, { pinnedOnly: true, pinnedFirst: false }),
+    ).toMatchObject([
+      {
+        path: 'notes/pinned.md',
+        title: 'Pinned',
+        tags: ['alpha', 'Zeta'],
+        mtime: 1,
+        isPinned: true,
+      },
+    ])
+    database.close()
   })
 
   it('merges the data with the commands that have a handler', () => {

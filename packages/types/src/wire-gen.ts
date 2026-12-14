@@ -1251,6 +1251,12 @@ export type Commands = {
     args: Record<string, never>
     result: TagFacet[]
   }
+  index_tags_by_path: {
+    args: {
+      paths: string[]
+    }
+    result: NoteTags[]
+  }
   index_tasks: {
     args: {
       checked: boolean | null
@@ -2309,6 +2315,13 @@ export type NoteRow = {
   gistStale: boolean
 }
 
+/**  The tags of one note. */
+export type NoteTags = {
+  path: string
+  /**  The display casing of each tag, ordered by tag key. */
+  tags: string[]
+}
+
 /**  One note with the tasks that a read selected from it. */
 export type NoteTasks = {
   path: string
@@ -2992,6 +3005,7 @@ export type IndexReadCommand =
   | 'index_list_notes'
   | 'index_recent_notes'
   | 'index_note_tags'
+  | 'index_tags_by_path'
   | 'index_tasks'
   | 'index_resolve_wiki'
   | 'index_wiki_target_match'

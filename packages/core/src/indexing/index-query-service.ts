@@ -47,6 +47,11 @@ export interface IndexQueryService {
    */
   getIndexedFileFactsByPath(paths: string[]): Promise<Map<string, IndexedFileFacts>>
   /**
+   * The tags of each note in `paths`, in display casing and folded-key order.
+   * A note without tags is absent. One query takes any number of paths.
+   */
+  getTagsByPath(paths: string[]): Promise<Map<string, string[]>>
+  /**
    * Frontmatter `id`s of the given indexed paths. A path with no row is
    * absent; a row without an id maps to `null`. One query takes any number of
    * paths, because a mass external move can orphan many at once.
@@ -101,6 +106,11 @@ class IndexQueryServiceImpl implements IndexQueryService {
   async getIndexedFileFactsByPath(paths: string[]): Promise<Map<string, IndexedFileFacts>> {
     const rows = await this.#deps.database.read('index_file_facts', { paths })
     return new Map(rows.map(({ path, fileHash, mtime }) => [path, { fileHash, mtime }]))
+  }
+
+  async getTagsByPath(paths: string[]): Promise<Map<string, string[]>> {
+    const rows = await this.#deps.database.read('index_tags_by_path', { paths })
+    return new Map(rows.map(({ path, tags }) => [path, tags]))
   }
 
   async getNoteIdsByPath(paths: string[]): Promise<Map<string, string | null>> {

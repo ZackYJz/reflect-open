@@ -165,12 +165,16 @@ export const ALL_NOTES_SEARCH_LIMIT = 50
 /**
  * How the All tab runs a composed query: free text is a ranked, capped
  * search. Without text the query is the list itself: uncapped (the screen
- * virtualizes), notes-only (dailies live in the stream), and pinned first.
+ * virtualizes), notes-only (dailies live in the stream), and pinned first
+ * when `pinnedFirst` asks for it.
  */
-export function searchPlanFor(parsed: ParsedSearchQuery): FilteredSearchOptions {
+export function searchPlanFor(
+  parsed: ParsedSearchQuery,
+  pinnedFirst: boolean,
+): FilteredSearchOptions {
   return parsed.text !== ''
     ? { limit: ALL_NOTES_SEARCH_LIMIT }
-    : { limit: null, pinnedFirst: true, notesOnly: true }
+    : { limit: null, pinnedFirst, notesOnly: true }
 }
 
 /**

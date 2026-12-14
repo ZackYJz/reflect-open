@@ -7,7 +7,7 @@ use reflect_index_schema::{EMBEDDING_DIMS, LATEST_SCHEMA_VERSION};
 use reflect_types::{
     ChatConversation, ChatMessageRow, EmbeddedChunk, IndexCommit, IndexTouch, IndexedAlias,
     IndexedClaim, IndexedEmail, IndexedLink, IndexedNote, IndexedTag, IndexedTask, LinkKind,
-    MovedNoteAddress, NoteKind, TagFacet, VisitedNote,
+    MovedNoteAddress, NoteKind, NoteTags, TagFacet, VisitedNote,
 };
 use rusqlite::Connection;
 use sea_query::{QueryStatementWriter, SqliteQueryBuilder};
@@ -27,6 +27,7 @@ use super::read::embed::chunk_hashes;
 use super::read::embed::{related_chunks, semantic_chunks};
 use super::read::lists::{
     list_notes, list_notes_query, list_tags_query, note_tags, recent_notes, recent_notes_query,
+    tags_by_path,
 };
 use super::read::meta::meta;
 use super::read::notes::privacy;
@@ -2765,6 +2766,27 @@ fn owner_reads_find_notes_by_asset_and_by_person_email() {
         ]
     );
     assert_eq!(chunk_hashes(&conn, "notes/ada.md").unwrap(), []);
+}
+
+#[test]
+fn tags_by_path_orders_tags_by_key() {
+    let conn = migrated();
+    let tagged = tagged_note("notes/tagged.md", "Tagged", &["Zeta", "alpha"]);
+    let other = tagged_note("notes/other.md", "Other", &["beta"]);
+    let untagged = note("notes/untagged.md", "Untagged", vec![]);
+    for indexed in [&tagged, &other, &untagged] {
+        apply_note(&conn, indexed).unwrap();
+    }
+    let paths = ["notes/tagged.md", "notes/untagged.md", "notes/missing.md"].map(String::from);
+
+    assert_eq!(
+        tags_by_path(&conn, &paths).unwrap(),
+        [NoteTags {
+            path: "notes/tagged.md".to_string(),
+            tags: vec!["alpha".to_string(), "Zeta".to_string()],
+        }]
+    );
+    assert_eq!(tags_by_path(&conn, &[]).unwrap(), []);
 }
 
 #[test]

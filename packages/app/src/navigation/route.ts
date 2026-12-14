@@ -21,7 +21,13 @@ export const routeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('today') }),
   z.object({ kind: z.literal('daily'), date: z.string() }),
   z.object({ kind: z.literal('note'), path: z.string() }),
-  z.object({ kind: z.literal('allNotes'), tag: z.string().nullable() }),
+  // `pinned` (desktop's Pinned tab) is set only when on, so the default
+  // route keeps its two fields.
+  z.object({
+    kind: z.literal('allNotes'),
+    tag: z.string().nullable(),
+    pinned: z.literal(true).optional(),
+  }),
   z.object({ kind: z.literal('tasks') }),
   // `conversationId` names the conversation the entry shows; `null` (the
   // Chat button, ⌘J) stands for the conversation the chat session has open.

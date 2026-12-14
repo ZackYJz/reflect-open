@@ -527,6 +527,9 @@ importers:
       '@reflect/core':
         specifier: workspace:*
         version: link:../core
+      '@reflect/types':
+        specifier: workspace:*
+        version: link:../types
       '@reflect/utils':
         specifier: workspace:*
         version: link:../utils

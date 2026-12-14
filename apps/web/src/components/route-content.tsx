@@ -45,7 +45,7 @@ function RouteContentBody(): ReactElement {
     case 'allNotes':
       // Owns its scroll container (virtualized table + fixed header), so no
       // ScrollRestored wrapper, same shape as the daily stream.
-      return <AllNotesScreen tag={route.tag} />
+      return <AllNotesScreen tag={route.tag} pinned={route.pinned === true} />
     case 'tasks':
       // Its virtualized list owns the scroll container and the scroll memory,
       // so no ScrollRestored wrapper.

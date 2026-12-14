@@ -1,6 +1,7 @@
 import type { NoteListEntry } from '@reflect/types'
 import { memo, type MouseEvent, type ReactElement } from 'react'
 import { formatRecencyLabel } from '@reflect/core'
+import { Pin } from 'lucide-react'
 import { cn } from '@/lib/utils.ts'
 import type { ModClickEvent } from '@/hooks/use-note-link-navigation.ts'
 import { useDateFormat, useTimeFormat } from '@/providers/settings-provider.tsx'
@@ -101,11 +102,17 @@ export const AllNotesRow = memo(function AllNotesRow({
         }}
         onDoubleClick={(event) => event.stopPropagation()}
         className={cn(
-          'truncate text-left text-[13px] font-medium focus-visible:outline-none',
+          'flex min-w-0 items-center gap-1.5 text-left text-[13px] font-medium focus-visible:outline-none',
           selected ? 'text-accent' : 'text-text',
         )}
       >
-        {noteLabel(note)}
+        {note.isPinned ? (
+          <>
+            <Pin aria-hidden className="size-3 shrink-0 text-text-muted" />
+            <span className="sr-only">Pinned</span>
+          </>
+        ) : null}
+        <span className="truncate">{noteLabel(note)}</span>
       </button>
       <span
         className={cn('truncate text-[13px]', selected ? 'text-accent' : 'text-text-secondary')}

@@ -15,8 +15,16 @@ export const queryKeys = {
     allNotes(root: GraphRoot) {
       return [...this.graph(root), 'all-notes'] as const
     },
-    allNotesWithTag(root: GraphRoot, foldedTag: string | null) {
-      return [...this.allNotes(root), 'tag', foldedTag] as const
+    allNotesList(
+      root: GraphRoot,
+      options: { foldedTag: string | null; pinnedOnly: boolean; pinnedFirst: boolean },
+    ) {
+      return [
+        ...this.allNotes(root),
+        options.foldedTag,
+        options.pinnedOnly,
+        options.pinnedFirst,
+      ] as const
     },
     allNotesTags(root: GraphRoot) {
       return [...this.graph(root), 'all-notes-tags'] as const
@@ -74,8 +82,13 @@ export const queryKeys = {
     mobileAllNotes(root: GraphRoot) {
       return [...this.graph(root), 'mobile-all-notes'] as const
     },
-    mobileAllNotesWithSearch<TSearch>(root: GraphRoot, mode: PaletteSearchMode, search: TSearch) {
-      return [...this.mobileAllNotes(root), mode, search] as const
+    mobileAllNotesWithSearch<TSearch>(
+      root: GraphRoot,
+      mode: PaletteSearchMode,
+      search: TSearch,
+      pinnedFirst: boolean,
+    ) {
+      return [...this.mobileAllNotes(root), mode, search, pinnedFirst] as const
     },
     mobileNotePicker(root: GraphRoot, text: string) {
       return [...this.graph(root), 'mobile-note-picker', text] as const

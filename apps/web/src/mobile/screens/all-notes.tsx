@@ -29,7 +29,11 @@ import { MobileTopBarScrollableRow } from '@/mobile/top-bar.tsx'
 import { useArrivalFocus } from '@/mobile/use-arrival-focus.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
 import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
-import { useDateFormat, useSemanticSearchEnabled } from '@/providers/settings-provider.tsx'
+import {
+  useAllNotesPinnedFirst,
+  useDateFormat,
+  useSemanticSearchEnabled,
+} from '@/providers/settings-provider.tsx'
 import { useNoteRows } from '@/hooks/note-row-overlay.ts'
 import { useRouterActions, useScreenEntry } from '@/routing/router.tsx'
 
@@ -86,8 +90,8 @@ interface MobileAllNotesProps {
  * The All tab (Plan 19, Reflect Classic parity): a virtualized fixed-row note
  * list with an embedded search bar and AND-composed filter badges. Everything
  * is one search path ({@link buildAllNotesSearch} to `searchAllNotes`): the
- * plain list is the empty query's recall feed (notes only, pinned first,
- * uncapped), badges and typed tokens narrow it, and free text switches to
+ * plain list is the empty query's recall feed (notes only, pinned first unless
+ * the setting is off, uncapped), badges and typed tokens narrow it, and free text switches to
  * ranked FTS, blended with semantic hits when the model is ready. A trailing
  * `#…` token switches the bar into tag matching: suggestions replace the badge
  * row until the tag is picked or the token completed. The route's tag rides
@@ -108,6 +112,7 @@ export function MobileAllNotes({
   const { noteList, noteCreation } = useCoreServices()
   const { paletteSearch } = useAppServices()
   const semanticSearchEnabled = useSemanticSearchEnabled()
+  const pinnedFirst = useAllNotesPinnedFirst()
   const embed = useEmbedStatus()
   const { canBack } = useScreenEntry()
   const { navigate, back } = useRouterActions()
@@ -142,8 +147,9 @@ export function MobileAllNotes({
       graph?.root,
       hybrid ? 'hybrid' : 'lexical',
       parsed,
+      pinnedFirst,
     ),
-    queryFn: () => paletteSearch.searchAllNotes(parsed, { hybrid }),
+    queryFn: () => paletteSearch.searchAllNotes(parsed, { hybrid, pinnedFirst }),
     enabled,
     // Typing re-keys the query as the deferred value settles; holding the
     // previous rows avoids a blank flash between keystrokes.

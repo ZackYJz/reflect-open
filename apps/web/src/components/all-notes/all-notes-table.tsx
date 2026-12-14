@@ -17,9 +17,9 @@ interface AllNotesTableProps {
    */
   notes: readonly NoteListEntry[] | undefined
   /**
-   * The active tag filter; words the empty state.
+   * What the table says when it has no rows.
    */
-  tag: string | null
+  emptyMessage: string
   /**
    * The shared row selection (click/keyboard); rows read their selected state from it.
    */
@@ -44,7 +44,7 @@ interface AllNotesTableProps {
  */
 export function AllNotesTable({
   notes,
-  tag,
+  emptyMessage,
   selection,
   onOpen,
   registerScrollToIndex,
@@ -100,9 +100,7 @@ export function AllNotesTable({
         <span className="text-right">Updated</span>
       </div>
       {notes.length === 0 ? (
-        <p className="py-8 pl-12 pr-7 text-sm text-text-muted">
-          {tag === null ? 'No notes yet.' : `No notes tagged #${tag}.`}
-        </p>
+        <p className="py-8 pl-12 pr-7 text-sm text-text-muted">{emptyMessage}</p>
       ) : (
         <Virtualizer
           ref={virtualizerRef}

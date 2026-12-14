@@ -22,7 +22,8 @@ import { useScrollToIndexBridge } from '@/lib/use-scroll-to-index-bridge.ts'
 import { useGraphInfo } from '@/providers/graph-provider.tsx'
 import { routeForPath } from '@reflect/app'
 import { useRouterActions } from '@/routing/router.tsx'
-import { useCoreServices } from '@/services/services-provider.tsx'
+import { useAppServices, useCoreServices } from '@/services/services-provider.tsx'
+import { useAllNotesPinnedFirst } from '@/providers/settings-provider.tsx'
 import { AllNotesFilters } from './all-notes-filters.tsx'
 import { AllNotesTable } from './all-notes-table.tsx'
 import { AllNotesTrashDialog } from './all-notes-trash-dialog.tsx'
@@ -35,14 +36,18 @@ interface AllNotesScreenProps {
    * Active tag filter carried by the route (`null` = all non-daily notes).
    */
   tag: string | null
+  /**
+   * The route's Pinned tab: only pinned notes.
+   */
+  pinned: boolean
 }
 
 /**
  * The All Notes screen (a routed view, like settings): every non-daily note,
- * newest first, filterable by tag. The active tag lives on the route so
- * back/forward and "open a note, come back" keep the filter. Daily notes are
- * deliberately absent from the unfiltered view, but appear when they match the
- * active tag.
+ * newest first (pinned first when the setting asks), filterable by pin or
+ * tag. The active filter lives on the route so back/forward and "open a note,
+ * come back" keep it. Daily notes are deliberately absent from the unfiltered
+ * view, but appear when they match the active tag.
  *
  * Rows are multi-selectable (Reflect Classic parity), and keyboard shortcuts
  * act on the selection. Trash goes to the OS trash, after a confirm.
@@ -51,9 +56,11 @@ interface AllNotesScreenProps {
  * so the header and filter bar stay put while the virtualized table scrolls,
  * wired to the router's per-entry scroll memory by hand.
  */
-export function AllNotesScreen({ tag }: AllNotesScreenProps): ReactElement {
+export function AllNotesScreen({ tag, pinned }: AllNotesScreenProps): ReactElement {
   const graph = useGraphInfo()
   const { noteList } = useCoreServices()
+  const { paletteSearch } = useAppServices()
+  const pinnedFirst = useAllNotesPinnedFirst()
   const { navigate } = useRouterActions()
   const navigateNoteLink = useNoteLinkNavigation()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -63,12 +70,16 @@ export function AllNotesScreen({ tag }: AllNotesScreenProps): ReactElement {
   const enabled = graph !== null
 
   const { data: indexedNotes } = useQuery({
-    queryKey: queryKeys.index.allNotesWithTag(graph?.root, tag === null ? null : foldTag(tag)),
-    queryFn: () => noteList.listNotes({ tag }),
+    queryKey: queryKeys.index.allNotesList(graph?.root, {
+      foldedTag: tag === null ? null : foldTag(tag),
+      pinnedOnly: pinned,
+      pinnedFirst,
+    }),
+    queryFn: () => paletteSearch.listAllNotes(tag, { pinnedOnly: pinned, pinnedFirst }),
     enabled,
   })
   // Unfiltered, the list holds every note that can be trashed.
-  const liveNotes = useNoteRows(indexedNotes, { complete: tag === null })
+  const liveNotes = useNoteRows(indexedNotes, { complete: tag === null && !pinned })
   const { data: facets } = useQuery({
     queryKey: queryKeys.index.allNotesTags(graph?.root),
     queryFn: () => noteList.listNoteTags(),
@@ -95,6 +106,10 @@ export function AllNotesScreen({ tag }: AllNotesScreenProps): ReactElement {
   )
   const handleFilterSelect = useCallback(
     (next: string | null) => navigate({ kind: 'allNotes', tag: next }),
+    [navigate],
+  )
+  const handlePinnedSelect = useCallback(
+    () => navigate({ kind: 'allNotes', tag: null, pinned: true }),
     [navigate],
   )
 
@@ -203,7 +218,13 @@ export function AllNotesScreen({ tag }: AllNotesScreenProps): ReactElement {
               </span>
             </Button>
           ) : null}
-          <AllNotesFilters tag={tag} facets={facets ?? []} onSelect={handleFilterSelect} />
+          <AllNotesFilters
+            tag={tag}
+            pinnedOnly={pinned}
+            facets={facets ?? []}
+            onSelect={handleFilterSelect}
+            onSelectPinned={handlePinnedSelect}
+          />
           <NewNoteButton />
         </div>
       </header>
@@ -216,7 +237,13 @@ export function AllNotesScreen({ tag }: AllNotesScreenProps): ReactElement {
       >
         <AllNotesTable
           notes={notes}
-          tag={tag}
+          emptyMessage={
+            pinned
+              ? 'No pinned notes.'
+              : tag === null
+                ? 'No notes yet.'
+                : `No notes tagged #${tag}.`
+          }
           selection={selection}
           onOpen={openNote}
           registerScrollToIndex={registerScrollToIndex}

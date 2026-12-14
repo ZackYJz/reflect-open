@@ -67,6 +67,7 @@ import {
 } from '@reflect/core'
 import { getMobileSyncStatus, remoteLabel, type MobileSyncDetail } from '@reflect/app'
 import {
+  useAllNotesPinnedFirst,
   useChatSystemPrompt,
   useDateFormat,
   useEditorBulletAfterHeading,
@@ -235,6 +236,7 @@ export function MobileSettings(): ReactElement {
   const editorDefaultBullet = useEditorDefaultBullet()
   const editorBulletAfterHeading = useEditorBulletAfterHeading()
   const editorSelectionAiButton = useEditorSelectionAiButton()
+  const allNotesPinnedFirst = useAllNotesPinnedFirst()
   const chatSystemPrompt = useChatSystemPrompt()
   const transcriptionFormat = useTranscriptionFormat()
   const transcriptionPrompt = useTranscriptionPrompt()
@@ -442,6 +444,16 @@ export function MobileSettings(): ReactElement {
               checked={editorSelectionAiButton}
               onCheckedChange={(editorSelectionAiButton) => {
                 settingsService.update({ editorSelectionAiButton })
+              }}
+            />
+          </SettingsGroup>
+
+          <SettingsGroup header="All notes">
+            <SettingsSwitchRow
+              label="Pinned notes first"
+              checked={allNotesPinnedFirst}
+              onCheckedChange={(checked) => {
+                settingsService.update({ allNotesPinnedFirst: checked ? 'on' : 'off' })
               }}
             />
           </SettingsGroup>

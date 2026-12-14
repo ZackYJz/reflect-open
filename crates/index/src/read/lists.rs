@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use rusqlite::{Connection, Row};
 use sea_query::{Asterisk, Expr, ExprTrait, Func, Order, Query, SelectStatement};
 
-use reflect_types::{AppResult, NoteListEntry, RecentNoteRow, TagFacet};
+use reflect_types::{AppResult, NoteListEntry, NoteTags, RecentNoteRow, TagFacet};
 
 use crate::schema::{Notes, Tags};
 use crate::sql::{self, lit};
@@ -138,6 +138,31 @@ pub(crate) fn list_notes(
         entry.tags = tags_by_path.remove(&entry.path).unwrap_or_default();
     }
     Ok(entries)
+}
+
+/// The tags of each note in `paths` that has any, by path.
+pub(crate) fn tags_by_path(conn: &Connection, paths: &[String]) -> AppResult<Vec<NoteTags>> {
+    let rows: Vec<(String, String)> = sql::query(
+        conn,
+        Query::select()
+            .columns([Tags::NotePath, Tags::Tag])
+            .from(Tags::Table)
+            .and_where(Expr::col(Tags::NotePath).in_subquery(sql::json_values(paths)?))
+            .order_by(Tags::NotePath, Order::Asc)
+            .order_by(Tags::TagKey, Order::Asc),
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    let mut notes: Vec<NoteTags> = Vec::new();
+    for (path, tag) in rows {
+        match notes.last_mut() {
+            Some(note) if note.path == path => note.tags.push(tag),
+            _ => notes.push(NoteTags {
+                path,
+                tags: vec![tag],
+            }),
+        }
+    }
+    Ok(notes)
 }
 
 /// The most recently changed non-private notes, at most `limit`, with the tag

@@ -18,9 +18,15 @@ import {
   type UpdatedPreset,
   type WikiSuggestion,
 } from '@reflect/core'
+import type { NoteListEntry } from '@reflect/types'
 import type { AppCommand } from '../commands/app-commands.ts'
 import type { CommandService } from '../commands/command-service.ts'
-import { ALL_NOTES_SEARCH_LIMIT, searchPlanFor } from './all-notes-filters.ts'
+import {
+  ALL_NOTES_SEARCH_LIMIT,
+  buildAllNotesSearch,
+  EMPTY_ALL_NOTES_FILTERS,
+  searchPlanFor,
+} from './all-notes-filters.ts'
 import { buildPaletteSections, type PaletteHit, type PaletteSections } from './palette-entries.ts'
 
 export interface PaletteSectionsInput {
@@ -71,8 +77,17 @@ export interface PaletteSearchService {
    */
   searchAllNotes(
     parsed: ParsedSearchQuery,
-    options: { hybrid: boolean },
+    options: { hybrid: boolean; pinnedFirst: boolean },
   ): Promise<FilteredSearchHit[]>
+  /**
+   * The desktop All Notes table: the All tab's no-text list with each note's
+   * tags. Without `tag` it holds the non-daily notes; with one, the notes and
+   * the daily notes that carry it.
+   */
+  listAllNotes(
+    tag: string | null,
+    options: { pinnedOnly: boolean; pinnedFirst: boolean },
+  ): Promise<NoteListEntry[]>
   /**
    * Merge the data with every handled command into the palette's sections.
    */
@@ -147,11 +162,11 @@ class PaletteSearchServiceImpl implements PaletteSearchService {
 
   async searchAllNotes(
     parsed: ParsedSearchQuery,
-    options: { hybrid: boolean },
+    options: { hybrid: boolean; pinnedFirst: boolean },
   ): Promise<FilteredSearchHit[]> {
     const { search, retrieval, indexQuery } = this.#deps
     if (!options.hybrid || parsed.filtered || parsed.text === '') {
-      return await search.searchWithFilters(parsed, searchPlanFor(parsed))
+      return await search.searchWithFilters(parsed, searchPlanFor(parsed, options.pinnedFirst))
     }
     const hits = await retrieval.retrieve(parsed.text, {
       mode: 'hybrid',
@@ -178,6 +193,32 @@ class PaletteSearchServiceImpl implements PaletteSearchService {
         },
       ]
     })
+  }
+
+  async listAllNotes(
+    tag: string | null,
+    options: { pinnedOnly: boolean; pinnedFirst: boolean },
+  ): Promise<NoteListEntry[]> {
+    const { search, indexQuery } = this.#deps
+    const parsed = buildAllNotesSearch(
+      '',
+      { ...EMPTY_ALL_NOTES_FILTERS, pinned: options.pinnedOnly },
+      tag,
+    )
+    const hits = await search.searchWithFilters(parsed, {
+      limit: null,
+      pinnedFirst: options.pinnedFirst,
+      notesOnly: tag === null,
+    })
+    const tags = await indexQuery.getTagsByPath(hits.map((hit) => hit.path))
+    return hits.map((hit) => ({
+      path: hit.path,
+      title: hit.title,
+      snippet: hit.preview,
+      tags: tags.get(hit.path) ?? [],
+      mtime: hit.mtime,
+      isPinned: hit.isPinned,
+    }))
   }
 
   sections(input: PaletteSectionsInput): PaletteSections<AppCommand> {

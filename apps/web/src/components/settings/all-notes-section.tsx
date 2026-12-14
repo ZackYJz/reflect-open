@@ -1,9 +1,14 @@
 import { useState, type ReactElement } from 'react'
 import { foldTag, isTagName } from '@reflect/core'
 import { X } from 'lucide-react'
-import { useAllNotesFilterTags, useSettingsService } from '@/providers/settings-provider.tsx'
+import {
+  useAllNotesFilterTags,
+  useAllNotesPinnedFirst,
+  useSettingsService,
+} from '@/providers/settings-provider.tsx'
 import { SettingsField } from './field.tsx'
 import { SettingsSection } from './section.tsx'
+import { SettingsSwitchField } from './switch-field.tsx'
 
 /**
  * Normalize a typed tag to its stored form: `#`-prefix stripped, trimmed,
@@ -15,15 +20,16 @@ function normalizeTagInput(value: string): string {
 }
 
 /**
- * Which tags the All Notes screen pins as one-click filter tabs. Tags beyond
- * this list stay reachable through the screen's Custom menu, so removing one
- * here hides the tab, never the notes.
+ * How the All Notes screen orders its rows, and which tags it pins as
+ * one-click filter tabs. Tags beyond this list stay reachable through the
+ * screen's Custom menu, so removing one here hides the tab, never the notes.
  */
 export function AllNotesSection(): ReactElement {
   const settingsService = useSettingsService()
   const [draft, setDraft] = useState('')
   const [draftError, setDraftError] = useState<string | null>(null)
   const tags = useAllNotesFilterTags()
+  const pinnedFirst = useAllNotesPinnedFirst()
 
   const addTag = (): void => {
     const tag = normalizeTagInput(draft)
@@ -56,6 +62,14 @@ export function AllNotesSection(): ReactElement {
 
   return (
     <SettingsSection id="all-notes">
+      <SettingsSwitchField
+        legend="Pinned notes first"
+        description="List pinned notes above the others. Off lists every note by date."
+        checked={pinnedFirst}
+        onCheckedChange={(checked) => {
+          settingsService.update({ allNotesPinnedFirst: checked ? 'on' : 'off' })
+        }}
+      />
       <SettingsField
         legend="Filter tags"
         description="Tags pinned as one-click filters at the top of the All Notes screen."

@@ -9,7 +9,9 @@ import type {
   TimeFormat,
   WeekStartDay,
 } from '@reflect/core'
+import { resolveAllNotesPinnedFirst } from '@reflect/core'
 import { useCoreServices } from '@/services/services-provider.tsx'
+import { useGraphActions } from '@/providers/graph-provider.tsx'
 import { useSelector } from '@/lib/use-store.ts'
 import { isDeepEqual } from '@ocavue/utils'
 
@@ -120,6 +122,10 @@ function selectAllNotesFilterTags(settings: Settings): Settings['allNotesFilterT
   return settings.allNotesFilterTags
 }
 
+function selectAllNotesPinnedFirst(settings: Settings): Settings['allNotesPinnedFirst'] {
+  return settings.allNotesPinnedFirst
+}
+
 function selectGraphColors(settings: Settings): Settings['graphColors'] {
   return settings.graphColors
 }
@@ -226,6 +232,18 @@ export function useCalendarIds(): Settings['calendarIds'] {
 
 export function useAllNotesFilterTags(): Settings['allNotesFilterTags'] {
   return useSettingsSelector(selectAllNotesFilterTags)
+}
+
+export function useAllNotesPinnedFirstSetting(): Settings['allNotesPinnedFirst'] {
+  return useSettingsSelector(selectAllNotesPinnedFirst)
+}
+
+/**
+ * Whether All Notes lists pinned notes first on this platform.
+ */
+export function useAllNotesPinnedFirst(): boolean {
+  const { platform } = useGraphActions()
+  return resolveAllNotesPinnedFirst(useAllNotesPinnedFirstSetting(), platform)
 }
 
 export function useGraphColorsSetting(): Settings['graphColors'] {

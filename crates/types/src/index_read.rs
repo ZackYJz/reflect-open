@@ -139,6 +139,16 @@ pub struct NoteListEntry {
     pub is_pinned: bool,
 }
 
+/// The tags of one note.
+#[derive(Debug, PartialEq, Serialize)]
+#[cfg_attr(feature = "codegen", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct NoteTags {
+    pub path: String,
+    /// The display casing of each tag, ordered by tag key.
+    pub tags: Vec<String>,
+}
+
 /// One recently changed note.
 #[derive(Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "codegen", derive(specta::Type))]

@@ -145,6 +145,7 @@ macro_rules! commands {
                 index_list_notes(tag_key: Option<String>) -> Vec<NoteListEntry>,
                 index_recent_notes(limit: u32, tag_key: Option<String>) -> Vec<RecentNoteRow>,
                 index_note_tags() -> Vec<TagFacet>,
+                index_tags_by_path(paths: Vec<String>) -> Vec<NoteTags>,
                 index_tasks(checked: Option<bool>, paths: Option<Vec<String>>) -> TaskRead,
                 index_resolve_wiki(key: String) -> Option<String>,
                 index_wiki_target_match(key: String) -> Option<WikiClaimMatch>,
