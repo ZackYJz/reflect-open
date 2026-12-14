@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="251.2 141.2 628.8 628.8" role="img" aria-labelledby="title">
+  <title id="title">Reflect Personal · C6B.1 · 斜光</title>
+  <defs>
+    <path id="plate" d="M464 202.7H667.2C734.2 202.7 757.2 207.3 785.6 235.7C814 264.1 818.6 287.1 818.6 354.1V557.1C818.6 624.1 814 647.1 785.6 675.5C757.2 703.9 734.2 708.5 667.2 708.5H464C397 708.5 374 703.9 345.6 675.5C317.2 647.1 312.6 624.1 312.6 557.1V354.1C312.6 287.1 317.2 264.1 345.6 235.7C374 207.3 397 202.7 464 202.7Z"/>
+    <clipPath id="edge"><use xlink:href="#plate"/></clipPath>
+    <filter id="drop" x="-15%" y="-15%" width="130%" height="135%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="13.5"/><feOffset dy="14.8"/>
+    </filter>
+    <filter id="blast" filterUnits="userSpaceOnUse" x="0" y="0" width="840" height="725" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" seed="53" baseFrequency=".45" numOctaves="3"/>
+      <feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1"/>
+    </filter>
+    <radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="417" cy="250" r="515" gradientTransform="translate(0 37.5) scale(1 .85)">
+      <stop stop-color="#363739"/><stop offset=".20" stop-color="#343537"/><stop offset=".50" stop-color="#28292b"/><stop offset=".80" stop-color="#19191c"/><stop offset="1" stop-color="#141517"/>
+    </radialGradient>
+    <radialGradient id="rim" gradientUnits="userSpaceOnUse" cx="393" cy="190" r="464">
+      <stop stop-color="#797b7d"/><stop offset=".5" stop-color="#515254"/><stop offset="1" stop-color="#303133"/>
+    </radialGradient>
+    <clipPath id="part"><path d="M0 180L90 24.115L270 24.115L360 180L270 335.885L90 335.885Z"/></clipPath>
+    <filter id="hone" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".36"/></filter>
+    <linearGradient id="facet1" gradientUnits="userSpaceOnUse" x1="68" y1="76" x2="148" y2="180">
+      <stop offset="0" stop-color="#d5d6d8" stop-opacity="1"/><stop offset="0.5" stop-color="#b0b2b8" stop-opacity="1"/><stop offset="1" stop-color="#797c86" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="facet2" gradientUnits="userSpaceOnUse" x1="107" y1="1" x2="257" y2="96">
+      <stop offset="0" stop-color="#c4c7cd" stop-opacity="1"/><stop offset="0.5" stop-color="#9598a0" stop-opacity="1"/><stop offset="1" stop-color="#60626c" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="facet3" gradientUnits="userSpaceOnUse" x1="60" y1="140" x2="170" y2="208">
+      <stop offset="0" stop-color="#a6a8ae" stop-opacity="1"/><stop offset="0.5" stop-color="#93959d" stop-opacity="1"/><stop offset="1" stop-color="#656973" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="facet4" gradientUnits="userSpaceOnUse" x1="236" y1="84" x2="330" y2="186">
+      <stop offset="0" stop-color="#787b85" stop-opacity="1"/><stop offset="0.5" stop-color="#50535d" stop-opacity="1"/><stop offset="1" stop-color="#353843" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="facet5" gradientUnits="userSpaceOnUse" x1="199" y1="131" x2="231" y2="228">
+      <stop offset="0" stop-color="#494e59" stop-opacity="1"/><stop offset="0.5" stop-color="#292c33" stop-opacity="1"/><stop offset="1" stop-color="#33353e" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="facet6" gradientUnits="userSpaceOnUse" x1="53" y1="170" x2="110" y2="321">
+      <stop offset="0" stop-color="#82868e" stop-opacity="1"/><stop offset="0.5" stop-color="#5d606a" stop-opacity="1"/><stop offset="1" stop-color="#40434b" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="facet7" gradientUnits="userSpaceOnUse" x1="134" y1="207" x2="163" y2="338">
+      <stop offset="0" stop-color="#696c74" stop-opacity="1"/><stop offset="0.5" stop-color="#484b54" stop-opacity="1"/><stop offset="1" stop-color="#33353b" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="facet8" gradientUnits="userSpaceOnUse" x1="243" y1="179" x2="274" y2="343">
+      <stop offset="0" stop-color="#424650" stop-opacity="1"/><stop offset="0.5" stop-color="#292c34" stop-opacity="1"/><stop offset="1" stop-color="#383b42" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="bevel1" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="129" y2="217">
+      <stop offset="0" stop-color="#9b9fa7" stop-opacity=".12"/><stop offset="0.25" stop-color="#c5c9d0" stop-opacity=".74"/><stop offset="0.5" stop-color="#e8e9e7" stop-opacity="1"/><stop offset="0.75" stop-color="#d4d7dc" stop-opacity="1"/><stop offset="1" stop-color="#a5aab1" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="bevel2" gradientUnits="userSpaceOnUse" x1="129" y1="217" x2="223" y2="130">
+      <stop offset="0" stop-color="#b3bac1" stop-opacity="1"/><stop offset="0.25" stop-color="#d0d4d8" stop-opacity="1"/><stop offset="0.5" stop-color="#edeeed" stop-opacity="1"/><stop offset="0.75" stop-color="#f3f4f2" stop-opacity="1"/><stop offset="1" stop-color="#cdd1d5" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="bevel3" gradientUnits="userSpaceOnUse" x1="223" y1="130" x2="360" y2="180">
+      <stop offset="0" stop-color="#c8cdd5" stop-opacity="1"/><stop offset="0.25" stop-color="#e0e3e9" stop-opacity="1"/><stop offset="0.5" stop-color="#c3c8cf" stop-opacity="1"/><stop offset="0.75" stop-color="#999fa9" stop-opacity=".78"/><stop offset="1" stop-color="#777e86" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="bevel4" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="223" y2="130">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".05"/><stop offset="0.5" stop-color="#f9faff" stop-opacity=".43"/><stop offset="1" stop-color="#f2f4ff" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="bevel5" gradientUnits="userSpaceOnUse" x1="90" y1="24.1154" x2="223" y2="130">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".05"/><stop offset="0.5" stop-color="#f9faff" stop-opacity=".43"/><stop offset="1" stop-color="#f2f4ff" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="bevel6" gradientUnits="userSpaceOnUse" x1="223" y1="130" x2="270" y2="24.1154">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".02"/><stop offset="0.5" stop-color="#ebf0ff" stop-opacity=".2"/><stop offset="1" stop-color="#f2f4ff" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="bevel7" gradientUnits="userSpaceOnUse" x1="129" y1="217" x2="90" y2="335.8846">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".02"/><stop offset="0.5" stop-color="#ebf0ff" stop-opacity=".2"/><stop offset="1" stop-color="#f2f4ff" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="bevel8" gradientUnits="userSpaceOnUse" x1="129" y1="217" x2="270" y2="335.8846">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".02"/><stop offset="0.5" stop-color="#ebf0ff" stop-opacity=".2"/><stop offset="1" stop-color="#f2f4ff" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="bevel9" gradientUnits="userSpaceOnUse" x1="129" y1="217" x2="360" y2="180">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".02"/><stop offset="0.5" stop-color="#ebf0ff" stop-opacity=".2"/><stop offset="1" stop-color="#f2f4ff" stop-opacity=".02"/>
+    </linearGradient>
+  </defs>
+  <use xlink:href="#plate" fill="#08090b" opacity=".33" filter="url(#drop)"/>
+  <use xlink:href="#plate" fill="url(#sky)"/>
+  <g clip-path="url(#edge)">
+    <rect x="310" y="200" width="514" height="514" filter="url(#blast)" opacity=".017"/>
+    <use xlink:href="#plate" fill="none" stroke="url(#rim)" stroke-width="10.6"/>
+  </g>
+  <g transform="translate(565.6 455.6) scale(.95) translate(-180 -180)">
+    <g clip-path="url(#part)">
+      <path fill="#52555e" d="M0 180L90 24.115L270 24.115L360 180L270 335.885L90 335.885Z"/>
+      <path fill="url(#facet1)" d="M0 180L90 24.115L223 130Z"/>
+      <path fill="url(#facet2)" d="M90 24.115L270 24.115L223 130Z"/>
+      <path fill="url(#facet3)" d="M0 180L129 217L223 130Z"/>
+      <path fill="url(#facet4)" d="M223 130L270 24.115L360 180Z"/>
+      <path fill="url(#facet5)" d="M129 217L223 130L360 180Z"/>
+      <path fill="url(#facet6)" d="M0 180L90 335.885L129 217Z"/>
+      <path fill="url(#facet7)" d="M90 335.885L129 217L270 335.885Z"/>
+      <path fill="url(#facet8)" d="M129 217L360 180L270 335.885Z"/>
+      <g filter="url(#hone)">
+      <path fill="url(#bevel1)" d="M0 180L22.476 184.385L90.943 203.659L129 217L92.552 207.785L28.003 189.456Z"/>
+      <path fill="#11131b" opacity=".27" d="M0 180L21.757 186.895L90.096 206.611L129 217L92.339 208.527L27.758 190.31Z"/>
+      <path fill="url(#bevel2)" d="M129 217L143.561 200.677L193.131 154.297L223 130L197.533 155.281L150.66 198.919Z"/>
+      <path fill="#11131b" opacity=".27" d="M129 217L145.43 202.697L195.33 156.672L223 130L198.086 155.879L151.296 199.606Z"/>
+      <path fill="url(#bevel3)" d="M223 130L246.969 136.639L319.699 162.81L360 180L321.232 167.119L252.671 142.286Z"/>
+      <path fill="#11131b" opacity=".27" d="M223 130L246.074 139.091L318.646 165.695L360 180L320.967 167.845L252.366 143.12Z"/>
+      <path fill="url(#bevel4)" d="M0 180L37.711 170.612L155.866 143.955L223 130L160.68 144.534L49.198 169.614Z"/>
+      <path fill="url(#bevel5)" d="M90 24.115L113.21 41.362L183.806 97.347L223 130L185.399 100.806L118.845 47.931Z"/>
+      <path fill="url(#bevel6)" d="M223 130L230.158 111.63L254.921 55.446L270 24.115L257.34 53.985L233.915 106.961Z"/>
+      <path fill="url(#bevel7)" d="M129 217L123.108 237.452L102.568 300.504L90 335.885L100.476 302.451L119.91 242.987Z"/>
+      <path fill="url(#bevel8)" d="M129 217L153.557 236.514L228.39 299.4L270 335.885L230.167 303.015L159.615 243.635Z"/>
+      <path fill="url(#bevel9)" d="M129 217L168.151 209.97L290.561 190.229L360 180L295.391 190.805L179.902 209.371Z"/>
+      </g>
+      <rect width="360" height="360" filter="url(#blast)" opacity=".059"/>
+    </g>
+  </g>
+</svg>
